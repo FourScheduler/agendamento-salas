@@ -13,4 +13,11 @@
    sucesso dentro do resumo da reserva. Sem token ou com token inválido, um pop-up vermelho
    solicita novo login e nenhuma reserva é confirmada.
 
-Esse fluxo serve para demonstração e não cria eventos reais em calendários corporativos.
+Com o backend local, a reserva fica no MySQL. Para demonstrar apenas a busca no frontend, use o servidor Node descrito no [README](../README.md). Login e confirmação exigem o backend.
+
+## Validação da integração planejada
+
+| Ambiente | Como validar | Resultado observável |
+|---|---|---|
+| Dev e CI, após a [issue #203](https://github.com/FourScheduler/agendamento-salas/issues/203) | Rodar o backend contra o simulador HTTP com identidades fictícias. Exercitar consulta, criação, resposta da caixa e cancelamento. Incluir 429, timeout após criação e repetição com o mesmo identificador de transação. | A tela acompanha pendência, aceite ou recusa. Uma repetição da mesma tentativa produz um único evento. O comando do smoke será publicado com o simulador. |
+| Homologação no tenant corporativo | Entrar com funcionário e administrador de teste. Reservar a mesma caixa pelo Outlook entre a consulta e a confirmação do app. Repetir com sala livre, confirmar o organizador e cancelar. | A ocupação converge com o Outlook. Apenas o aceite confirma a sala. Os convidados recebem o cancelamento do Exchange. O teste de administrador verifica o acesso à caixa do organizador. |

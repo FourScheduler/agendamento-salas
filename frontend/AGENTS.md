@@ -16,4 +16,8 @@
 
 ## Visual e fluxo
 
-Siga a identidade visual definida no `AGENTS.md` da raiz: barra azul-marinho, símbolo e ações em laranja, fundo branco e aparência corporativa minimalista. As telas do MVP são Portal, entrada de dados/conversa, lista de salas, confirmação e reserva realizada.
+Para ajustes no Portal, planta, resumo, assistente ou Minhas reservas, siga os [padrões visuais](../docs/padroes-visuais.md) e as [regras por perfil](../docs/regras-negocio.md). Na transição para o Graph, obtenha perfil e estados pela API do Spring Boot. Mostre a situação da consulta e da resposta de cada sala conforme o [contrato de calendário](../docs/contratos-api.md).
+
+## Validação
+
+Na pasta `frontend`, instale as dependências com `npm ci`. Rode `npm test -- --watch=false` e `npm run build`. Ao alterar a planta, teste a troca rápida de filtros. Ao alterar a confirmação, teste pendência, recusa e aceite. Ao alterar acesso, teste a navegação de funcionário e administrador.

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/LucasAbreu-94/agendamento-salas/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasAbreu-94/agendamento-salas/actions/workflows/ci.yml)
 
-MVP corporativo de agendamento de salas do Portal. A versão atual é demonstrável com dados mockados, para validação com o gestor, sem integrações externas.
+Portal corporativo para consultar e reservar salas. Hoje o backend grava as reservas no MySQL. A etapa aprovada de integração usa o Entra ID para login e o Exchange Online como fonte de disponibilidade e reuniões.
 
 ## Estado atual
 
@@ -11,9 +11,9 @@ MVP corporativo de agendamento de salas do Portal. A versão atual é demonstrá
 - Tela administrativa `/agendamento-admin`: várias salas por reserva, duração até o fim do dia via stepper com atalhos, escolha do solicitante e reserva da Arena (sala restrita de eventos, exclusiva de `ADMIN`) — a reserva aparece nos **Minhas reservas** da pessoa escolhida
 - Confirmação de reserva pelo backend real via `POST /api/agendamento`
 - Tela **Minhas reservas** com reservas futuras e passadas do usuário
-- Nenhuma reserva é criada no Outlook; não há chamadas ao Microsoft Graph ou a serviços de IA
+- Assistente com Ollama local para interpretar solicitações
 
-Integrações com Microsoft Graph, Outlook, Microsoft Entra ID e provedores de IA são futuras e não serão implementadas sem solicitação explícita (ver [AGENTS.md](AGENTS.md)).
+O login corporativo e as chamadas ao Graph estão planejados. A [arquitetura](docs/arquitetura.md) descreve a transição, as dependências da TI e o destino dos dados. Para testar hoje, use os comandos abaixo. O [roteiro de validação](docs/fluxo-mockado.md) distingue o mock da tela, o futuro simulador HTTP do Graph e a homologação com uma caixa de teste.
 
 ## Estrutura
 
@@ -81,8 +81,9 @@ O mock responde em `http://localhost:8080` com a lista de salas para a tela de b
 cd backend
 .\mvnw.cmd clean test
 
-# Frontend
-cd frontend
+# Frontend (a partir de backend)
+cd ..\frontend
+npm.cmd ci
 npm.cmd test -- --watch=false
 npm.cmd run build
 ```
