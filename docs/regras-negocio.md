@@ -82,6 +82,10 @@ A tela administrativa usa o mesmo layout da tela comum (planta de salas + painel
 - O botão **Sair** encerra a sessão e redireciona para o portal.
 - Em **Minhas reservas**, o botão de voltar segue o perfil: `ADMIN` volta para `/agendamento-admin` e `USER` para `/agendamento`.
 
-## Estado do MVP
+## Reservas locais e integração com o Exchange
 
-Salas e reservas são mockadas. Usuários e autenticação ficam no MySQL local. Nenhuma reserva é registrada no Outlook e não há chamadas ao Microsoft Graph ou a serviços externos de IA.
+Hoje a API registra a reserva e o solicitante no MySQL. As regras de capacidade, duração, acesso à Arena e seleção de salas também se aplicam ao fluxo integrado. Na etapa Microsoft, a reserva é organizada pelo funcionário no próprio calendário. A criação administrativa em nome de terceiros é uma evolução posterior.
+
+A disponibilidade pode mudar entre a seleção e o convite. Se outra pessoa reservar pelo Outlook, a planta deve refletir a ocupação na atualização seguinte. A aplicação só mostra uma sala como confirmada depois do aceite da caixa. Se a caixa recusar, informar qual sala recusou. Em seleção múltipla, acompanhar cada resposta até a decisão de produto para o aceite parcial.
+
+O cancelamento da reunião inteira pelo organizador aciona os avisos aos convidados no Exchange. A planta exibe a sala livre após consultar sua disponibilidade. O cancelamento por administrador também abrange reuniões criadas no Outlook e depende de autorização para atuar no calendário do organizador. Ao tratar recorrência, explicitar se a ação afeta apenas uma ocorrência ou toda a série.

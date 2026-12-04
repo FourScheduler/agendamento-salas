@@ -2,21 +2,7 @@
 
 ## Estado atual
 
-O sistema é um MVP sem integrações externas com o Microsoft Graph. As salas e reservas são simuladas para apresentar o fluxo completo. A busca de salas já possui endpoint mockado (`GET /api/salas/disponiveis`).
-
-Usuários e autenticação usam MySQL local com Spring Security e JWT. Os testes do backend rodam com H2 em memória (`backend/src/test/resources/application-test.yaml`), sem exigir um banco de verdade.
-
-A interpretação em linguagem natural (Ollama local) está integrada ao assistente do agendamento: o front abre a conversa em `/api/agendamento/conversas` e envia as mensagens por lá; o backend conversa com o modelo e devolve as sugestões de sala. O modelo roda no Ollama da máquina de desenvolvimento (`ollama.url`/`ollama.model`).
-
-## Fluxo técnico
-
-```text
-Angular (localhost:4200) -> Spring Boot (localhost:8080) -> serviços mockados
-                                                |
-                                                +-> MySQL (usuários)
-```
-
-No futuro, apenas o backend poderá integrar IA e Microsoft Graph. O frontend continuará consumindo endpoints próprios da API.
+O Angular consulta a API Spring Boot. O backend autentica com Spring Security e JWT e usa MySQL para usuários, salas, reservas, conversas e logs. `SalaService` e `AgendamentoService` acessam os dados por portas de repositório. O assistente usa o Ollama local. Os testes com o perfil `test` usam H2. O servidor Node em `mock/` atende a demonstração de busca do frontend.
 
 ## Segurança
 
@@ -69,6 +55,30 @@ O relatório HTML fica em `backend/target/site/jacoco/index.html`.
 
 `frontend/src/app` segue `core/`, `shared/` e `features/` (ver `frontend/AGENTS.md`). As features atuais são `portal`, `agendamento` (planta + painel + assistente), `agendamento-admin` (mesma planta e mesmo painel, com seleção múltipla de salas, durações acima de 2 h e busca de solicitante, sem assistente — rota protegida pelo `adminGuard`) e `reservas`. Os ambientes ficam em `frontend/src/environments`, com troca via `fileReplacements` na build de produção.
 
-## Evolução prevista
+## Integração Microsoft aprovada para Salas
 
-Os contratos dos serviços, definidos em `docs/contratos-api.md`, devem permitir a troca gradual de dados mockados por Microsoft Graph, sem modificar o fluxo de telas ou regras de negócio do frontend.
+| Componente | Responsabilidade na integração |
+|---|---|
+| Microsoft Entra ID | Autenticar no tenant corporativo. O backend identifica a pessoa por `tid` e `oid` e verifica a App Role `ADMIN`. A TI atribui o papel às duas contas individuais. |
+| Spring Boot | Manter a sessão e o acesso delegado ao Graph, aplicar regras por sala e perfil e traduzir o resultado do Exchange para o [contrato da API](contratos-api.md). |
+| Exchange Online via Microsoft Graph | Manter reuniões e disponibilidade. O funcionário organiza no próprio calendário. A sala convidada como recurso aceita ou recusa segundo a política da caixa. |
+| Angular | Consultar o backend para mostrar ocupação, perfil, resultado da solicitação e cancelamento. Outlook e Teams continuam como canais de reserva. |
+
+### Ambientes e transição
+
+Hoje os perfis acima executam a aplicação local. A [issue #203](https://github.com/FourScheduler/agendamento-salas/issues/203) introduz em dev e CI o backend apontado para um simulador HTTP do Graph, com identidades e caixas fictícias. Homologação usará o registro da aplicação no tenant, contas de teste e uma caixa de recurso liberada pela TI. Produção usará as caixas corporativas autorizadas após homologar login, conflito com o Outlook e cancelamento. Consulte o [roteiro por ambiente](fluxo-mockado.md).
+
+Na [retirada do MySQL](https://github.com/FourScheduler/agendamento-salas/issues/209), cada consumidor de ID local passa a usar a identidade corporativa ou a referência do evento na caixa correta. As reservas de teste dispensam importação. A remoção do banco se aplica ao Agendamento de Salas. O projeto de Mesas tem escopo próprio.
+
+### Decisões a validar
+
+| Tema | Direção proposta | Quem valida e quando |
+|---|---|---|
+| Catálogo da planta | Relacionar cada sala ao SMTP de sua caixa e manter capacidade e restrições. Escolher configuração versionada ou catálogo corporativo e definir como atualizar. | Facilities e equipe de Salas, antes de integrar a planta. |
+| Sessões e tokens | Administrar no backend, definir expiração, revogação e armazenamento protegido compatível com o número de instâncias. | Backend e TI de identidade, antes da homologação do SSO. |
+| Histórico do assistente | Distinguir o contexto necessário à conversa ativa do histórico a reter. Definir prazo e destino. | Produto e TI, antes da retirada do MySQL. |
+| Auditoria | Registrar identidade do operador, referência do evento, ação e resultado no serviço corporativo aprovado. Definir retenção e acesso. | TI de segurança e responsável pelo produto, antes do piloto administrativo. |
+| Operação administrativa | Validar acesso à cópia do organizador e escopo de caixas para cancelamento de terceiros. A App Role rege a autorização no aplicativo. | TI de Exchange e responsáveis pelas duas contas, em homologação. |
+| Múltiplas salas | Definir o tratamento de um aceite parcial e a ação oferecida ao organizador. | Produto e Facilities, antes de liberar reservas integradas com várias salas. |
+
+O piloto medirá latência e limites antes de fixar atualização da planta ou adotar fila, notificações ou virtual threads. [Avaliação de desempenho](https://github.com/FourScheduler/agendamento-salas/issues/210).
