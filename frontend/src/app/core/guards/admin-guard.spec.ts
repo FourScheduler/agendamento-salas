@@ -1,18 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { GuardResult, UrlTree } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { environment } from '../../../environments/environment';
+
 import { adminGuard } from './admin-guard';
 import { AuthService } from '../services/auth.service';
 
 describe('adminGuard', () => {
-  function executar(): GuardResult {
-    // O retorno síncrono do guard é o que interessa; MaybeAsync cobre Promise/Observable.
+  async function executar(): Promise<GuardResult> {
     let resultado: unknown;
     TestBed.runInInjectionContext(() => {
       resultado = adminGuard({} as never, {} as never);
     });
-    return resultado as GuardResult;
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/auth/config`)
+      .flush({ mode: 'local' });
+    return await (resultado as Promise<GuardResult>);
   }
 
   /** Prepara a sessão de teste e injeta um AuthService que lê o storage novo. */
@@ -37,35 +41,35 @@ describe('adminGuard', () => {
     window.localStorage.clear();
   });
 
-  it('should redirect to the portal when there is no session', () => {
+  it('should redirect to the portal when there is no session', async () => {
     comSessao({});
 
-    const destino = executar();
+    const destino = await executar();
 
     expect(destino).toBeInstanceOf(UrlTree);
     expect(String(destino)).toContain('/portal');
   });
 
-  it('should redirect a common user to the default booking screen', () => {
+  it('should redirect a common user to the default booking screen', async () => {
     comSessao({ token: 'token-user', perfil: 'USER' });
 
-    const destino = executar();
+    const destino = await executar();
 
     expect(destino).toBeInstanceOf(UrlTree);
     expect(String(destino)).toContain('/agendamento');
   });
 
-  it('should allow an admin session', () => {
+  it('should allow an admin session', async () => {
     comSessao({ token: 'token-admin', perfil: 'ADMIN' });
 
-    expect(executar()).toBe(true);
+    expect(await executar()).toBe(true);
   });
 
-  it('should redirect a session without a stored profile to the default screen', () => {
+  it('should redirect a session without a stored profile to the default screen', async () => {
     // Sessão persistida de antes da existência do perfil: token presente, perfil desconhecido.
     comSessao({ token: 'token-antigo' });
 
-    const destino = executar();
+    const destino = await executar();
 
     expect(destino).toBeInstanceOf(UrlTree);
     expect(String(destino)).toContain('/agendamento');

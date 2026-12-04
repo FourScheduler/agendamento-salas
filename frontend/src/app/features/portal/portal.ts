@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+
 import { AuthService } from '../../core/services/auth.service';
 
 interface Aplicativo {
@@ -19,6 +20,11 @@ interface Aplicativo {
 export class Portal {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  // O parâmetro comunica apenas o resultado; autenticação depende exclusivamente de /me.
+  readonly resultadoLogin = inject(ActivatedRoute).snapshot.queryParamMap.get('login');
+  readonly autenticado = this.auth.autenticado;
+  readonly erroInicializacao = this.auth.erroInicializacao;
+
   readonly aplicativos: Aplicativo[] = [
     {
       nome: 'Portal de Gestão da Qualidade',

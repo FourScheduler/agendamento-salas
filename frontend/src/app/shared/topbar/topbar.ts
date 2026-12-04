@@ -29,7 +29,10 @@ export class Topbar {
   private readonly router = inject(Router);
   private readonly hostElement = inject(ElementRef<HTMLElement>);
 
+  readonly modo = this.auth.modo;
+  readonly erroInicializacao = this.auth.erroInicializacao;
   readonly usuario = this.auth.usuario;
+
   readonly autenticado = this.auth.autenticado;
   readonly exibirAcoesPortal = toSignal(
     this.router.events.pipe(
@@ -50,11 +53,8 @@ export class Topbar {
   readonly exibirLocalizacao = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map(
-        (event) =>
-          /^\/(?:agendamento(?:-admin)?|minhas-reservas)(?:\/|[?#]|$)/.test(
-            event.urlAfterRedirects,
-          ),
+      map((event) =>
+        /^\/(?:agendamento(?:-admin)?|minhas-reservas)(?:\/|[?#]|$)/.test(event.urlAfterRedirects),
       ),
     ),
     {
@@ -71,8 +71,11 @@ export class Topbar {
   readonly senhaDigitada = signal('');
   readonly entrando = signal(false);
   readonly erroLogin = signal<string | null>(null);
+  readonly erroSaida = signal<string | null>(null);
+  readonly saindo = signal(false);
 
-  private readonly campoEmail = viewChild.required<ElementRef<HTMLInputElement>>('campoEmail');
+  private readonly campoEmail = viewChild<ElementRef<HTMLInputElement>>('campoEmail');
+  private readonly botaoMicrosoft = viewChild<ElementRef<HTMLButtonElement>>('botaoMicrosoft');
 
   readonly iniciais = computed(() => {
     const nome = this.usuario();
@@ -98,12 +101,17 @@ export class Topbar {
     this.auth.abrirLogin();
     afterNextRender(
       () => {
-        const campo = this.campoEmail().nativeElement;
-        campo.focus();
-        campo.select();
+        const campo = this.campoEmail()?.nativeElement;
+        campo?.focus();
+        campo?.select();
+        this.botaoMicrosoft()?.nativeElement.focus();
       },
       { injector: this.injector },
     );
+  }
+
+  entrarComMicrosoft(): void {
+    this.auth.entrarComMicrosoft();
   }
 
   fecharModal(): void {
@@ -154,9 +162,7 @@ export class Topbar {
       this.fecharModal();
 
       if (destino === 'agendamento') {
-        await this.router.navigate([
-          this.auth.ehAdmin() ? '/agendamento-admin' : '/agendamento',
-        ]);
+        await this.router.navigate([this.auth.ehAdmin() ? '/agendamento-admin' : '/agendamento']);
       }
     } catch (erro: unknown) {
       // 401 vem do backend como "E-mail ou senha inválidos."; o resto usa a mensagem padrão.
@@ -166,11 +172,20 @@ export class Topbar {
     }
   }
 
-  sair(): void {
-    this.fecharMenuPerfil();
-    this.auth.sair();
-    // Encerrar a sessão devolve o usuário ao portal; sem login não se entra
-    // nas telas de agendamento.
-    void this.router.navigate(['/portal']);
+  async sair(): Promise<void> {
+    if (this.saindo()) {
+      return;
+    }
+    this.saindo.set(true);
+    this.erroSaida.set(null);
+    try {
+      await this.auth.sair();
+      this.fecharMenuPerfil();
+      await this.router.navigate(['/portal']);
+    } catch (erro: unknown) {
+      this.erroSaida.set(mensagemDeErro(erro));
+    } finally {
+      this.saindo.set(false);
+    }
   }
 }

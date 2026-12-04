@@ -99,13 +99,25 @@
               <span class="topbar__menu-perfil-avatar" aria-hidden="true">{{ iniciais() }}</span>
               <p class="topbar__menu-perfil-nome">{{ usuario() }}</p>
             </div>
-            <button class="topbar__menu-perfil-sair" type="button" (click)="sair()">Sair</button>
+            <button
+              class="topbar__menu-perfil-sair"
+              type="button"
+              [disabled]="saindo()"
+              (click)="sair()"
+            >
+              {{ saindo() ? 'Saindo...' : 'Sair' }}
+            </button>
+            @if (erroSaida(); as falha) {
+              <p class="campo__erro" role="alert">{{ falha }}</p>
+            }
           </div>
         }
       </div>
     </div>
   } @else {
-    <button class="topbar__entrar" type="button" (click)="abrirModal()">Entrar</button>
+    <button class="topbar__entrar" type="button" (click)="abrirModal()">
+      {{ modo() === 'entra' ? 'Entrar com Microsoft' : 'Entrar' }}
+    </button>
   }
 </header>
 
@@ -119,51 +131,67 @@
       (click)="$event.stopPropagation()"
     >
       <h2 class="login-modal__titulo" id="login-titulo">Entrar no Portal</h2>
-      <p class="login-modal__ajuda">
-        Use o e-mail e a senha da sua conta para entrar. O SSO do portal virá depois.
-      </p>
-
-      <form class="login-modal__form" (submit)="$event.preventDefault(); entrar()">
-        <label class="login-modal__campo" for="login-email">
-          <span class="campo__rotulo">E-mail</span>
-          <input
-            #campoEmail
-            id="login-email"
-            name="email"
-            class="login-modal__entrada"
-            type="email"
-            autocomplete="email"
-            [value]="emailDigitado()"
-            (input)="emailDigitado.set(campoEmail.value)"
-          />
-        </label>
-
-        <label class="login-modal__campo" for="login-senha">
-          <span class="campo__rotulo">Senha</span>
-          <input
-            id="login-senha"
-            name="senha"
-            class="login-modal__entrada"
-            type="password"
-            autocomplete="current-password"
-            [value]="senhaDigitada()"
-            (input)="senhaDigitada.set($any($event.target).value)"
-          />
-        </label>
-
+      @if (erroInicializacao(); as falha) {
+        <p class="login-modal__erro campo__erro" role="alert">{{ falha }}</p>
+      } @else if (modo() === 'entra') {
+        <p class="login-modal__ajuda">Use sua conta corporativa Microsoft para entrar.</p>
         <div class="login-modal__acoes">
           <button class="login-modal__cancelar" type="button" (click)="fecharModal()">
             Cancelar
           </button>
-          <button class="botao login-modal__entrar" type="submit" [disabled]="entrando()">
-            {{ entrando() ? 'Entrando...' : 'Entrar' }}
+          <button
+            #botaoMicrosoft
+            class="botao login-modal__entrar"
+            type="button"
+            (click)="entrarComMicrosoft()"
+          >
+            Entrar com Microsoft
           </button>
         </div>
+      } @else {
+        <p class="login-modal__ajuda">Use o e-mail e a senha da sua conta para entrar.</p>
+        <form class="login-modal__form" (submit)="$event.preventDefault(); entrar()">
+          <label class="login-modal__campo" for="login-email">
+            <span class="campo__rotulo">E-mail</span>
+            <input
+              #campoEmail
+              id="login-email"
+              name="email"
+              class="login-modal__entrada"
+              type="email"
+              autocomplete="email"
+              [value]="emailDigitado()"
+              (input)="emailDigitado.set(campoEmail.value)"
+            />
+          </label>
 
-        @if (erroLogin(); as falha) {
-          <p class="login-modal__erro campo__erro" role="alert">{{ falha }}</p>
-        }
-      </form>
+          <label class="login-modal__campo" for="login-senha">
+            <span class="campo__rotulo">Senha</span>
+            <input
+              id="login-senha"
+              name="senha"
+              class="login-modal__entrada"
+              type="password"
+              autocomplete="current-password"
+              [value]="senhaDigitada()"
+              (input)="senhaDigitada.set($any($event.target).value)"
+            />
+          </label>
+
+          <div class="login-modal__acoes">
+            <button class="login-modal__cancelar" type="button" (click)="fecharModal()">
+              Cancelar
+            </button>
+            <button class="botao login-modal__entrar" type="submit" [disabled]="entrando()">
+              {{ entrando() ? 'Entrando...' : 'Entrar' }}
+            </button>
+          </div>
+
+          @if (erroLogin(); as falha) {
+            <p class="login-modal__erro campo__erro" role="alert">{{ falha }}</p>
+          }
+        </form>
+      }
     </div>
   </div>
 }

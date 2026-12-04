@@ -328,7 +328,8 @@ describe('AgendamentoAdmin', () => {
     const pagina = fixture.nativeElement as HTMLElement;
     const mapa = Array.from(pagina.querySelectorAll<HTMLButtonElement>('button.sala'));
     const botaoMapa = (nome: string) =>
-      mapa.find(botao => botao.querySelector('.sala__nome')?.textContent === nome)!;
+      mapa.find(botao => botao.querySelector('.sala__nome')?.textContent === nome.replace(/^Componivel /, 'Comp. '))!;
+
     const remover = (nome: string) => {
       pagina.querySelector<HTMLButtonElement>(`button[aria-label="Remover sala ${nome}"]`)!.click();
       fixture.detectChanges();

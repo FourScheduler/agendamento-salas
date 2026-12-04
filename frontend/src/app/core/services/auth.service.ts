@@ -2,7 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, PerfilUsuario } from '../models/api.models';
+import { LoginRequest, PerfilUsuario, Usuario } from '../models/api.models';
+import { CsrfService } from './csrf.service';
+import { erroDeAutenticacao } from '../http/api-error';
 
 const CHAVE_USUARIO = 'fourscheduler.usuario';
 const CHAVE_TOKEN = 'fourscheduler.token';
@@ -10,31 +12,89 @@ const CHAVE_PERFIL = 'fourscheduler.perfil';
 const CHAVE_SESSAO = 'fourscheduler.sessao';
 const CHAVE_AVISO = 'fourscheduler.avisoRegrasFechado';
 
-/**
- * Sessão da aplicação. O login usa e-mail e senha (`POST /auth/login`); o nome
- * e o perfil vêm de /api/usuarios/me, que é a fonte de verdade — se o perfil
- * não puder ser carregado, o login segue com o e-mail digitado e sem perfil
- * de admin. No futuro, o SSO do portal fornece a sessão; os consumidores não
- * mudam.
- */
+/** Login local com JWT ou sessão corporativa HttpOnly administrada pelo BFF. */
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly csrf = inject(CsrfService);
+  private inicializacao?: Promise<void>;
+  readonly modo = signal<'local' | 'entra'>('local');
+  readonly erroInicializacao = signal<string | null>(null);
+  private readonly sessaoCorporativa = signal(false);
+
+  /** Executado pelo initializer antes da primeira navegação, inclusive no reload. */
+  inicializar(): Promise<void> {
+    return (this.inicializacao ??= this.carregarConfiguracao());
+  }
+
+  private async carregarConfiguracao(): Promise<void> {
+    let configuracaoCarregada = false;
+    try {
+      const config = await firstValueFrom(
+        this.http.get<{ mode: 'local' | 'entra' }>(`${environment.apiUrl}/auth/config`),
+      );
+      if (config.mode !== 'local' && config.mode !== 'entra') {
+        throw new Error('Modo de autenticação inválido.');
+      }
+      configuracaoCarregada = true;
+      this.modo.set(config.mode);
+
+      if (config.mode === 'entra') {
+        this.tokenInterno.set(null);
+        this.usuarioInterno.set(null);
+        this.perfilInterno.set(null);
+        salvarValor(CHAVE_TOKEN, null);
+        salvarValor(CHAVE_USUARIO, null);
+        salvarValor(CHAVE_PERFIL, null);
+
+        const perfil = await firstValueFrom(
+          this.http.get<Usuario>(`${environment.apiUrl}/api/usuarios/me`, {
+            withCredentials: true,
+          }),
+        );
+        this.usuarioInterno.set(perfil.nome?.trim() || perfil.email);
+        this.perfilInterno.set(perfil.perfilUsuario);
+        this.sessaoCorporativa.set(true);
+        // Marcador não sensível, distinto de qualquer credencial OIDC.
+        this.idSessao = lerValor(CHAVE_SESSAO) ?? novaSessao();
+      }
+    } catch (erro: unknown) {
+      this.limparSessao();
+      if (!configuracaoCarregada || !erroDeAutenticacao(erro)) {
+        this.erroInicializacao.set(
+          'Não foi possível carregar a autenticação. Recarregue a página para tentar novamente.',
+        );
+      }
+    }
+  }
+
+  entrarComMicrosoft(): void {
+    if (this.modo() === 'entra' && !this.erroInicializacao()) {
+      window.location.assign(`${environment.apiUrl}/oauth2/authorization/entra`);
+    }
+  }
 
   private readonly usuarioInterno = signal<string | null>(lerValor(CHAVE_USUARIO));
   private readonly tokenInterno = signal<string | null>(lerValor(CHAVE_TOKEN));
   private readonly perfilInterno = signal<PerfilUsuario | null>(lerPerfil(CHAVE_PERFIL));
   // Sessões já abertas antes desta versão recebem um identificador na primeira leitura.
-  private idSessao = this.tokenInterno() ? lerValor(CHAVE_SESSAO) ?? novaSessao() : null;
+  private idSessao = this.tokenInterno() ? (lerValor(CHAVE_SESSAO) ?? novaSessao()) : null;
   private readonly sessaoDoAvisoFechado = signal(lerValor(CHAVE_AVISO, 'sessionStorage'));
 
   readonly usuario = this.usuarioInterno.asReadonly();
   readonly token = this.tokenInterno.asReadonly();
   readonly perfil = this.perfilInterno.asReadonly();
-  readonly autenticado = computed(() => this.tokenInterno() !== null);
+  readonly autenticado = computed(() =>
+    this.modo() === 'entra' ? this.sessaoCorporativa() : this.tokenInterno() !== null,
+  );
+
   readonly ehAdmin = computed(() => this.perfilInterno() === 'ADMIN');
   readonly exibirAvisoRegras = computed(
-    () => this.autenticado() && this.perfil() === 'USER' && this.sessaoDoAvisoFechado() !== this.idSessao,
+    () =>
+      this.autenticado() &&
+      this.perfil() === 'USER' &&
+      this.sessaoDoAvisoFechado() !== this.idSessao,
   );
 
   fecharAvisoRegras(): void {
@@ -68,7 +128,11 @@ export class AuthService {
 
   /** Entra com e-mail e senha; falha de credencial responde 401 do backend. */
   async entrar(email: string, senha: string): Promise<void> {
+    if (this.modo() !== 'local' || this.erroInicializacao()) {
+      return;
+    }
     const emailLimpo = email.trim();
+
     if (!emailLimpo || !senha) {
       return;
     }
@@ -87,7 +151,25 @@ export class AuthService {
     await this.carregarPerfil(emailLimpo);
   }
 
-  sair(): void {
+  async sair(): Promise<void> {
+    if (this.modo() === 'entra') {
+      // Falhas diferentes de 401 mantêm a sessão visível para permitir nova tentativa.
+      try {
+        await firstValueFrom(this.http.post<void>(`${environment.apiUrl}/auth/logout`, null));
+      } catch (erro: unknown) {
+        if (!erroDeAutenticacao(erro)) {
+          throw erro;
+        }
+      }
+    }
+    this.limparSessao();
+  }
+
+  /** Um 401 nunca tenta refresh, novo login ou logout HTTP. */
+  limparSessao(): void {
+    this.sessaoCorporativa.set(false);
+    this.csrf.limpar();
+
     this.idSessao = null;
     this.registrarAvisoFechado(null);
     salvarValor(CHAVE_SESSAO, null);
@@ -116,8 +198,13 @@ export class AuthService {
       this.perfilInterno.set(perfil.perfilUsuario ?? 'USER');
       salvarValor(CHAVE_USUARIO, this.usuarioInterno());
       salvarValor(CHAVE_PERFIL, this.perfilInterno());
-    } catch {
+    } catch (erro: unknown) {
+      if (erroDeAutenticacao(erro)) {
+        this.limparSessao();
+        throw erro;
+      }
       // Perfil indisponível: o login segue com o e-mail digitado, sem perfil de admin.
+
       this.usuarioInterno.set(nomeAlternativo);
       this.perfilInterno.set(null);
       salvarValor(CHAVE_USUARIO, nomeAlternativo);

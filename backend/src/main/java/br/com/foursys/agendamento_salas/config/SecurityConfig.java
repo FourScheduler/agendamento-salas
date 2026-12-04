@@ -20,7 +20,9 @@ import br.com.foursys.agendamento_salas.security.JwtAuthenticationFilter;
 import java.time.LocalDateTime;
 
 @Configuration
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "app.auth.mode", havingValue = "local", matchIfMissing = true)
 @EnableWebSecurity
+
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -56,7 +58,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers("/auth/login", "/auth/config", "/auth/csrf").permitAll()
+
                         // Busca de salas é pública; o cadastro de salas é restrito a ADMIN.
                         .requestMatchers("/api/salas/disponiveis", "/api/salas/*").permitAll()
                         .requestMatchers("/api/salas/admin/criar").hasAnyRole("ADMIN")

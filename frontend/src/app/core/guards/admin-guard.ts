@@ -7,10 +7,11 @@ import { AuthService } from '../services/auth.service';
  * (é preciso entrar primeiro); com perfil comum, redireciona para o
  * agendamento padrão.
  */
-export const adminGuard: CanActivateFn = () => {
+export const adminGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  await auth.inicializar();
   if (!auth.autenticado()) {
     return router.createUrlTree(['/portal']);
   }

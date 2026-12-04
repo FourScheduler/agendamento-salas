@@ -24,16 +24,31 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
     @Override
     public Optional<Usuario> buscarPorId(Long id) {
-        return repository.findById(id);
+        return repository.findById(id).map(this::perfilDaSessao);
+
     }
 
     @Override
     public Optional<Usuario> buscarUsuarioEmail(String email) {
-        return repository.findByEmail(email);
+        return repository.findByEmail(email).map(this::perfilDaSessao);
+
+    }
+
+    private Usuario perfilDaSessao(Usuario usuario) {
+        if (usuario.getTenantId() == null) return usuario;
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean admin = auth != null && auth.getPrincipal() instanceof br.com.foursys.agendamento_salas.security.EntraPrincipal principal
+                && usuario.getId().equals(principal.getId())
+                && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        return Usuario.builder().id(usuario.getId()).email(usuario.getEmail()).nome(usuario.getNome())
+                .tenantId(usuario.getTenantId()).objectId(usuario.getObjectId())
+                .perfilUsuario(admin ? br.com.foursys.agendamento_salas.enums.PerfilUsuario.ADMIN
+                        : br.com.foursys.agendamento_salas.enums.PerfilUsuario.USER).build();
     }
 
     @Override
     public List<Usuario> buscarTodos() {
+
         return repository.findAllByOrderByNomeAsc();
     }
 
