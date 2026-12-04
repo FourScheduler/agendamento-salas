@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+
 import { Portal } from './portal';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -37,6 +38,30 @@ describe('Portal', () => {
     window.localStorage.setItem('fourscheduler.token', 'token-jwt-123');
     window.localStorage.setItem('fourscheduler.perfil', perfil);
   }
+
+  it('mostra falha no retorno Microsoft sem autenticar pela query string', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ login: 'error' }) } },
+    });
+    const fixture = TestBed.createComponent(Portal);
+    await fixture.whenStable();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
+    ).toContain('Não foi possível entrar com Microsoft');
+    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
+  });
+
+  it('não considera login=success uma prova de sessão', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ login: 'success' }) } },
+    });
+    const fixture = TestBed.createComponent(Portal);
+    await fixture.whenStable();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
+    ).toContain('Sessão indisponível ou expirada');
+    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
+  });
 
   it('should create the component', () => {
     const fixture = TestBed.createComponent(Portal);

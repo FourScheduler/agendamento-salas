@@ -4,15 +4,28 @@
       <div class="portal__texto">
         <div>
           <p class="portal__titulo">
-          <span>Portal </span>
-          <span>Foursys</span>
-        </p>
-        <p class="portal__slogan">Juntos vamos mais longe.</p>
+            <span>Portal </span>
+            <span>Foursys</span>
+          </p>
+          <p class="portal__slogan">Juntos vamos mais longe.</p>
         </div>
-      
       </div>
       <img class="portal__arte" src="apps/hero-home.svg" alt="" width="272" height="240" />
     </div>
+
+    @if (erroInicializacao(); as falha) {
+      <p class="campo__erro" role="alert">{{ falha }}</p>
+    } @else if (resultadoLogin === 'error') {
+      <p class="campo__erro" role="alert">
+        Não foi possível entrar com Microsoft. Tente novamente.
+      </p>
+    } @else if (resultadoLogin === 'success') {
+      @if (autenticado()) {
+        <p role="status">Login com Microsoft realizado com sucesso.</p>
+      } @else {
+        <p class="campo__erro" role="alert">Sessão indisponível ou expirada. Entre novamente.</p>
+      }
+    }
 
     <ul class="portal__apps">
       @for (aplicativo of aplicativos; track aplicativo.nome) {

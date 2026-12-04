@@ -601,7 +601,11 @@ describe('Agendamento', () => {
   });
 
   it('should interpret, suggest rooms and confirm through the conversation', async () => {
+    // Segunda-feira fixa: amanhã deve ser um dia permitido, independentemente da execução.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-23T10:00:00'));
     const fixture = iniciar();
+
     responder([{ id: 2, nome: 'Sala 02' }]);
     await fixture.whenStable();
 

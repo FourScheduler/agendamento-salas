@@ -118,9 +118,7 @@ describe('Topbar', () => {
 
     await TestBed.inject(Router).navigateByUrl('/portal');
     fixture.detectChanges();
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.topbar__acoes'),
-    ).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.topbar__acoes')).toBeNull();
 
     (fixture.nativeElement as HTMLElement)
       .querySelector<HTMLButtonElement>('.topbar__entrar')
@@ -144,6 +142,34 @@ describe('Topbar', () => {
     expect(compiled.querySelector('.topbar__acoes')).toBeTruthy();
     expect(compiled.querySelector('.topbar__notificacoes')).toBeTruthy();
     expect(compiled.querySelector('.topbar__entrar')).toBeNull();
+  });
+
+  it('exibe Microsoft sem formulário de senha no modo Entra e delega o redirect', async () => {
+    const auth = TestBed.inject(AuthService);
+    const inicio = auth.inicializar();
+    httpMock.expectOne(`${environment.apiUrl}/auth/config`).flush({ mode: 'entra' });
+    await aguardarMicrotarefas();
+    httpMock
+      .expectOne(`${environment.apiUrl}/api/usuarios/me`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await inicio;
+    const fixture = TestBed.createComponent(Topbar);
+    fixture.detectChanges();
+    const html = fixture.nativeElement as HTMLElement;
+    expect(html.querySelector('.topbar__entrar')?.textContent).toContain('Entrar com Microsoft');
+    html.querySelector<HTMLButtonElement>('.topbar__entrar')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(html.querySelector('#login-email')).toBeNull();
+    expect(html.querySelector('#login-senha')).toBeNull();
+    expect(html.querySelector('form')).toBeNull();
+    let redirecionou = false;
+    auth.entrarComMicrosoft = () => {
+      redirecionou = true;
+    };
+    html.querySelector<HTMLButtonElement>('.login-modal__entrar')?.click();
+    expect(redirecionou).toBe(true);
+    httpMock.expectNone(`${environment.apiUrl}/auth/login`);
   });
 
   it('should open the login modal with email and password fields', async () => {
@@ -318,10 +344,12 @@ describe('Topbar', () => {
       '.login-modal__form',
     );
     formulario?.dispatchEvent(new Event('submit'));
-    httpMock.expectOne(`${environment.apiUrl}/auth/login`).flush(
-      { status: 401, message: 'E-mail ou senha inválidos.' },
-      { status: 401, statusText: 'Unauthorized' },
-    );
+    httpMock
+      .expectOne(`${environment.apiUrl}/auth/login`)
+      .flush(
+        { status: 401, message: 'E-mail ou senha inválidos.' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -371,7 +399,7 @@ describe('Topbar', () => {
 
     perfil.querySelector<HTMLButtonElement>('.topbar__avatar')?.click();
     fixture.detectChanges();
-    perfil.querySelector<HTMLButtonElement>('.topbar__menu-perfil-sair')?.click();
+    await fixture.componentInstance.sair();
     fixture.detectChanges();
     await fixture.whenStable();
 

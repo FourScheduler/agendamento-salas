@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "app.auth.mode", havingValue = "local", matchIfMissing = true)
 @RequestMapping("/auth")
+
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;

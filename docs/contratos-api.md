@@ -1,6 +1,9 @@
 # Contratos de API e de integração
 
-Os endpoints indicados como implementados descrevem a API local. A seção `CalendarProvider` descreve o contrato planejado para a integração Microsoft.
+Os endpoints indicados como implementados descrevem a API local. A seção de autenticação Entra registra a implementação local da issue #202, ainda sem homologação com o tenant corporativo.
+ A seção `CalendarProvider` descreve o contrato planejado para a integração Microsoft.
+
+
 
 ## Modelo de erro padrão
 
@@ -17,32 +20,66 @@ Toda resposta de erro da API usa o mesmo formato, definido por `dto/response/Err
 | Status | Quando ocorre |
 |---|---|
 | 400 | Validação de negócio ou Bean Validation reprovada |
-| 401 | Token ausente ou inválido (inclui tentativa de acesso sem sessão) |
-| 403 | Usuário autenticado sem permissão (perfil ou dono do recurso) |
+| 401 | Token ou sessão ausente, inválida ou expirada (inclui tentativa de acesso sem sessão) |
+| 403 | Usuário sem permissão (perfil/dono) ou falha de CSRF no modo Entra |
 | 404 | Recurso ou rota inexistente |
 | 409 | Conflito de negócio (ex.: e-mail já cadastrado, horário ocupado) |
 | 500 | Erro interno inesperado (mensagem genérica, sem detalhes técnicos) |
 | 503 | Serviço de interpretação de IA indisponível |
 
+
 ## Autenticação e perfil
 
-### POST /auth/login — implementado
+A API tem dois modos, selecionados por `APP_AUTH_MODE`: `local` (padrão em dev) e `entra` (padrão no profile `prod`). Os endpoints locais abaixo continuam a descrever o modo `local`. Os contratos Entra têm implementação local, com **homologação corporativa pendente**, e não substituem esses comportamentos em `local`.
+ Configuração, segurança e roteiro de homologação ficam em [Autenticação Entra](autenticacao-entra.md).
 
-Body `{ "email": "...", "password": "..." }`. Resposta `200` com o token JWT como texto puro (`text/plain`); credenciais erradas respondem `401` com `"E-mail ou senha inválidos."`. É o login usado pelo modal da topbar (único caminho de autenticação) e o acesso dos administradores.
+### Modo Entra — issue #202, homologação pendente
+
+
+| Item | Contrato |
+|---|---|
+| `GET /auth/config` | Resposta pública `{ "mode": "local" }` ou `{ "mode": "entra" }`; informa o modo efetivo ao frontend. |
+| `GET /auth/csrf` | Resposta `{ "token": "...", "headerName": "..." }` para mutações e logout autenticados por cookie. O cliente usa o `headerName` recebido. |
+| `GET /oauth2/authorization/entra` | Navegação do browser que inicia o Authorization Code OIDC. Não é chamada JSON/AJAX. |
+| `GET /login/oauth2/code/entra` | Callback OIDC tratado pelo Spring Security; configurado por `ENTRA_REDIRECT_URI`. |
+| Retorno do login | Sucesso: `${APP_FRONTEND_URL}/portal?login=success`. Falha: `${APP_FRONTEND_URL}/portal?login=error`. O resultado deve ser confirmado em `GET /api/usuarios/me`. |
+| `GET /api/usuarios/me` | Mantém o DTO do modelo atual, abaixo; em `entra` autentica por cookie de sessão, sem `Authorization`. |
+| `POST /auth/logout` | Exige CSRF válido e invalida somente a sessão local; não encerra o SSO Microsoft. Responde `204`, sem corpo, e remove o cookie `JSESSIONID`. CSRF ausente ou incorreto responde `403`. |
+| `POST /auth/login` | Desativado em `entra`; não autentica. Sem sessão, a recusa pode ser `401`; com sessão e CSRF válido, responde `403`. Falha de CSRF responde `403` antes da autorização. |
+
+| Item | Contrato |
+|---|---|
+| Bearer legado | JWT local não autentica em `entra`; sem sessão válida, a API protegida responde `401`. |
+
+
+Validação, claims e vínculo JIT: o backend usa Authorization Code OIDC single tenant com Spring Security (assinatura da Microsoft, issuer, audience, nonce, state e exp padrão). `tid` e `oid` são UUIDs obrigatórios; `acct` deve estar presente com valor `0` (member), e convidados ou ausência são recusados. Somente o array `roles` com `ADMIN` produz `perfilUsuario: "ADMIN"`. O JIT cria vínculo técnico em `usuarios` por `tenantId`/`objectId`, sem cadastro ou senha utilizável; e-mail corporativo não é identidade.
+
+Sessão: cookie HttpOnly, SameSite=Lax e Secure em produção; idle de 30 minutos e limite absoluto no primeiro entre 30 minutos e o `exp` do ID token; sem refresh token nem `offline_access`. Os scopes são somente `openid profile email`; nenhuma chamada Graph pertence à #202. A sessão atual fica em memória, em uma instância; reiniciá-la invalida as sessões locais. Múltiplas instâncias dependem de store protegido a definir com a TI.
+
+Requisições de navegador à API em `entra` usam o cookie `JSESSIONID` e CORS com a origem do frontend e credenciais. Em mutações, enviar o token CSRF no header `X-XSRF-TOKEN`, informado por `/auth/csrf`; falha de CSRF ou sessão ausente não aplica a operação. O callback OIDC inválido redireciona ao portal com `login=error`, sem corpo JSON de erro nem detalhes sensíveis. `GET /auth/logout` não encerra a sessão.
+
+
+### POST /auth/login — implementado (modo local)
+
+Disponível em `APP_AUTH_MODE=local`; em `entra` está desativado. Body `{ "email": "...", "password": "..." }`. Resposta `200` com o token JWT como texto puro (`text/plain`); credenciais erradas respondem `401` com `"E-mail ou senha inválidos."`. É o login do modal da topbar no modo local e o acesso local dos administradores.
 
 ### GET /api/usuarios/me — implementado
 
-Exige `Authorization: Bearer <token>`. Devolve o perfil do próprio usuário autenticado (o dono vem do token, não do corpo):
+No modo `local`, exige `Authorization: Bearer <token>`; no modo `entra`, usa a sessão por cookie (issue #202, homologação pendente).
+ Devolve o perfil do próprio usuário autenticado (o dono vem da credencial/sessão, não do corpo):
+
 
 ```json
 { "id": 3, "email": "usuario@teste.com", "nome": "Usuario Teste", "perfilUsuario": "USER" }
 ```
 
-Consumido pelo frontend logo após o login (e-mail e senha) para exibir o nome real e o perfil (`perfilUsuario`); em caso de falha o login segue com o e-mail digitado, sem perfil de admin.
+Consumido pelo frontend logo após o login para exibir o nome real e o perfil (`perfilUsuario`). No modo local, em caso de falha o login segue com o e-mail digitado, sem perfil de admin; em `entra`, a falha deve ser tratada como ausência de sessão confirmada.
+
 
 ### GET /api/usuarios — implementado
 
-Exige `Authorization: Bearer <token>` de um usuário com perfil `ADMIN` (sem sessão responde `401`; com perfil `USER` responde `403`). Lista os usuários cadastrados, ordenados por nome, para a tela de agendamento administrativo escolher o solicitante da reserva. A resposta não expõe senhas:
+Exige credencial válida de um usuário com perfil `ADMIN`: bearer no modo local ou sessão por cookie no modo Entra (contrato #202; sem sessão responde `401`; com perfil `USER` responde `403`). Lista os usuários cadastrados, ordenados por nome, para a tela de agendamento administrativo escolher o solicitante da reserva. A resposta não expõe senhas:
+
 
 ```json
 [
@@ -114,14 +151,16 @@ Entram apenas reservas com status `CONFIRMADO`, o mesmo critério da busca de sa
 
 ### GET /api/agendamento/busca/filtro — implementado
 
-Lista agendamentos com filtros opcionais na **query string** (navegadores não enviam corpo em GET). Exige header `Authorization: Bearer <token>` (obtido em `POST /auth/login`); sem token a resposta é `401`.
+Lista agendamentos com filtros opcionais na **query string** (navegadores não enviam corpo em GET). No modo local, exige `Authorization: Bearer <token>` obtido em `POST /auth/login`; no modo Entra (contrato #202), exige sessão por cookie. Sem autenticação válida, a resposta é `401`.
+
 
 | Parâmetro | Obrigatório | Observação |
 |---|---|---|
 | `dataInicio` | não | data ISO (`yyyy-MM-dd`); reserva com `dataAgendamento >= dataInicio` |
 | `dataFinal` | não | data ISO; reserva com `dataAgendamento <= dataFinal` |
 | `statusAgendamento` | não | um valor do enum, ex.: `CONFIRMADO` |
-| `todosUsuarios` | não (padrão `false`) | `false` lista **somente as reservas do usuário do token**; `true` lista de todos (somente `ADMIN`) |
+| `todosUsuarios` | não (padrão `false`) | `false` lista **somente as reservas do usuário autenticado**; `true` lista de todos (somente `ADMIN`) |
+
 
 Exemplo: `GET /api/agendamento/busca/filtro?todosUsuarios=false&dataInicio=2026-10-01`
 
@@ -186,7 +225,8 @@ Validações: todas as salas existem e estão disponíveis, capacidade total suf
 
 ### DELETE /api/agendamento/cancelar/{id} — implementado
 
-Exige autenticação. Cancela a reserva e responde `200` sem corpo. O dono vem do token, não do corpo: dono ou `ADMIN` cancela; usuário sem relação com a reserva responde `403` e id inexistente responde `404`. A reserva passa para `CANCELADO` com `dataCancelamento` preenchida e o cancelamento gera registro de log.
+Exige autenticação (bearer local ou sessão Entra; no modo Entra também exige CSRF). Cancela a reserva e responde `200` sem corpo. O dono vem do usuário autenticado, não do corpo: dono ou `ADMIN` cancela; usuário sem relação com a reserva responde `403` e id inexistente responde `404`. A reserva passa para `CANCELADO` com `dataCancelamento` preenchida e o cancelamento gera registro de log.
+
 
 Consumido pelo botão **Cancelar reserva** de `/minhas-reservas`, que só aparece para reserva futura `CONFIRMADO` e pede confirmação em duas etapas antes de enviar o `DELETE`.
 
@@ -209,6 +249,9 @@ Campos não informados permanecem nulos e nunca são inventados; solicitações 
 
 ## Integração de calendário - `CalendarProvider` (#17)
 
+Esta seção trata de etapas posteriores; não há chamadas Graph nem scopes de calendário na #202.
+
+
 Contrato planejado para a porta de calendário do backend. A #17 propôs a abstração. O provedor de produção aprovado é Microsoft Graph com Exchange Online. O mesmo contrato orienta o simulador HTTP de desenvolvimento.
 
 | Operação | Entrada, resultado e comportamento esperado |
@@ -222,7 +265,8 @@ O backend verifica a identidade da sessão, o perfil e o acesso à caixa. A oper
 
 ## Assistente de IA — Ollama (integrado ao produto)
 
-O backend contém o cliente do Ollama (`integration`/`OllamaService`) e o orquestrador de conversa (`/api/agendamento/conversas/**`), e o assistente do agendamento os usa de verdade. Todos os endpoints exigem token JWT; conversas e ações são resolvidas pelo dono do token (tentar acessar conversa de outro usuário responde `403`).
+O backend contém o cliente do Ollama (`integration`/`OllamaService`) e o orquestrador de conversa (`/api/agendamento/conversas/**`), e o assistente do agendamento os usa de verdade. Todos os endpoints exigem autenticação: JWT no modo local ou sessão por cookie no modo Entra (contrato #202), com CSRF nas mutações em Entra. Conversas e ações são resolvidas pelo usuário autenticado (tentar acessar conversa de outro usuário responde `403`).
+
 
 | Método | Propósito |
 |---|---|
