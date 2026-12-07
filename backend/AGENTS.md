@@ -11,7 +11,7 @@
 
 O código Java deve permanecer sob `src/main/java`. Organize preferencialmente por responsabilidade: `controller`, `service`, `dto`, `domain`, `repository`, `integration`, `config` e `exception`.
 
-Enquanto o MVP for mockado, dados podem ficar em `mock/` ou em providers/services próprios. Mantenha contratos que permitam substituir o mock no futuro, por exemplo `SalaProviderMock` por `MicrosoftGraphSalaProvider`, sem implementar a integração real agora.
+Na versão local, procure os serviços de salas e agendamentos, as portas em `port/out` e os adaptadores em `infrastructure/persistence`. Na integração Microsoft, mantenha HTTP, tokens, paginação e tradução de falhas no adaptador do Graph. Os serviços aplicam as regras de reserva e a autorização do solicitante. Consulte o [contrato do calendário](../docs/contratos-api.md) e a [arquitetura por ambiente](../docs/arquitetura.md).
 
 ## Padrões
 
@@ -21,10 +21,6 @@ Enquanto o MVP for mockado, dados podem ficar em `mock/` ou em providers/service
 - Não use `@Autowired` em atributos, não capture `Exception` genericamente e não crie métodos grandes.
 - Retorne códigos HTTP coerentes e centralize erros com `@RestControllerAdvice` quando houver tratamento de erro.
 
-## Regras a testar quando implementadas
+## Validação
 
-- data passada e horários inválidos;
-- término anterior ao início;
-- capacidade e disponibilidade;
-- salaTeste não encontrada ou indisponível;
-- confirmação de reserva.
+Na pasta `backend`, execute `.\mvnw.cmd test` no Windows ou `./mvnw test` no Linux. O perfil de teste usa H2. Cubra data e intervalo inválidos, capacidade, sala inexistente, autorização e confirmação. Para as mudanças do calendário, inclua disputa com uma reserva do Outlook, resposta pendente, recusa e timeout seguido de repetição da mesma solicitação. A [issue #203](https://github.com/FourScheduler/agendamento-salas/issues/203) entrega o teste HTTP simulado para dev e CI.

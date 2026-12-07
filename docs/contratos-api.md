@@ -1,6 +1,6 @@
 # Contratos de API e de integração
 
-Este documento define os contratos da issue #9: a API REST do MVP e as interfaces de integração (calendário e IA) que serão implementadas em issues futuras. As integrações externas ainda não existem; os contratos existem para que os mocks possam ser substituídos sem alterar o fluxo do frontend.
+Os endpoints indicados como implementados descrevem a API local. A seção `CalendarProvider` descreve o contrato planejado para a integração Microsoft.
 
 ## Modelo de erro padrão
 
@@ -55,7 +55,7 @@ Exige `Authorization: Bearer <token>` de um usuário com perfil `ADMIN` (sem ses
 
 ### GET /api/salas/disponiveis — implementado
 
-Busca salas mockadas compatíveis com a necessidade. Os filtros vão na **query string** (navegadores não enviam corpo em GET):
+Busca salas compatíveis com a necessidade. Os filtros vão na **query string** (navegadores não enviam corpo em GET):
 
 | Parâmetro | Obrigatório | Formato |
 |---|---|---|
@@ -88,7 +88,7 @@ Resposta `200`:
 ]
 ```
 
-Salas com capacidade inferior a `pessoas` são filtradas; a Arena (id 9) vem com `capacidade: null` — é de eventos, não limita as pessoas — e é marcada com `restrito: true` por ser de reserva exclusiva do perfil `ADMIN`. A resposta pode ser uma lista vazia.
+Salas com capacidade inferior a `pessoas` são filtradas; a Arena (id 9) vem com `capacidade: null` — é de eventos e não limita as pessoas. Arena e Reunião Diretoria (id 10, capacidade 4) são marcadas com `restrito: true` por serem de reserva exclusiva do perfil `ADMIN`. A resposta pode ser uma lista vazia.
 
 ### GET /api/salas/ocupacoes — implementado
 
@@ -164,7 +164,7 @@ Exige autenticação. Request (`CriarAgendamentoRequest`, com Bean Validation no
 
 O campo opcional `usuarioIdSolicitante` (`{"id": 3}`) cria a reserva em nome de outro usuário cadastrado; somente `ADMIN` pode informá-lo (um usuário comum recebe `403`). Quando ausente ou nulo, o solicitante é o próprio usuário autenticado. A reserva fica com o solicitante como **dono** (`usuarioId`), então ela aparece nos *Minhas reservas* do solicitante (`GET /api/agendamento/busca` filtra por esse dono) e não nos do administrador; o log de auditoria registra quem fez o registro. A tela de agendamento administrativo usa `GET /api/usuarios` para buscar o solicitante da reserva digitando nome ou e-mail.
 
-Salas com `restrito: true` (a Arena, de eventos) só podem ser reservadas por perfil `ADMIN`; um usuário comum recebe `403`. Salas sem capacidade (`capacidade: null`) não limitam a quantidade de pessoas.
+Salas com `restrito: true` (Arena e Reunião Diretoria) só podem ser reservadas por perfil `ADMIN`; um usuário comum recebe `403`. Salas sem capacidade (`capacidade: null`) não limitam a quantidade de pessoas.
 
 Cada sala gera uma reserva independente, vinculada ao mesmo usuário, horário e título. Para uma reunião integrada, a capacidade é a soma das capacidades das salas selecionadas (salas sem capacidade não participam da soma e não limitam as pessoas); a confirmação é atômica: se uma sala for inválida, indisponível ou tiver conflito, nenhuma reserva é criada. Salas repetidas e lista vazia são rejeitadas. A resposta conserva os campos da reserva principal por compatibilidade e inclui todos os registros criados:
 
@@ -209,19 +209,16 @@ Campos não informados permanecem nulos e nunca são inventados; solicitações 
 
 ## Integração de calendário - `CalendarProvider` (#17)
 
-Interface em `integration/` para desacoplar o domínio do provedor de calendário:
+Contrato planejado para a porta de calendário do backend. A #17 propôs a abstração. O provedor de produção aprovado é Microsoft Graph com Exchange Online. O mesmo contrato orienta o simulador HTTP de desenvolvimento.
 
-| Método | Propósito |
+| Operação | Entrada, resultado e comportamento esperado |
 |---|---|
-| `buscarDisponibilidade()` | Consulta horários livres |
-| `criarEvento()` | Cria o evento da reserva |
-| `consultarEvento()` | Consulta evento existente |
-| `cancelarEvento()` | Somente se o cancelamento entrar no escopo |
+| Consultar disponibilidade | Janela do dia, fuso e caixas de recurso. Consultar `getSchedule` em grupos de até 20, aplicar cache curto por janela e escopo e distinguir recurso livre, ocupado e indeterminado. Em `429`, respeitar `Retry-After`. |
+| Criar | Consultar novamente a sala, criar evento no calendário do organizador com a sala como `resource` e devolver uma referência que identifique o evento e a caixa. Uma repetição da mesma tentativa usa o mesmo `transactionId`. |
+| Acompanhar | O `201 Created` do Graph indica evento criado. A API acompanha a resposta de cada sala e informa ao Angular pendência, aceite ou recusa. Uma falha de leitura mantém o resultado incerto até nova consulta. |
+| Consultar e cancelar | Minhas reservas lista eventos das salas gerenciadas no calendário do funcionário. Identificar a cópia do organizador e a ocorrência ou série solicitada. Após o pedido de cancelamento, atualizar a disponibilidade pelo Exchange. |
 
-DTOs: `CalendarAvailabilityRequest`, `CalendarAvailabilityResponse`, `CalendarEventRequest`, `CalendarEventResponse`.
-
-- Provedor concreto (tecnologia, autenticação, consistência entre banco e calendário): **A definir**.
-- **Microsoft Graph não pode ser usado no MVP** (ver `AGENTS.md`).
+O backend verifica a identidade da sessão, o perfil e o acesso à caixa. A operação delegada do funcionário usa `Calendars.ReadWrite`. Cancelar pelo painel como terceiro requer autorização sobre a caixa do organizador validada pela TI. Documentar os DTOs e códigos HTTP da API em cada entrega, incluindo a diferença entre erro de acesso e falha temporária do provedor.
 
 ## Assistente de IA — Ollama (integrado ao produto)
 
@@ -260,5 +257,5 @@ O backend contém o cliente do Ollama (`integration`/`OllamaService`) e o orques
 ## Regras gerais
 
 1. O frontend chama somente endpoints do Spring Boot.
-2. Nenhuma integração externa (Graph, Llama ou outro provedor) é implementada sem solicitação explícita.
+2. Use o provedor simulado nos testes de integração e a caixa de recurso autorizada em homologação.
 3. Contratos novos devem ser documentados aqui antes da implementação.

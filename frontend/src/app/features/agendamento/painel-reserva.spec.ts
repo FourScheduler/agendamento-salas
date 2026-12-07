@@ -44,6 +44,30 @@ describe('PainelReserva', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('não exibe legenda de sala vazia no início do resumo', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('sala', null);
+    fixture.detectChanges();
+
+    const painel = fixture.nativeElement as HTMLElement;
+    expect(painel.querySelector('.resumo__salas')).toBeNull();
+    expect(painel.textContent).not.toContain('Selecione uma sala na planta para continuar.');
+  });
+
+  it('emite a sala removida e impede a remoção durante a confirmação', () => {
+    const fixture = montar();
+    const painel = fixture.nativeElement as HTMLElement;
+    const removidas: string[] = [];
+    fixture.componentInstance.salaRemovida.subscribe((nome) => removidas.push(nome));
+    const botao = painel.querySelector<HTMLButtonElement>('.resumo__remover')!;
+    botao.click();
+    fixture.componentRef.setInput('confirmando', true);
+    fixture.detectChanges();
+    expect(botao.disabled).toBe(true);
+    botao.click();
+    expect(removidas).toEqual(['Sala 01']);
+  });
+
   it('should format the duration options', () => {
     const fixture = TestBed.createComponent(PainelReserva);
     const componente = fixture.componentInstance;
@@ -52,6 +76,25 @@ describe('PainelReserva', () => {
     expect(componente.rotuloDuracao(60)).toBe('1 hora');
     expect(componente.rotuloDuracao(90)).toBe('1 hora e 30 min');
     expect(componente.rotuloDuracao(120)).toBe('2 horas');
+  });
+
+  it('emite a sala do cartão administrativo e bloqueia o X durante o envio', () => {
+    const fixture = montar();
+    const painel = fixture.nativeElement as HTMLElement;
+    expect(painel.querySelector('.resumo__remover')).toBeTruthy();
+    const salas = resolverEstados([{ id: 5 }, { id: 9 }]).filter(s => [5, 9].includes(s.id));
+    fixture.componentRef.setInput('salas', salas);
+    fixture.detectChanges();
+    const removidas: string[] = [];
+    fixture.componentInstance.salaRemovida.subscribe(nome => removidas.push(nome));
+    const arena = painel.querySelector<HTMLButtonElement>('button[aria-label="Remover sala Arena"]')!;
+    expect(painel.querySelectorAll('.resumo__remover')).toHaveLength(2);
+    arena.click();
+    fixture.componentRef.setInput('confirmando', true);
+    fixture.detectChanges();
+    expect(arena.disabled).toBe(true);
+    arena.click();
+    expect(removidas).toEqual(['Arena']);
   });
 
   it('should offer a stepper with quick durations in admin mode', () => {
@@ -205,13 +248,13 @@ describe('PainelReserva', () => {
     expect(cabecalho?.querySelector('.eyebrow')?.textContent).toContain('Sua reserva');
   });
 
-  it('should keep the confirm action disabled while unauthenticated', async () => {
+  it('should allow a confirmation attempt while unauthenticated when a room is selected', async () => {
     const fixture = montar();
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
     const botao = compiled.querySelector<HTMLButtonElement>('.resumo__confirmar');
-    expect(botao?.disabled).toBe(true);
+    expect(botao?.disabled).toBe(false);
     expect(compiled.textContent).toContain('Faça login para confirmar a reserva.');
   });
 
@@ -226,6 +269,7 @@ describe('PainelReserva', () => {
       '.resumo__confirmar',
     );
     expect(botao?.disabled).toBe(false);
+    expect(botao?.textContent?.trim()).toBe('Confirmar reserva');
 
     botao?.click();
 
@@ -448,20 +492,30 @@ describe('PainelReserva', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
   });
 
-  it('should emit the equipment request flag', async () => {
+  it('should show the Facilities note only when equipment is selected', async () => {
     const fixture = montar();
     await fixture.whenStable();
-
-    let marcado = false;
-    fixture.componentInstance.equipamentosAlterada.subscribe((valor) => (marcado = valor));
 
     const compiled = fixture.nativeElement as HTMLElement;
     const caixa = compiled.querySelector<HTMLInputElement>('#resumo-equipamentos');
     expect(caixa).toBeTruthy();
-    expect(compiled.textContent).toContain('Solicite o equipamento previamente à equipe');
+    expect(compiled.querySelector('.resumo__facilities')).toBeNull();
+
+    let marcado = false;
+    fixture.componentInstance.equipamentosAlterada.subscribe((valor) => (marcado = valor));
+    caixa?.click();
+    expect(marcado).toBe(true);
+
+    fixture.componentRef.setInput('equipamentos', true);
+    fixture.detectChanges();
+    expect(compiled.querySelector('.resumo__facilities')?.textContent?.trim())
+      .toBe('Solicite o equipamento previamente à equipe de Facilities.');
 
     caixa?.click();
+    expect(marcado).toBe(false);
 
-    expect(marcado).toBe(true);
+    fixture.componentRef.setInput('equipamentos', false);
+    fixture.detectChanges();
+    expect(compiled.querySelector('.resumo__facilities')).toBeNull();
   });
 });

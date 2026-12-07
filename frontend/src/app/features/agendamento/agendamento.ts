@@ -2,7 +2,7 @@ import { DestroyRef, Component, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { BuscaSalasRequest, OcupacaoSala, OrquestradorResposta, SugestaoSala } from '../../core/models/api.models';
-import { mensagemDeErro } from '../../core/http/api-error';
+import { erroDeAutenticacao, mensagemDeErro } from '../../core/http/api-error';
 import { AuthService } from '../../core/services/auth.service';
 import { SalasService } from '../../core/services/salas.service';
 import { ReservasService } from '../../core/services/reservas.service';
@@ -21,7 +21,7 @@ import {
 import { MapaSalas } from './mapa-salas';
 import { PainelReserva } from './painel-reserva';
 import { AssistenteIa, RespostaAssistente } from '../../shared/assistente-ia/assistente-ia';
-import { ToastService } from '../../shared/toast/toast';
+import { MENSAGEM_TOKEN_INVALIDO, ToastService } from '../../shared/toast/toast';
 import { AvisoRegrasSalas } from '../../shared/aviso-regras-salas/aviso-regras-salas';
 
 @Component({
@@ -90,6 +90,14 @@ export class Agendamento implements OnInit {
     this.buscar();
   }
 
+  alternarSalaNoMapa(nome: string): void {
+    if (this.selecionada() === nome) {
+      this.removerSala(nome);
+    } else {
+      this.selecionar(nome);
+    }
+  }
+
   selecionar(nome: string): void {
     const sala = this.salas().find((item) => item.nome === nome);
     this.selecionada.set(nome);
@@ -112,6 +120,13 @@ export class Agendamento implements OnInit {
     this.data.set(valor);
     this.limparErroConfirmacao();
     this.buscar();
+  }
+
+  removerSala(nome: string): void {
+    if (this.confirmando() || this.selecionada() !== nome) return;
+    this.selecionada.set(null);
+    this.limparErroConfirmacao();
+    this.conversaId = null;
   }
 
   atualizarHora(valor: string): void {
@@ -149,6 +164,7 @@ export class Agendamento implements OnInit {
       const resposta = await firstValueFrom(
         this.conversasService.enviarMensagem(this.conversaId!, texto),
       );
+      if (resposta.conversaId !== this.conversaId) return { texto: 'Escolha uma sala novamente.' };
       if (!this.sincronizarPainel(resposta)) {
         return { texto: this.mensagemDataAssistenteInvalida(resposta.mensagem) };
       }
@@ -174,7 +190,7 @@ export class Agendamento implements OnInit {
         acoes: resposta.sugestoes.map((sugestao) => ({
           rotulo: `${sugestao.nome} · ${sugestao.capacidade} pessoas`,
           sugestao: true,
-          aoClicar: () => this.selecionarSalaNoChat(sugestao),
+          aoClicar: () => this.selecionarSalaNoChat(resposta.conversaId, sugestao),
         })),
       };
     }
@@ -186,7 +202,7 @@ export class Agendamento implements OnInit {
           {
             rotulo: 'Confirmar agendamento',
             primaria: true,
-            aoClicar: () => this.confirmarNoChat(),
+            aoClicar: () => this.confirmarNoChat(resposta.conversaId),
           },
           { rotulo: 'Ajustar', voltarEdicao: true },
         ],
@@ -197,11 +213,13 @@ export class Agendamento implements OnInit {
   }
 
   /** Escolhe a sala no chat e reflete a escolha no mapa e no painel. */
-  private async selecionarSalaNoChat(sugestao: SugestaoSala): Promise<RespostaAssistente> {
+  private async selecionarSalaNoChat(conversaId: number, sugestao: SugestaoSala): Promise<RespostaAssistente> {
+    if (conversaId !== this.conversaId) return { texto: 'Escolha uma sala novamente.' };
     try {
       const resposta = await firstValueFrom(
-        this.conversasService.selecionarSala(this.conversaId!, sugestao.salaId),
+        this.conversasService.selecionarSala(conversaId, sugestao.salaId),
       );
+      if (conversaId !== this.conversaId) return { texto: 'Escolha uma sala novamente.' };
       this.selecionar(sugestao.nome);
       if (!this.sincronizarPainel(resposta)) {
         return { texto: this.mensagemDataAssistenteInvalida(resposta.mensagem) };
@@ -213,16 +231,23 @@ export class Agendamento implements OnInit {
   }
 
   /** Confirma a reserva pela conversa e recarrega o mapa. */
-  private async confirmarNoChat(): Promise<RespostaAssistente> {
+  private async confirmarNoChat(conversaId: number): Promise<RespostaAssistente> {
+    if (conversaId !== this.conversaId) return { texto: 'Escolha uma sala novamente.' };
+    if (!this.auth.autenticado()) {
+      this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
+      return { texto: MENSAGEM_TOKEN_INVALIDO };
+    }
+    if (this.confirmando()) return { texto: 'Aguarde, estou confirmando a reserva.' };
     if (this.dataAssistenteInvalida()) {
       return {
         texto: 'Agendamentos são permitidos apenas de segunda a sexta. Informe uma data útil.',
       };
     }
 
+    this.confirmando.set(true);
     try {
       const resposta = await firstValueFrom(
-        this.conversasService.confirmar(this.conversaId!),
+        this.conversasService.confirmar(conversaId),
       );
       // A reserva foi criada; a próxima solicitação começa uma conversa nova.
       this.conversaId = null;
@@ -236,7 +261,10 @@ export class Agendamento implements OnInit {
       this.buscar();
       return { texto: resposta.mensagem };
     } catch (erro: unknown) {
+      if (erroDeAutenticacao(erro)) this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
       return { texto: mensagemDeErro(erro) };
+    } finally {
+      this.confirmando.set(false);
     }
   }
 
@@ -293,6 +321,7 @@ export class Agendamento implements OnInit {
   /** Fluxo único de confirmação: painel de resumo e ação Reservar do chat. */
   async confirmarReserva(): Promise<string> {
     if (!this.auth.autenticado()) {
+      this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
       return 'Faça login para reservar a sala.';
     }
 
@@ -341,6 +370,7 @@ export class Agendamento implements OnInit {
       return texto;
     } catch (erro: unknown) {
       const falha = mensagemDeErro(erro);
+      if (erroDeAutenticacao(erro)) this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
       this.erroConfirmacao.set(falha);
       return `Não consegui confirmar a reserva: ${falha}`;
     } finally {

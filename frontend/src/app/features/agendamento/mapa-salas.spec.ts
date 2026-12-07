@@ -30,7 +30,10 @@ describe('MapaSalas', () => {
   function botaoPorNome(fixture: { nativeElement: HTMLElement }, nome: string) {
     const compilado = fixture.nativeElement as HTMLElement;
     return Array.from(compilado.querySelectorAll<HTMLButtonElement>('button.sala')).find(
-      (sala) => sala.querySelector('.sala__nome')?.textContent?.trim() === nome,
+      (sala) =>
+        sala.querySelector('.sala__nome')?.textContent?.trim() === nome ||
+        sala.getAttribute('aria-label')?.startsWith(nome) ||
+        sala.getAttribute('aria-label')?.includes(` — ${nome} · `),
     );
   }
 
@@ -39,25 +42,37 @@ describe('MapaSalas', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render the eight rooms and the legend', () => {
+  it('should render every bookable room of the new plan and the legend', () => {
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelectorAll('button.sala').length).toBe(8);
+    // Arena e Reunião Diretoria são restritas para o usuário comum.
+    expect(compiled.querySelectorAll('button.sala').length).toBe(15);
     expect(compiled.querySelectorAll('.legenda__itens li').length).toBe(5);
     expect(compiled.querySelector('app-lista-salas')).toBeTruthy();
     expect(compiled.textContent).not.toContain('Layout ilustrativo');
     expect(compiled.textContent).toContain('Sala Focus');
-    expect(compiled.textContent).toContain('Até 2 pessoas');
-    expect(compiled.textContent).toContain('Time do suporte');
+    expect(botaoPorNome(fixture, 'Componivel 02')?.querySelector('.sala__nome')?.textContent?.trim())
+      .toBe('Comp. 02');
+    expect(botaoPorNome(fixture, 'Sala Focus')?.querySelector('.sala__capacidade')?.textContent?.trim())
+      .toBe('1-2');
+    expect(botaoPorNome(fixture, 'Cabine 01')?.querySelector('.sala__capacidade')?.textContent?.trim())
+      .toBe('1');
+    const capacidadeIndividual = botaoPorNome(fixture, 'Cabine 01')?.querySelector('.sala__capacidade');
+    const capacidadeGrupo = botaoPorNome(fixture, 'Sala Focus')?.querySelector('.sala__capacidade');
+    expect(capacidadeIndividual?.firstElementChild?.textContent?.trim()).toBe('1');
+    expect(capacidadeIndividual?.lastElementChild?.classList.contains('lucide-user-round')).toBe(true);
+    expect(capacidadeGrupo?.firstElementChild?.textContent?.trim()).toBe('1-2');
+    expect(capacidadeGrupo?.lastElementChild?.classList.contains('lucide-users-round')).toBe(true);
+    expect(compiled.textContent).toContain('Suporte');
   });
 
   it('should mark occupied rooms as not bookable', () => {
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelectorAll('.sala--ocupada').length).toBe(7);
-    expect(compiled.querySelectorAll('button.sala[aria-disabled="true"]').length).toBe(7);
+    expect(compiled.querySelectorAll('.sala--ocupada').length).toBe(14);
+    expect(compiled.querySelectorAll('button.sala[aria-disabled="true"]').length).toBe(14);
   });
 
   it('should emit the selected room', () => {
@@ -83,7 +98,7 @@ describe('MapaSalas', () => {
       fixture.componentInstance.selecionar.subscribe((valor) => (escolhida = valor));
       const botao = botaoPorNome(fixture, nome)!;
 
-      expect(botao.textContent).toContain('Até 5');
+      expect(botao.querySelector('.sala__capacidade')?.textContent?.trim()).toBe('1-5');
       expect(botao.getAttribute('aria-disabled')).not.toBe('true');
       botao.click();
 
@@ -91,27 +106,138 @@ describe('MapaSalas', () => {
     },
   );
 
-  it('should render the floor plan areas of the reference drawing', () => {
+  it('should render the floor plan areas of the new drawing', () => {
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelector('.faixa--margem')).toBeTruthy();
-    expect(compiled.querySelector('.faixa--corredor')).toBeTruthy();
-    expect(compiled.querySelector('.faixa--janelas')).toBeTruthy();
-    expect(compiled.querySelector('.faixa--rodape')).toBeTruthy();
+    expect(compiled.querySelector('.faixa--topoEsquerda')).toBeNull();
+    expect(compiled.querySelector('.faixa--topoDireita')).toBeNull();
+    expect(compiled.querySelector('.faixa--entrada')).toBeNull();
+    expect(compiled.querySelector('.faixa--rodape')).toBeNull();
+    expect(compiled.querySelector('.mesaReuniao')).toBeNull();
+    expect(compiled.querySelector('.faixa--circulacaoEsquerda')).toBeTruthy();
+    expect(compiled.querySelector('.faixa--circulacaoCentral')).toBeTruthy();
+    expect(compiled.querySelector('.faixa--circulacaoDireita')).toBeTruthy();
+    expect(compiled.querySelectorAll('.faixa--mesas').length).toBe(2);
     expect(compiled.querySelectorAll('.faixa[aria-hidden="true"]').length).toBe(5);
-    expect(compiled.querySelectorAll('.estrutural').length).toBe(2);
+    expect(
+      Array.from(compiled.querySelectorAll('.estrutural')).map((area) => area.textContent?.trim()),
+    ).toEqual(['Presidência', 'RH', 'Financeiro', 'servidores', 'Suporte']);
     expect(compiled.querySelector('.sala[style*="focus"]')).toBeTruthy();
+    expect(compiled.querySelector('.planta__alaDiretoria .sala[style*="diretoria"]')).toBeTruthy();
+    expect(compiled.querySelector('.sala[style*="presidencia"]')).toBeNull();
+  });
+
+  it('should group the seven cabines with their capacities', () => {
+    const fixture = montar([{ id: 11 }, { id: 13 }]);
+    const compiled = fixture.nativeElement as HTMLElement;
+    const cabines = compiled.querySelectorAll<HTMLButtonElement>(
+      '.planta__cabines button.sala--cabine',
+    );
+
+    expect(cabines.length).toBe(7);
+    for (let numero = 1; numero <= 7; numero++) {
+      const sufixo = String(numero).padStart(2, '0');
+      const cabine = botaoPorNome(fixture, `Cabine ${sufixo}`);
+      expect(cabine?.querySelector('.sala__nome')?.textContent?.trim()).toBe(`Cab. ${sufixo}`);
+      expect(cabine?.getAttribute('aria-label')).toContain(`Cab. ${sufixo} — Cabine ${sufixo}`);
+    }
+    for (let numero = 1; numero <= 7; numero++) {
+      const nome = `Cabine ${String(numero).padStart(2, '0')}`;
+      const capacidade = botaoPorNome(fixture, nome)?.querySelector('.sala__capacidade');
+      const grupo = numero === 3 || numero === 5;
+      expect(capacidade?.textContent?.trim()).toBe(grupo ? '1-4' : '1');
+      expect(capacidade?.lastElementChild?.classList.contains(
+        grupo ? 'lucide-users-round' : 'lucide-user-round',
+      )).toBe(true);
+    }
+    expect(botaoPorNome(fixture, 'Cabine 03')?.getAttribute('aria-label')).toContain(' · 1-4');
+    expect(botaoPorNome(fixture, 'Cabine 01')?.getAttribute('aria-disabled')).toBeNull();
+    expect(botaoPorNome(fixture, 'Cabine 02')?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('should select a cabine and Reunião Diretoria from the plan', () => {
+    const fixture = montar([{ id: 10 }, { id: 13 }]);
+    fixture.componentRef.setInput('podeReservarRestritas', true);
+    fixture.detectChanges();
+    const escolhidas: string[] = [];
+    fixture.componentInstance.selecionar.subscribe((nome) => escolhidas.push(nome));
+
+    botaoPorNome(fixture, 'Cabine 03')?.click();
+    botaoPorNome(fixture, 'Reunião Diretoria')?.click();
+
+    expect(escolhidas).toEqual(['Cabine 03', 'Reunião Diretoria']);
+    expect(
+      botaoPorNome(fixture, 'Reunião Diretoria')?.querySelector('.sala__capacidade')?.textContent?.trim(),
+    ).toBe('1-4');
+    expect(botaoPorNome(fixture, 'Reunião Diretoria')?.querySelector('.sala__capacidade .lucide-users-round'))
+      .toBeTruthy();
+  });
+
+  it.each([false, true])('should keep Presidência non-bookable in admin mode %s', (admin) => {
+    const fixture = montar([{ id: 6 }, { id: 10 }]);
+    fixture.componentRef.setInput('podeReservarRestritas', admin);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const ala = compiled.querySelector('.planta__alaDiretoria')!;
+
+    expect(ala.querySelectorAll('button.sala')).toHaveLength(admin ? 1 : 0);
+    expect(ala.querySelector('.estrutural--presidencia')?.textContent).toBe('Presidência');
+    expect(botaoPorNome(fixture, 'Presidência')).toBeUndefined();
+    expect(compiled.querySelector('app-lista-salas')?.textContent).not.toContain('Presidência');
+    expect(fixture.componentInstance.salasLista().some((sala) => sala.id === 10)).toBe(admin);
+  });
+
+  it('quebra o nome de servidores após servi', () => {
+    const fixture = montar([{ id: 1 }]);
+    const rotulo = (fixture.nativeElement as HTMLElement).querySelector('.estrutural--servidor span');
+
+    const quebra = rotulo?.querySelector('br');
+    expect(quebra?.previousSibling?.textContent).toBe('servi');
+    expect(quebra?.nextSibling?.textContent).toBe('dores');
+  });
+
+  it('should show Reunião Diretoria as restricted for regular users', () => {
+    const fixture = montar([{ id: 6 }, { id: 10 }]);
+    const diretoria = (fixture.nativeElement as HTMLElement)
+      .querySelector('.planta__alaDiretoria .sala--restrita');
+
+    expect(diretoria?.textContent).toContain('Reunião Diretoria');
+    expect(diretoria?.textContent).toContain('1-4');
+    expect(diretoria?.querySelector('.sala__restricao')?.childNodes[0].textContent?.trim())
+      .toBe('Somente Facilities');
+    expect(diretoria?.querySelector('[role="tooltip"]')?.textContent?.trim())
+      .toBe('Reunião Diretoria reservável apenas pelo Facilities.');
+    const capacidade = diretoria?.querySelector('.sala__capacidade');
+    expect(capacidade?.firstElementChild?.textContent?.trim()).toBe('1-4');
+    expect(capacidade?.lastElementChild?.classList.contains('lucide-users-round')).toBe(true);
+    expect(botaoPorNome(fixture, 'Reunião Diretoria')).toBeUndefined();
+    expect(fixture.componentInstance.salasLista().some((sala) => sala.id === 10)).toBe(false);
+    let escolhida = '';
+    fixture.componentInstance.selecionar.subscribe((nome) => (escolhida = nome));
+    fixture.componentInstance.clicar('Reunião Diretoria');
+    expect(escolhida).toBe('');
+  });
+
+  it('should explain that an individual cabine does not fit a group', () => {
+    const fixture = montar([{ id: 11 }]);
+    fixture.componentRef.setInput('pessoas', 2);
+    fixture.detectChanges();
+
+    const dica = botaoPorNome(fixture, 'Cabine 01')?.querySelector('.sala__dica');
+
+    expect(dica?.textContent).toContain('não atende 2 pessoas (até 1)');
   });
 
   it('should keep the Arena restricted for regular users with an events tooltip', () => {
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
-    const arena = compiled.querySelector('.sala--restrita');
+    const arena = compiled.querySelector('.sala--restrita[style*="arena"]');
 
     expect(arena).toBeTruthy();
     expect(arena?.querySelector('.sala__capacidade')?.textContent).toContain('Eventos');
-    expect(arena?.textContent).toContain('Reserva somente com o Facilities.');
+    expect(arena?.querySelector('.sala__restricao')?.childNodes[0].textContent?.trim())
+      .toBe('Somente Facilities');
     expect(arena?.querySelector('[role="tooltip"]')?.textContent).toContain(
       'Arena reservável apenas pelo Facilities.',
     );
@@ -202,15 +328,22 @@ describe('MapaSalas', () => {
     expect(dica?.textContent).toContain('não atende 5 pessoas (até 2)');
   });
 
-  it('should keep the generic label before any room is clicked', () => {
+  it.each([false, true])('should not show an availability badge on selection or removal in admin mode %s', (admin) => {
     const fixture = montar([{ id: 6 }]);
-
-    expect(fixture.componentInstance.seloDisponibilidade()).toBe(
-      'Disponibilidade às 14:00',
-    );
+    fixture.componentRef.setInput('podeReservarRestritas', admin);
+    fixture.componentRef.setInput('multipla', admin);
+    fixture.detectChanges();
+    botaoPorNome(fixture, 'Componivel 02')?.click();
+    fixture.componentRef.setInput(admin ? 'selecionadas' : 'selecionada',
+      admin ? ['Componivel 02'] : 'Componivel 02');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.planta__disponibilidade')).toBeNull();
+    fixture.componentRef.setInput(admin ? 'selecionadas' : 'selecionada', admin ? [] : null);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.planta__disponibilidade')).toBeNull();
   });
 
-  it('should inform the next free time when an occupied room is clicked', () => {
+  it('should not select an occupied room when clicked', () => {
     const fixture = montar([{ id: 6 }]);
     fixture.componentRef.setInput('ocupacoes', [
       { salaId: 1, horaInicio: '14:00', horaFim: '15:00' },
@@ -221,22 +354,12 @@ describe('MapaSalas', () => {
     fixture.componentInstance.selecionar.subscribe((nome) => (escolhida = nome));
     botaoPorNome(fixture, 'Sala 01')?.click();
 
-    // Clique em sala ocupada informa no selo, mas nunca reserva.
     expect(escolhida).toBe('');
-    expect(fixture.componentInstance.seloDisponibilidade()).toBe(
-      'Sala 01 · Disponível às 15:00',
-    );
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.planta__disponibilidade')).toBeNull();
   });
 
-  it('should name the selected room in the header badge', () => {
-    const fixture = montar([{ id: 6 }], 'Componivel 02');
-
-    expect(fixture.componentInstance.seloDisponibilidade()).toBe(
-      'Componivel 02 · Disponível',
-    );
-  });
-
-  it('should inform the next free time from the room list as well', () => {
+  it('should not select an occupied room from the room list', () => {
     const fixture = montar([{ id: 6 }]);
     fixture.componentRef.setInput('ocupacoes', [
       { salaId: 1, horaInicio: '14:00', horaFim: '15:00' },
@@ -254,8 +377,6 @@ describe('MapaSalas', () => {
     itemDaLista?.click();
 
     expect(escolhida).toBe('');
-    expect(fixture.componentInstance.seloDisponibilidade()).toBe(
-      'Sala 01 · Disponível às 15:00',
-    );
+    expect((fixture.nativeElement as HTMLElement).querySelector('.planta__disponibilidade')).toBeNull();
   });
 });
