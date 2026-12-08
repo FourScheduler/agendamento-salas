@@ -2,6 +2,16 @@
   <div class="resumo__cabecalho">
 
     <p class="eyebrow">Sua reserva</p>
+    @if (permitirLimparSalas() && temSala()) {
+      <button
+        type="button"
+        class="resumo__limpar"
+        aria-label="Desmarcar todas as salas selecionadas"
+        [disabled]="confirmando()"
+        (click)="salasLimpas.emit()"
+      >Limpar tudo</button>
+    }
+
   </div>
 
   <div class="resumo__blocos">

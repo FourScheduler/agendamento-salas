@@ -44,7 +44,18 @@ describe('PainelReserva', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it.each([11, 12, 14, 16, 17])('exibe Até 1 pessoa para a cabine individual %s', (id) => {
+    const fixture = montar(1);
+    const cabine = resolverEstados([{ id }]).find((sala) => sala.id === id)!;
+    fixture.componentRef.setInput('sala', cabine);
+    fixture.detectChanges();
+
+    const meta = (fixture.nativeElement as HTMLElement).querySelector('.resumo__salaMeta');
+    expect(meta?.textContent?.trim()).toBe('Tamboré - Até 1 pessoa');
+  });
+
   it('não exibe legenda de sala vazia no início do resumo', () => {
+
     const fixture = montar();
     fixture.componentRef.setInput('sala', null);
     fixture.detectChanges();
@@ -68,7 +79,30 @@ describe('PainelReserva', () => {
     expect(removidas).toEqual(['Sala 01']);
   });
 
+  it('exibe Limpar tudo apenas quando habilitado e com seleção, bloqueando durante o envio', () => {
+    const fixture = montar();
+    const painel = fixture.nativeElement as HTMLElement;
+    let limpezas = 0;
+    fixture.componentInstance.salasLimpas.subscribe(() => limpezas++);
+    expect(painel.querySelector('.resumo__limpar')).toBeNull();
+    fixture.componentRef.setInput('permitirLimparSalas', true);
+    fixture.detectChanges();
+    const botao = painel.querySelector<HTMLButtonElement>('.resumo__limpar')!;
+    expect(botao.textContent).toContain('Limpar tudo');
+    botao.click();
+    expect(limpezas).toBe(1);
+    fixture.componentRef.setInput('confirmando', true);
+    fixture.detectChanges();
+    expect(botao.disabled).toBe(true);
+    botao.click();
+    expect(limpezas).toBe(1);
+    fixture.componentRef.setInput('sala', null);
+    fixture.detectChanges();
+    expect(painel.querySelector('.resumo__limpar')).toBeNull();
+  });
+
   it('should format the duration options', () => {
+
     const fixture = TestBed.createComponent(PainelReserva);
     const componente = fixture.componentInstance;
 

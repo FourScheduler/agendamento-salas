@@ -370,8 +370,13 @@ export class Agendamento implements OnInit {
       return texto;
     } catch (erro: unknown) {
       const falha = mensagemDeErro(erro);
-      if (erroDeAutenticacao(erro)) this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
+      if (erroDeAutenticacao(erro)) {
+        this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
+      } else {
+        this.toast.erro(falha);
+      }
       this.erroConfirmacao.set(falha);
+
       return `Não consegui confirmar a reserva: ${falha}`;
     } finally {
       this.confirmando.set(false);
