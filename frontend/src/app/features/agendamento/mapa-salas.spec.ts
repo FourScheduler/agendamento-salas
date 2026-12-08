@@ -67,7 +67,30 @@ describe('MapaSalas', () => {
     expect(compiled.textContent).toContain('Suporte');
   });
 
+  it('deve agrupar as quatro componíveis sem duplicar salas nem alterar a seleção', () => {
+    const fixture = montar([{ id: 5 }, { id: 6 }, { id: 7 }, { id: 8 }]);
+    const compiled = fixture.nativeElement as HTMLElement;
+    const grupo = compiled.querySelector('.planta__componiveis');
+    const botoes = Array.from(grupo!.querySelectorAll<HTMLButtonElement>('button.sala'));
+    const escolhas: string[] = [];
+    fixture.componentInstance.selecionar.subscribe((nome) => escolhas.push(nome));
+
+    expect(grupo?.getAttribute('aria-label')).toBe('Salas componíveis');
+    expect(botoes.map((botao) => botao.style.gridArea)).toEqual([
+      'comp01', 'comp02', 'comp03', 'comp04',
+    ]);
+    expect(compiled.querySelectorAll('button.sala').length).toBe(15);
+    for (const botao of botoes) {
+      expect(botao.getAttribute('aria-disabled')).toBeNull();
+      botao.click();
+    }
+    expect(escolhas).toEqual([
+      'Componivel 01', 'Componivel 02', 'Componivel 03', 'Componivel 04',
+    ]);
+  });
+
   it('should mark occupied rooms as not bookable', () => {
+
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
@@ -188,14 +211,14 @@ describe('MapaSalas', () => {
     expect(fixture.componentInstance.salasLista().some((sala) => sala.id === 10)).toBe(admin);
   });
 
-  it('quebra o nome de servidores após servi', () => {
+  it('mantém o nome Servidores sem quebra manual', () => {
     const fixture = montar([{ id: 1 }]);
     const rotulo = (fixture.nativeElement as HTMLElement).querySelector('.estrutural--servidor span');
 
-    const quebra = rotulo?.querySelector('br');
-    expect(quebra?.previousSibling?.textContent).toBe('servi');
-    expect(quebra?.nextSibling?.textContent).toBe('dores');
+    expect(rotulo?.textContent).toBe('Servidores');
+    expect(rotulo?.querySelector('br')).toBeNull();
   });
+
 
   it('should show Reunião Diretoria as restricted for regular users', () => {
     const fixture = montar([{ id: 6 }, { id: 10 }]);
@@ -302,7 +325,26 @@ describe('MapaSalas', () => {
     expect(dica?.textContent).toContain('sem horário livre hoje');
   });
 
+  it('deve associar as dicas aos botões e manter a confirmação nas cabines e na lista', () => {
+    const fixture = montar([{ id: 11 }], 'Cabine 01');
+    const compiled = fixture.nativeElement as HTMLElement;
+    const cabine = botaoPorNome(fixture, 'Cabine 01')!;
+    const dica = cabine.querySelector('.sala__dica');
+
+    expect(cabine.getAttribute('aria-describedby')).toBe(dica?.id);
+    expect(dica?.id).toBe('dica-sala-11');
+    expect(cabine.querySelector('.sala__marca svg')).toBeTruthy();
+    expect(cabine.getAttribute('aria-pressed')).toBe('true');
+    expect(compiled.querySelector('.lista__item--selecionada .lista__estado')?.textContent)
+      .toContain('Selecionada');
+    fixture.componentRef.setInput('selecionada', null);
+    fixture.detectChanges();
+    expect(cabine.querySelector('.sala__marca')).toBeNull();
+    expect(compiled.querySelector('.lista__item--selecionada')).toBeNull();
+  });
+
   it('should show the free room as available', () => {
+
     const fixture = montar([{ id: 6 }]);
 
     const dica = botaoPorNome(fixture, 'Componivel 02')?.querySelector('.sala__dica');

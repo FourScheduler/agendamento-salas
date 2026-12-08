@@ -28,11 +28,14 @@
         <span class="lista__estado">
           <span
             class="amostra"
+            [class.amostra--selecionada]="estaSelecionada(sala.nome)"
             [class.amostra--ocupada]="sala.estado === 'ocupada'"
+
             [class.amostra--indisponivel]="sala.estado === 'indisponivel'"
             aria-hidden="true"
           ></span>
-          {{ rotulo(sala.estado) }}
+          {{ estaSelecionada(sala.nome) ? 'Selecionada' : rotulo(sala.estado) }}
+
         </span>
       </button>
     </li>

@@ -62,9 +62,15 @@ export class MapaSalas {
 
   /** Salas posicionadas direto na grade da planta. */
   readonly salasGrade = computed(() =>
-    this.salas().filter((sala) => !ehCabine(sala) && sala.area !== 'diretoria'),
+    this.salas().filter(
+      (sala) => !ehCabine(sala) && sala.area !== 'diretoria' && !sala.area.startsWith('comp'),
+    ),
+
   );
+  /** As quatro componíveis compartilham uma grade de células iguais. */
+  readonly componiveis = computed(() => this.salas().filter((sala) => sala.area.startsWith('comp')));
   readonly salaDiretoria = computed(() => this.salas().find((sala) => sala.area === 'diretoria'));
+
   /** Cabines ficam numa faixa própria, em ordem visual de 01 a 07. */
   readonly cabines = computed(() => this.salas().filter(ehCabine));
 
