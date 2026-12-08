@@ -8,10 +8,35 @@
 .resumo__cabecalho {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 0.375rem;
+
+}
+
+.resumo__limpar {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--navy);
+  font: 600 0.75rem var(--font);
+  cursor: pointer;
+}
+
+.resumo__limpar:hover:enabled {
+  background: var(--orange-soft);
+}
+
+.resumo__limpar:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .resumo__cabecalho .eyebrow {
+
   font-size: 1.3rem;
 }
 

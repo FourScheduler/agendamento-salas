@@ -34,6 +34,8 @@
 
     <app-painel-reserva
       [salas]="salasEscolhidas()"
+      [permitirLimparSalas]="true"
+
       [data]="data()"
       [dataMinima]="hoje"
       [horaInicio]="horaInicio()"
@@ -48,6 +50,8 @@
       [solicitanteId]="solicitanteId()"
       [confirmando]="confirmando()"
       (salaRemovida)="removerSala($event)"
+      (salasLimpas)="limparSalas()"
+
       (dataAlterada)="atualizarData($event)"
       (horaAlterada)="atualizarHora($event)"
       (duracaoAlterada)="atualizarDuracao($event)"

@@ -68,7 +68,14 @@
             <ng-container *ngTemplateOutlet="cartaoSala; context: { $implicit: sala }" />
           }
 
+          <div class="planta__componiveis" role="group" aria-label="Salas componíveis">
+            @for (sala of componiveis(); track sala.id) {
+              <ng-container *ngTemplateOutlet="cartaoSala; context: { $implicit: sala }" />
+            }
+          </div>
+
           <div class="planta__cabines" role="group" aria-label="Cabines">
+
             @for (sala of cabines(); track sala.id) {
               <ng-container *ngTemplateOutlet="cartaoSala; context: { $implicit: sala }" />
             }
@@ -156,7 +163,8 @@
 
             @if (estaSelecionada(sala.nome)) {
               <span class="sala__marca" aria-hidden="true">
-                <svg viewBox="0 0 12 12" width="10" height="10" x="10" y="3">
+                <svg viewBox="0 0 12 12" width="10" height="10">
+
                   <path
                     d="M2 6.4 4.6 9 10 3.4"
                     fill="none"

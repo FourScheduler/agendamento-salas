@@ -146,7 +146,12 @@ export class AgendamentoAdmin implements OnInit {
     this.definirSalasSelecionadas(this.selecionadas().filter((sala) => sala !== nome));
   }
 
+  limparSalas(): void {
+    this.definirSalasSelecionadas([]);
+  }
+
   private definirSalasSelecionadas(nomes: string[]): void {
+
     if (this.confirmando()) {
       return;
     }
