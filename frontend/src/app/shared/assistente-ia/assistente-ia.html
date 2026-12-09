@@ -155,7 +155,15 @@
     </form>
   </section>
 
-  <div class="ai-mascot" data-part="mascot" (click)="tocarNoMascote()">
+  <div class="ai-mascot" data-part="mascot"
+    [class.ai-mascot--arrastando]="arrastando()"
+    role="button" tabindex="0" aria-label="Abrir assistente de reservas. Arraste para reposicionar."
+    (keydown.enter)="tocarNoMascote()" (keydown.space)="$event.preventDefault(); tocarNoMascote()"
+    (pointerdown)="iniciarArraste($event)" (pointermove)="moverArraste($event)"
+    (pointerup)="finalizarArraste($event)" (pointercancel)="finalizarArraste($event)"
+    (lostpointercapture)="finalizarArraste($event)"
+    (click)="tocarNoMascote()">
+
     @if (minimizado() && naoLido()) {
       <span class="ai-mascot__badge" title="Nova resposta" aria-hidden="true"></span>
     }
