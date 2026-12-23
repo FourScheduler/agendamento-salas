@@ -22,4 +22,10 @@ public class Usuario {
     private String password;
     @Enumerated(EnumType.STRING)
     private PerfilUsuario perfilUsuario;
+    @JsonIgnore
+    @Column(name = "microsoft_tenant_id", length = 36)
+    private String microsoftTenantId;
+    @JsonIgnore
+    @Column(name = "microsoft_object_id", length = 36)
+    private String microsoftObjectId;
 }

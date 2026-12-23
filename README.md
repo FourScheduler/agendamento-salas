@@ -64,7 +64,8 @@ cd frontend
 npm.cmd start
 ```
 
-O frontend consome somente a API do backend em `http://localhost:8080`.
+O frontend consome somente a API do backend em `http://localhost:8080`. O servidor de desenvolvimento usa a porta 4200 e o `proxy.conf.json`, que encaminha ao backend (8080) apenas `/oauth2/authorization/**` e `/api/auth/sso/**`, rotas do login Microsoft (veja abaixo).
+
 
 ### Mock da API (sem backend e sem MySQL)
 
@@ -88,9 +89,34 @@ npm.cmd test -- --watch=false
 npm.cmd run build
 ```
 
-## Login
+## Login com a Microsoft (Entra ID)
 
-1. Na topbar, clique em **Entrar**.
+A tela `/login` tem o botão **Entrar com a Microsoft**. O fluxo é code + PKCE, conduzido pelo Spring Security no backend, e só funciona pela porta 4200 (o cookie de sessão curta precisa estar no mesmo host do retorno).
+
+| Item | Valor |
+| --- | --- |
+| Redirect URI (tipo **Web**, a ser cadastrada pela TI) | `http://localhost:4200/api/auth/sso/retorno/microsoft` |
+| Início do fluxo | `GET http://localhost:4200/oauth2/authorization/entra` |
+| Troca pelo token da aplicação | `POST /api/auth/sso/sessao` |
+
+Configuração em `backend/.env` (modelo em `.env.example`):
+
+```properties
+ENTRA_ENABLED=true
+ENTRA_TENANT_ID=<tenant>
+ENTRA_CLIENT_ID=<client id do app Salas>
+ENTRA_CLIENT_SECRET=<secret>
+ENTRA_REDIRECT_URI=http://localhost:4200/api/auth/sso/retorno/microsoft
+```
+
+Sem `ENTRA_ENABLED=true`, o botão devolve a `/login` com o aviso de que o acesso Microsoft está indisponível. O backend só emite o token se `tid` e `oid` da conta estiverem vinculados a um usuário ativo (colunas `microsoft_tenant_id` e `microsoft_object_id` da tabela `usuarios`, migration V9); contas sem vínculo recebem `403`, mesmo que o e-mail coincida. Ainda não existe tela ou rotina para vincular: hoje o vínculo é feito diretamente no banco.
+
+Em produção, o frontend e o backend precisam responder no mesmo host, com `/oauth2/authorization/**` e `/api/auth/sso/**` encaminhados ao backend e a Redirect URI de produção cadastrada no app.
+
+## Login por e-mail e senha
+
+1. Na tela `/login`, clique em **Entrar com e-mail e senha**.
+
 2. Informe o e-mail e a senha da conta e confirme.
 3. O frontend chama `POST /auth/login`; o backend emite um JWT e o nome e o perfil vêm de `GET /api/usuarios/me`.
 

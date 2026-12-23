@@ -31,22 +31,15 @@ export class Topbar {
 
   readonly usuario = this.auth.usuario;
   readonly autenticado = this.auth.autenticado;
-  readonly exibirAcoesPortal = toSignal(
+  /** A barra some na tela de login, que tem identidade visual própria. */
+  readonly exibirBarra = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map(
-        (event) =>
-          !/^\/(?:agendamento(?:-admin)?|minhas-reservas)(?:\/|[?#]|$)/.test(
-            event.urlAfterRedirects,
-          ),
-      ),
+      map((event) => !/^\/login(?:\/|[?#]|$)/.test(event.urlAfterRedirects)),
     ),
-    {
-      initialValue: !/^\/(?:agendamento(?:-admin)?|minhas-reservas)(?:\/|[?#]|$)/.test(
-        this.router.url,
-      ),
-    },
+    { initialValue: !/^\/login(?:\/|[?#]|$)/.test(this.router.url) },
   );
+
   readonly exibirLocalizacao = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -64,7 +57,8 @@ export class Topbar {
     },
   );
 
-  /** Modal de login compartilhado com o portal (que pode abri-lo sem sessão). */
+  /** Modal de login compartilhado com a tela de login (que pode abri-lo sem sessão). */
+
   readonly modalAberto = this.auth.loginAberto;
   readonly menuPerfilAberto = signal(false);
   readonly emailDigitado = signal('');
@@ -149,7 +143,8 @@ export class Topbar {
     try {
       await this.auth.entrar(email, senha);
       // O login pela topbar permanece na página; segue adiante apenas quando o
-      // modal foi aberto pelo acesso "Agendamento de Salas" do portal.
+      // modal foi aberto pela tela de login.
+
       const destino = this.auth.destinoLogin();
       this.fecharModal();
 
@@ -169,8 +164,9 @@ export class Topbar {
   sair(): void {
     this.fecharMenuPerfil();
     this.auth.sair();
-    // Encerrar a sessão devolve o usuário ao portal; sem login não se entra
-    // nas telas de agendamento.
-    void this.router.navigate(['/portal']);
+    // Encerrar a sessão devolve o usuário à tela de login; sem login não se
+    // entra nas telas de agendamento.
+    void this.router.navigate(['/login']);
+
   }
 }

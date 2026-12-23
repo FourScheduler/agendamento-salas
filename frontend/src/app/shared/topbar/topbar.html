@@ -1,4 +1,6 @@
+@if (exibirBarra()) {
 <header class="topbar">
+
   <a class="topbar__marca" routerLink="/">
     <img class="topbar__simbolo" src="logo-portal.png" alt="" width="32" height="18" />
     <span class="topbar__texto">Portal</span>
@@ -10,73 +12,23 @@
     </span>
   }
 
-  @if (exibirAcoesPortal() && autenticado()) {
-    <div class="topbar__acoes">
-      <button
-        class="topbar__botao-icone topbar__notificacoes"
-        type="button"
-        aria-label="Notificações"
-      >
-        <svg
-          class="topbar__icone"
-          viewBox="0 0 24 24"
-          width="24"
-          height="24"
-          fill="#ffffff"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-          <path d="M10 21h4" />
-        </svg>
+  <a class="topbar__reservas" routerLink="/minhas-reservas">
+    <svg
+      class="topbar__menuIcone"
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <rect x="1" y="2.5" width="14" height="12.5" rx="2" />
+      <path d="M1 6.5h14M4.5 0.5v3M11.5 0.5v3" stroke-linecap="round" />
+    </svg>
+    <span>Minhas reservas</span>
+  </a>
 
-        <span class="topbar__contador">13</span>
-      </button>
-
-      <button class="topbar__botao-icone" type="button" aria-label="Horário">
-        <svg
-          class="topbar__icone topbar__icone--relogio"
-          viewBox="0 0 24 24"
-          width="24"
-          height="24"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.2" />
-
-          <path
-            d="M12 6v6l4 2"
-            fill="none"
-            stroke="#222238"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-    </div>
-  }
-
-  @if (!exibirAcoesPortal()) {
-    <a class="topbar__reservas" routerLink="/minhas-reservas">
-      <svg
-        class="topbar__menuIcone"
-        viewBox="0 0 16 16"
-        width="16"
-        height="16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.4"
-        aria-hidden="true"
-      >
-        <rect x="1" y="2.5" width="14" height="12.5" rx="2" />
-        <path d="M1 6.5h14M4.5 0.5v3M11.5 0.5v3" stroke-linecap="round" />
-      </svg>
-      <span>Minhas reservas</span>
-    </a>
-  }
 
   @if (usuario()) {
     <div class="topbar__usuario">
@@ -108,6 +60,8 @@
     <button class="topbar__entrar" type="button" (click)="abrirModal()">Entrar</button>
   }
 </header>
+}
+
 
 @if (modalAberto()) {
   <div class="login-overlay" (click)="fecharModal()" (keydown.escape)="fecharModal()">
@@ -118,9 +72,11 @@
       aria-labelledby="login-titulo"
       (click)="$event.stopPropagation()"
     >
-      <h2 class="login-modal__titulo" id="login-titulo">Entrar no Portal</h2>
+      <h2 class="login-modal__titulo" id="login-titulo">Entrar com e-mail e senha</h2>
+
       <p class="login-modal__ajuda">
-        Use o e-mail e a senha da sua conta para entrar. O SSO do portal virá depois.
+        Acesso temporário para testes.
+
       </p>
 
       <form class="login-modal__form" (submit)="$event.preventDefault(); entrar()">

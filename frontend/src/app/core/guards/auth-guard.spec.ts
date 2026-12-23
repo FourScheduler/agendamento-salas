@@ -41,13 +41,15 @@ describe('authGuard', () => {
     expect(TestBed.inject(AuthService).autenticado()).toBe(true);
   });
 
-  it('should redirect to the portal when there is no session', () => {
+  it('should redirect to the login screen when there is no session', () => {
+
     comSessao();
 
     const destino = executar();
 
     expect(destino).toBeInstanceOf(UrlTree);
-    expect(String(destino)).toContain('/portal');
+    expect(String(destino)).toContain('/login')
+;
     expect(TestBed.inject(AuthService).autenticado()).toBe(false);
   });
 });

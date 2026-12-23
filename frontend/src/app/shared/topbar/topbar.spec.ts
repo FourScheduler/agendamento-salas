@@ -24,7 +24,8 @@ describe('Topbar', () => {
           { path: 'agendamento', component: RotaTeste },
           { path: 'agendamento-admin', component: RotaTeste },
           { path: 'minhas-reservas', component: RotaTeste },
-          { path: 'portal', component: RotaTeste },
+          { path: 'login', component: RotaTeste },
+
         ]),
         provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])),
         provideHttpClientTesting(),
@@ -92,7 +93,8 @@ describe('Topbar', () => {
     let compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.topbar__localizacao')?.textContent?.trim()).toBe('Tamboré');
     expect(compiled.querySelector('.topbar__reservas')?.textContent).toContain('Minhas reservas');
-    expect(compiled.querySelector('.topbar__acoes')).toBeNull();
+
+
 
     await router.navigateByUrl('/agendamento');
     fixture.detectChanges();
@@ -100,51 +102,32 @@ describe('Topbar', () => {
     expect(compiled.querySelector('.topbar__localizacao')?.textContent?.trim()).toBe('Tamboré');
     expect(compiled.querySelector('.topbar__reservas')?.textContent).toContain('Minhas reservas');
 
-    await router.navigateByUrl('/portal');
+    // Na tela de login a barra inteira some.
+    await router.navigateByUrl('/login');
     fixture.detectChanges();
     compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.topbar')).toBeNull();
     expect(compiled.querySelector('.topbar__localizacao')).toBeNull();
     expect(compiled.querySelector('.topbar__reservas')).toBeNull();
-    expect(compiled.querySelector('.topbar__item')).toBeNull();
-    expect(compiled.querySelector('.topbar__nome')).toBeNull();
-    expect(compiled.textContent).not.toContain('Minhas reservas');
-    // Sem sessão não há sino nem relógio na topbar do portal.
-    expect(compiled.querySelector('.topbar__acoes')).toBeNull();
+    expect(compiled.querySelector('.topbar__entrar')).toBeNull();
   });
 
-  it('should show the portal bell and clock only after signing in', async () => {
+  it('should keep the login modal available on the login screen without the bar', async () => {
     const fixture = TestBed.createComponent(Topbar);
     fixture.detectChanges();
 
-    await TestBed.inject(Router).navigateByUrl('/portal');
-    fixture.detectChanges();
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('.topbar__acoes'),
-    ).toBeNull();
-
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLButtonElement>('.topbar__entrar')
-      ?.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    preencherCredenciais(fixture, 'usuario@teste.com', '123456');
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLFormElement>('.login-modal__form')
-      ?.dispatchEvent(new Event('submit'));
-
-    httpMock.expectOne(`${environment.apiUrl}/auth/login`).flush('token-jwt-123');
-    await aguardarMicrotarefas();
-    responderMe('Usuario Teste Um');
-    await fixture.whenStable();
-    await aguardarMicrotarefas();
+    await TestBed.inject(Router).navigateByUrl('/login');
+    TestBed.inject(AuthService).abrirLogin('agendamento');
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.topbar__acoes')).toBeTruthy();
-    expect(compiled.querySelector('.topbar__notificacoes')).toBeTruthy();
-    expect(compiled.querySelector('.topbar__entrar')).toBeNull();
+    expect(compiled.querySelector('.topbar')).toBeNull();
+    expect(compiled.querySelector('.login-modal')).toBeTruthy();
+    expect(compiled.querySelector('.login-modal__titulo')?.textContent).toContain(
+      'Entrar com e-mail e senha',
+    );
   });
+
 
   it('should open the login modal with email and password fields', async () => {
     const fixture = TestBed.createComponent(Topbar);
@@ -262,13 +245,15 @@ describe('Topbar', () => {
     await aguardarMicrotarefas();
 
     expect(TestBed.inject(AuthService).ehAdmin()).toBe(true);
-    // Sem destino, o login não navega: quem decide é o clique no portal.
+    // Sem destino, o login não navega: o usuário permanece na página.
+
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
-  it('should go to the profile booking screen when login was opened from the portal access', async () => {
+  it('should go to the profile booking screen when login was opened from the login screen', async () => {
     const fixture = TestBed.createComponent(Topbar);
-    // Portal sem sessão: o acesso "Agendamento de Salas" abre o login com destino.
+    // Tela de login sem sessão: o botão de e-mail e senha abre o modal com destino.
+
     TestBed.inject(AuthService).abrirLogin('agendamento');
     fixture.detectChanges();
     await fixture.whenStable();
@@ -376,8 +361,10 @@ describe('Topbar', () => {
     await fixture.whenStable();
 
     expect(TestBed.inject(AuthService).autenticado()).toBe(false);
-    expect((fixture.nativeElement as HTMLElement).querySelector('.topbar__entrar')).toBeTruthy();
-    // Ao sair, a sessão acaba e o usuário volta ao portal.
-    expect(TestBed.inject(Router).url).toBe('/portal');
+    // Ao sair, a sessão acaba e o usuário volta à tela de login, sem a barra.
+    expect(TestBed.inject(Router).url).toBe('/login');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.topbar')).toBeNull();
+
   });
 });

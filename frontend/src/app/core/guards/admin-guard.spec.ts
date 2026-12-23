@@ -37,13 +37,15 @@ describe('adminGuard', () => {
     window.localStorage.clear();
   });
 
-  it('should redirect to the portal when there is no session', () => {
+  it('should redirect to the login screen when there is no session', () => {
+
     comSessao({});
 
     const destino = executar();
 
     expect(destino).toBeInstanceOf(UrlTree);
-    expect(String(destino)).toContain('/portal');
+    expect(String(destino)).toContain('/login')
+;
   });
 
   it('should redirect a common user to the default booking screen', () => {

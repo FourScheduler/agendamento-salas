@@ -1,0 +1,61 @@
+<main class="login">
+  <svg class="login__arco login__arco--topo" viewBox="0 0 200 120" aria-hidden="true">
+    <path d="M0 118 C 60 118, 120 70, 200 0" fill="none" stroke="var(--orange)" stroke-width="2" />
+  </svg>
+  <svg class="login__arco login__arco--base" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M200 20 C 120 30, 60 100, 0 200" fill="none" stroke="var(--orange)" stroke-width="2" />
+  </svg>
+  <div class="login__forma login__forma--esquerda" aria-hidden="true"></div>
+  <div class="login__forma login__forma--direita" aria-hidden="true"></div>
+
+  <section class="login__cartao" aria-labelledby="login-titulo">
+    <img class="login__logo" src="logo-portal.png" alt="" width="128" height="72" />
+    <h1 class="login__titulo" id="login-titulo">Agendamento de Salas</h1>
+    <p class="login__subtitulo">
+      Faça login para acessar o sistema e agendar suas salas de reunião.
+    </p>
+
+    <a class="login__microsoft" [href]="urlMicrosoft" (click)="iniciarMicrosoft($event)">
+
+      <svg viewBox="0 0 21 21" width="24" height="24" aria-hidden="true">
+        <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+        <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+        <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+        <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+      </svg>
+      <span>{{ conectandoMicrosoft() ? 'Concluindo o login…' : 'Entrar com a Microsoft' }}</span>
+    </a>
+
+
+    <div class="login__divisor"><span>ou</span></div>
+
+    <button class="login__email" type="button" (click)="entrarComEmail()">
+      Entrar com e-mail e senha
+    </button>
+
+    @if (aviso(); as mensagem) {
+      <p class="login__aviso" role="status">{{ mensagem }}</p>
+    }
+
+    <p class="login__nota">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          d="M12 3 4.5 6v5.5c0 4.5 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5 7.5-9.5V6L12 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m8.8 12 2.2 2.2 4.2-4.4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>Acesso permitido apenas para contas corporativas</span>
+    </p>
+  </section>
+</main>
