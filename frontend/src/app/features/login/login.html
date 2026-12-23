@@ -15,15 +15,17 @@
       Faça login para acessar o sistema e agendar suas salas de reunião.
     </p>
 
-    <button class="login__microsoft" type="button" (click)="entrarComMicrosoft()">
+    <a class="login__microsoft" [href]="urlMicrosoft" (click)="iniciarMicrosoft($event)">
+
       <svg viewBox="0 0 21 21" width="24" height="24" aria-hidden="true">
         <rect x="1" y="1" width="9" height="9" fill="#f25022" />
         <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
         <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
         <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
       </svg>
-      <span>Entrar com a Microsoft</span>
-    </button>
+      <span>{{ conectandoMicrosoft() ? 'Concluindo o login…' : 'Entrar com a Microsoft' }}</span>
+    </a>
+
 
     <div class="login__divisor"><span>ou</span></div>
 

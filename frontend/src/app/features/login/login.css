@@ -103,6 +103,8 @@
 
 .login__microsoft {
   border: none;
+  text-decoration: none;
+
   background: #4f2fdc;
   color: #ffffff;
 }

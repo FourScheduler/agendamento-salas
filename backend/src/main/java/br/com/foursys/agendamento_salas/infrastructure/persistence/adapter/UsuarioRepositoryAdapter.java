@@ -33,7 +33,13 @@ public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
     }
 
     @Override
+    public Optional<Usuario> buscarPorIdentidadeMicrosoft(String tenantId, String objectId) {
+        return repository.findByMicrosoftTenantIdAndMicrosoftObjectId(tenantId, objectId);
+    }
+
+    @Override
     public List<Usuario> buscarTodos() {
+
         return repository.findAllByOrderByNomeAsc();
     }
 

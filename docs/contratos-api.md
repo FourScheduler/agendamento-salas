@@ -30,7 +30,20 @@ Toda resposta de erro da API usa o mesmo formato, definido por `dto/response/Err
 
 Body `{ "email": "...", "password": "..." }`. Resposta `200` com o token JWT como texto puro (`text/plain`); credenciais erradas respondem `401` com `"E-mail ou senha inválidos."`. É o login usado pelo modal da topbar (único caminho de autenticação) e o acesso dos administradores.
 
+### Login Microsoft (Entra ID) — implementado, exige `ENTRA_ENABLED=true`
+
+Fluxo authorization code + PKCE, tratado pelo Spring Security. O navegador deve usar o host do frontend (`http://localhost:4200` no desenvolvimento; o proxy encaminha ao backend).
+
+| Endpoint | Função |
+| --- | --- |
+| `GET /oauth2/authorization/entra` | Início: redireciona ao Entra ID (`redirect_uri` fixo em `ENTRA_REDIRECT_URI`). |
+| `GET /api/auth/sso/retorno/microsoft` | Redirect URI (tipo Web). Valida `state`, código, PKCE e o `tid` do tenant; guarda `tid` e `oid` na sessão HTTP por 60 s e responde `303` para `/login?microsoft=<status>`. |
+| `POST /api/auth/sso/sessao` | Corpo JSON `{}`. Troca a identidade da sessão pelo JWT da aplicação (`text/plain`, `Cache-Control: no-store`), uma única vez. |
+
+Valores de `<status>`: `sucesso`, `cancelado`, `falha` e `indisponivel` (integração desligada). Na troca: `401` sem sessão pendente ou já usada/expirada; `403` quando `tid` e `oid` não estão vinculados a um usuário (o e-mail não substitui o vínculo). O JWT emitido é o mesmo de `POST /auth/login`, e o perfil continua vindo de `GET /api/usuarios/me`.
+
 ### GET /api/usuarios/me — implementado
+
 
 Exige `Authorization: Bearer <token>`. Devolve o perfil do próprio usuário autenticado (o dono vem do token, não do corpo):
 

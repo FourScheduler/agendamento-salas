@@ -18,7 +18,9 @@ describe('Login', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([
+          { path: '', pathMatch: 'full', component: RotaTeste },
           { path: 'agendamento', component: RotaTeste },
+
           { path: 'agendamento-admin', component: RotaTeste },
         ]),
       ],
@@ -47,23 +49,87 @@ describe('Login', () => {
 
     const raiz = fixture.nativeElement as HTMLElement;
     expect(raiz.querySelector('h1')?.textContent).toContain('Agendamento de Salas');
-    expect(botao(raiz, 'Entrar com a Microsoft')).toBeTruthy();
+    expect(microsoft(raiz)).toBeTruthy();
+
     expect(botao(raiz, 'Entrar com e-mail e senha')).toBeTruthy();
     expect(raiz.textContent).toContain('Acesso permitido apenas para contas corporativas');
   });
 
-  it('should only show a notice on the Microsoft button, with no HTTP request', async () => {
+  function microsoft(raiz: HTMLElement): HTMLAnchorElement | null {
+    return raiz.querySelector<HTMLAnchorElement>('a.login__microsoft');
+  }
+
+  /** Espera a cadeia assíncrona (HTTP + navegação) até a condição valer. */
+  async function aguardar(condicao: () => boolean): Promise<void> {
+    for (let tentativa = 0; tentativa < 50 && !condicao(); tentativa++) {
+      await new Promise((resolver) => setTimeout(resolver, 10));
+    }
+  }
+
+  async function abrirComRetorno(status: string) {
+
+    await TestBed.inject(Router).navigateByUrl(`/?microsoft=${status}`);
     const fixture = TestBed.createComponent(Login);
     await fixture.whenStable();
-    const raiz = fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
 
-    botao(raiz, 'Entrar com a Microsoft')?.click();
-    fixture.detectChanges();
+  it('should start the Microsoft flow through the backend on the same host', async () => {
+    const fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
 
-    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('ainda não está disponível');
-    expect(TestBed.inject(AuthService).loginAberto()).toBe(false);
+    const link = microsoft(fixture.nativeElement as HTMLElement);
+    expect(link?.getAttribute('href')).toBe('/oauth2/authorization/entra');
     TestBed.inject(HttpTestingController).verify();
   });
+
+  it('should exchange the validated identity for the token and open the booking screen', async () => {
+    const fixture = await abrirComRetorno('sucesso');
+    const http = TestBed.inject(HttpTestingController);
+
+    const troca = http.expectOne('/api/auth/sso/sessao');
+    expect(troca.request.method).toBe('POST');
+    expect(troca.request.withCredentials).toBe(true);
+    troca.flush('token-microsoft');
+
+    // O perfil é pedido depois que o token é guardado.
+    const auth = TestBed.inject(AuthService);
+    await aguardar(() => auth.token() !== null);
+    const perfil = http.expectOne((req) => req.url.endsWith('/api/usuarios/me'));
+    perfil.flush({ nome: 'Lucas', perfilUsuario: 'ADMIN' });
+    await aguardar(() => TestBed.inject(Router).url === '/agendamento');
+    fixture.detectChanges();
+
+
+    expect(auth.token()).toBe('token-microsoft');
+    expect(auth.usuario()).toBe('Lucas');
+    expect(auth.ehAdmin()).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/agendamento');
+  });
+
+  it('should explain when the Microsoft account has no linked registration', async () => {
+    const fixture = await abrirComRetorno('sucesso');
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/auth/sso/sessao')
+      .flush('', { status: 403, statusText: 'Forbidden' });
+    await aguardar(() => !fixture.componentInstance.conectandoMicrosoft());
+    fixture.detectChanges();
+
+
+    const raiz = fixture.nativeElement as HTMLElement;
+    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('vinculada');
+    expect(TestBed.inject(AuthService).autenticado()).toBe(false);
+  });
+
+  it('should show a notice when the Microsoft login was cancelled, with no HTTP request', async () => {
+    const fixture = await abrirComRetorno('cancelado');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent)
+      .toContain('cancelado');
+    TestBed.inject(HttpTestingController).verify();
+  });
+
 
   it('should open the e-mail and password modal for the booking screen', async () => {
     const fixture = TestBed.createComponent(Login);
@@ -83,6 +149,8 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/');
+    expect(microsoft(fixture.nativeElement as HTMLElement)).toBeTruthy();
+
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain(
       'Agendamento de Salas',
     );

@@ -87,7 +87,25 @@ export class AuthService {
     await this.carregarPerfil(emailLimpo);
   }
 
+  /**
+   * Conclui o login com a Microsoft depois que o backend validou o retorno. A
+   * troca usa caminho relativo (mesmo host do navegador, 4200 no dev) para que
+   * o cookie de sessão curta do backend acompanhe a chamada; o token devolvido
+   * é o mesmo JWT do login por senha.
+   */
+  async concluirLoginMicrosoft(): Promise<void> {
+    const token = await firstValueFrom(
+      this.http.post('/api/auth/sso/sessao', {}, { responseType: 'text', withCredentials: true }),
+    );
+
+    this.idSessao = novaSessao();
+    this.registrarAvisoFechado(null);
+    this.guardarToken(token);
+    await this.carregarPerfil('Usuário Microsoft');
+  }
+
   sair(): void {
+
     this.idSessao = null;
     this.registrarAvisoFechado(null);
     salvarValor(CHAVE_SESSAO, null);

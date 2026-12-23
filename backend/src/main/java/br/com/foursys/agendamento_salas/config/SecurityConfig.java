@@ -15,7 +15,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfigurationSource;
+import br.com.foursys.agendamento_salas.controller.MicrosoftSsoController;
 import br.com.foursys.agendamento_salas.security.JwtAuthenticationFilter;
+
 
 import java.time.LocalDateTime;
 
@@ -57,6 +59,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/login").permitAll()
+                        // Login Microsoft: com o SSO desligado, o controller responde "indisponível".
+                        .requestMatchers(HttpMethod.GET, MicrosoftSsoController.INICIO, MicrosoftSsoController.RETORNO).permitAll()
+                        .requestMatchers(HttpMethod.POST, MicrosoftSsoController.SESSAO).permitAll()
+
                         // Busca de salas é pública; o cadastro de salas é restrito a ADMIN.
                         .requestMatchers("/api/salas/disponiveis", "/api/salas/*").permitAll()
                         .requestMatchers("/api/salas/admin/criar").hasAnyRole("ADMIN")

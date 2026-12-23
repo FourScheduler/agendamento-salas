@@ -9,5 +9,7 @@ public interface UsuarioRepositoryPort {
     Usuario salvar (Usuario usuario);
     Optional<Usuario> buscarPorId(Long id);
     Optional<Usuario> buscarUsuarioEmail(String username);
+    Optional<Usuario> buscarPorIdentidadeMicrosoft(String tenantId, String objectId);
+
     List<Usuario> buscarTodos();
 }
