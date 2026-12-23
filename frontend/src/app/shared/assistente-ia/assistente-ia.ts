@@ -9,7 +9,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ehFimDeSemana, hojeIso, proximoDiaUtilIso } from '../../core/util/formatos';
+import { ehFimDeSemana, paraIso, proximoDiaUtilIso } from '../../core/util/formatos';
+
 
 export interface AcaoAssistente {
   rotulo: string;
@@ -46,9 +47,10 @@ const TEXTOS = {
   placeholder: 'Ex: Quero uma sala para 4 pessoas amanhã das 14h às 15h',
   placeholderCurto: 'Ex.: Sala para 4 amanhã às 14h as 15h',
   ajuda: 'É só escrever do seu jeito que eu entendo. Por exemplo:',
-  exemplos: (data: string) => [
-    'Quero uma sala para 4 pessoas amanhã das 14h às 15h',
-    `Sala para o dia ${data} para cinco pessoas das 11h às 12h`,
+  exemplos: (amanha: string, data: string, horaInicio: number) => [
+    `Quero uma sala para 4 pessoas amanhã(${amanha}) das 14h às 15h`,
+    `Sala para o dia ${data} para cinco pessoas das ${horaInicio}h às ${horaInicio + 1}h`,
+
     'Quero agendar uma sala',
   ],
   pensando: 'Entendendo o seu pedido…',
@@ -187,7 +189,12 @@ export class AssistenteIa implements AfterViewInit, OnDestroy {
   private quadroPonteiro = 0;
   private apontarPara: { x: number; y: number } | null = null;
   private olharLateral: { x: number; y: number } | null = null;
+  readonly arrastando = signal(false);
+  private arraste: { id: number; x: number; y: number; direita: number; inferior: number } | null = null;
+  private posicaoManual: { direita: number; inferior: number } | null = null;
+  private ignorarCliqueDoArraste = false;
   private idleLigado = false;
+
   private idleTimers: ReturnType<typeof setTimeout>[] = [];
 
   ngAfterViewInit(): void {
@@ -205,7 +212,9 @@ export class AssistenteIa implements AfterViewInit, OnDestroy {
     this.sparkles = [...this.host.querySelectorAll('[data-part="sparkle"]')];
     this.pulses = [...this.host.querySelectorAll('.m-pulse')];
 
+    window.addEventListener('resize', this.ajustarPosicaoManual);
     this.aplicarPlaceholder();
+
     this.telaEstreita.addEventListener('change', this.aplicarPlaceholder);
     window.addEventListener('pointermove', this.aoMoverPonteiro, { passive: true });
     document.documentElement.addEventListener('pointerleave', this.aoSairDoDocumento);
@@ -214,8 +223,11 @@ export class AssistenteIa implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener('resize', this.ajustarPosicaoManual);
+    this.arraste = null;
     this.atualRun++;
     this.pararVida();
+
     clearTimeout(this.humorTimer);
     clearTimeout(this.pensamentoTimer);
     this.telaEstreita.removeEventListener('change', this.aplicarPlaceholder);
@@ -368,8 +380,61 @@ export class AssistenteIa implements AfterViewInit, OnDestroy {
     }
   }
 
+  iniciarArraste(evento: PointerEvent): void {
+    if (!evento.isPrimary || evento.button !== 0 || this.arraste) return;
+    const alvo = evento.currentTarget as HTMLElement;
+    const estilo = getComputedStyle(this.host);
+    this.ignorarCliqueDoArraste = false;
+    this.arraste = {
+      id: evento.pointerId,
+      x: evento.clientX,
+      y: evento.clientY,
+      direita: parseFloat(estilo.right),
+      inferior: parseFloat(estilo.bottom),
+    };
+    alvo.setPointerCapture(evento.pointerId);
+  }
+
+  moverArraste(evento: PointerEvent): void {
+    const inicio = this.arraste;
+    if (!inicio || inicio.id !== evento.pointerId) return;
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    if (!this.arrastando() && Math.hypot(dx, dy) < 6) return;
+    evento.preventDefault();
+    this.arrastando.set(true);
+    this.ignorarCliqueDoArraste = true;
+    this.posicaoManual = { direita: inicio.direita - dx, inferior: inicio.inferior - dy };
+    this.ajustarPosicaoManual();
+  }
+
+  finalizarArraste(evento: PointerEvent): void {
+    if (this.arraste?.id !== evento.pointerId) return;
+    this.arraste = null;
+    this.arrastando.set(false);
+    const alvo = evento.currentTarget as HTMLElement;
+    if (alvo.hasPointerCapture(evento.pointerId)) alvo.releasePointerCapture(evento.pointerId);
+  }
+
+  private ajustarPosicaoManual = (): void => {
+    if (!this.posicaoManual) return;
+    const margem = 8;
+    const direita = Math.max(margem, Math.min(this.posicaoManual.direita, window.innerWidth - this.host.offsetWidth - margem));
+    const inferior = Math.max(margem, Math.min(this.posicaoManual.inferior, window.innerHeight - this.host.offsetHeight - margem));
+
+    this.posicaoManual = { direita, inferior };
+    this.host.style.left = 'auto';
+    this.host.style.right = `${direita}px`;
+    this.host.style.bottom = `${inferior}px`;
+  };
+
   tocarNoMascote(): void {
+    if (this.ignorarCliqueDoArraste) {
+      this.ignorarCliqueDoArraste = false;
+      return;
+    }
     const estado = this.estado();
+
     if (estado === 'hidden' || estado === 'intro') {
       return;
     }
@@ -421,13 +486,30 @@ export class AssistenteIa implements AfterViewInit, OnDestroy {
   }
 
   private mostrarAjuda(): void {
-    const hoje = hojeIso();
-    const dataExemplo = ehFimDeSemana(hoje) ? proximoDiaUtilIso(hoje) : hoje;
+    const agora = new Date();
+    const hoje = paraIso(agora);
+    const amanha = new Date(agora);
+    amanha.setDate(amanha.getDate() + 1);
+
+    let dataExemplo = hoje;
+    let horaInicio = agora.getHours() + 1;
+    // Mantenha a sugestão de uma hora dentro de um dia reservável.
+    if (ehFimDeSemana(hoje) || horaInicio >= 23) {
+      dataExemplo = proximoDiaUtilIso(hoje);
+      horaInicio = 8;
+    }
     const [ano, mes, dia] = dataExemplo.split('-');
+    const [anoAmanha, mesAmanha, diaAmanha] = paraIso(amanha).split('-');
+
     this.adicionarMensagem({
       de: 'assistente',
       texto: TEXTOS.ajuda,
-      exemplos: TEXTOS.exemplos(`${dia}/${mes}/${ano}`),
+      exemplos: TEXTOS.exemplos(
+        `${diaAmanha}/${mesAmanha}/${anoAmanha}`,
+        `${dia}/${mes}/${ano}`,
+        horaInicio,
+      ),
+
     });
   }
 

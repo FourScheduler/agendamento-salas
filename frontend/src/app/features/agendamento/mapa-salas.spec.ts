@@ -67,7 +67,30 @@ describe('MapaSalas', () => {
     expect(compiled.textContent).toContain('Suporte');
   });
 
+  it('agrupa as quatro componíveis sem duplicar salas e preserva a seleção', () => {
+    const fixture = montar([{ id: 5 }, { id: 6 }, { id: 7 }, { id: 8 }]);
+    const compiled = fixture.nativeElement as HTMLElement;
+    const grupo = compiled.querySelector('.planta__componiveis');
+    const botoes = Array.from(grupo!.querySelectorAll<HTMLButtonElement>('button.sala'));
+    const escolhas: string[] = [];
+    fixture.componentInstance.selecionar.subscribe((nome) => escolhas.push(nome));
+
+    expect(botoes.map((botao) => botao.style.gridArea)).toEqual([
+      'comp01', 'comp02', 'comp03', 'comp04',
+    ]);
+    expect(compiled.querySelectorAll('button.sala')).toHaveLength(15);
+    expect(fixture.componentInstance.salasGrade().some((sala) => sala.area.startsWith('comp')))
+      .toBe(false);
+    for (const botao of botoes) {
+      botao.click();
+    }
+    expect(escolhas).toEqual([
+      'Componivel 01', 'Componivel 02', 'Componivel 03', 'Componivel 04',
+    ]);
+  });
+
   it('should mark occupied rooms as not bookable', () => {
+
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
@@ -302,7 +325,24 @@ describe('MapaSalas', () => {
     expect(dica?.textContent).toContain('sem horário livre hoje');
   });
 
+  it.each(['Componivel 02', 'Cabine 01'])(
+    'mostra o check de seleção em %s e remove ao desmarcar', (nome) => {
+      const fixture = montar([{ id: 6 }, { id: 11 }], nome);
+      const botao = botaoPorNome(fixture, nome)!;
+      const marca = botao.querySelector('.sala__marca');
+
+      expect(marca?.getAttribute('aria-hidden')).toBe('true');
+      expect(marca?.querySelector('svg path')).toBeTruthy();
+      expect(botao.getAttribute('aria-pressed')).toBe('true');
+      fixture.componentRef.setInput('selecionada', null);
+      fixture.detectChanges();
+      expect(botao.querySelector('.sala__marca')).toBeNull();
+      expect(botao.getAttribute('aria-pressed')).toBe('false');
+    },
+  );
+
   it('should show the free room as available', () => {
+
     const fixture = montar([{ id: 6 }]);
 
     const dica = botaoPorNome(fixture, 'Componivel 02')?.querySelector('.sala__dica');

@@ -16,7 +16,54 @@ describe('AssistenteIa', () => {
     return { fixture, raiz };
   }
 
+  it.each(['pointerup', 'pointercancel', 'lostpointercapture'])('arrasta sem abrir o chat e encerra em %s', (fim) => {
+    const { fixture, raiz } = iniciar();
+    const comp = fixture.componentInstance;
+    comp.estado.set('greeting');
+    fixture.detectChanges();
+    const host = raiz.querySelector<HTMLElement>('.ai-assistant')!;
+    const mascote = raiz.querySelector<HTMLElement>('.ai-mascot')!;
+    host.style.right = '8px';
+    host.style.bottom = '24px';
+    mascote.setPointerCapture = vi.fn();
+    mascote.hasPointerCapture = vi.fn(() => true);
+    mascote.releasePointerCapture = vi.fn();
+    const ponteiro = (tipo: string, x: number, y: number) => {
+      const evento = new Event(tipo, { bubbles: true, cancelable: true });
+      Object.assign(evento, { pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
+      mascote.dispatchEvent(evento);
+    };
+    ponteiro('pointerdown', 500, 500);
+    ponteiro('pointermove', 400, 400);
+    expect(host.style.right).toBe('108px');
+    expect(host.style.bottom).toBe('124px');
+    expect(comp.arrastando()).toBe(true);
+    ponteiro(fim, 400, 400);
+    expect(comp.arrastando()).toBe(false);
+    mascote.click();
+    expect(comp.estado()).toBe('greeting');
+    ponteiro('pointerdown', 400, 400);
+    ponteiro('pointerup', 400, 400);
+    mascote.click();
+    expect(comp.estado()).toBe('chat');
+  });
+
+  it('preserva a posição inicial e não interpreta pequenos movimentos como arraste', () => {
+    const { fixture, raiz } = iniciar();
+    const comp = fixture.componentInstance;
+    const host = raiz.querySelector<HTMLElement>('.ai-assistant')!;
+    expect(host.style.right).toBe('');
+    const alvo = { setPointerCapture: vi.fn(), hasPointerCapture: () => false };
+    const evento = { isPrimary: true, button: 0, pointerId: 2, clientX: 50, clientY: 50, currentTarget: alvo } as unknown as PointerEvent;
+    comp.iniciarArraste(evento);
+    comp.moverArraste({ ...evento, clientX: 52, clientY: 52 } as PointerEvent);
+    expect(comp.arrastando()).toBe(false);
+    expect(host.style.right).toBe('');
+    comp.finalizarArraste(evento);
+  });
+
   it('should create the component', () => {
+
     const { fixture } = iniciar();
     expect(fixture.componentInstance).toBeTruthy();
   });
@@ -39,25 +86,33 @@ describe('AssistenteIa', () => {
   });
 
   it.each([
-    ['2026-11-19', '19/11/2026'],
-    ['2026-11-20', '20/11/2026'],
-    ['2026-11-21', '23/11/2026'],
-    ['2026-11-22', '23/11/2026'],
-    ['2022-12-31', '02/01/2023'],
-  ])('usa a data útil ao abrir a ajuda em %s e copia o exemplo ao clicar', (hoje, esperada) => {
+    ['2026-11-19T12:00:00', '19/11/2026', 13],
+    ['2026-11-20T12:00:00', '20/11/2026', 13],
+    ['2026-11-21T12:00:00', '23/11/2026', 8],
+    ['2026-11-22T12:00:00', '23/11/2026', 8],
+    ['2022-12-31T12:00:00', '02/01/2023', 8],
+    ['2026-12-09T14:18:00', '09/12/2026', 15],
+    ['2026-12-09T21:59:00', '09/12/2026', 22],
+    ['2026-12-09T22:00:00', '10/12/2026', 8],
+    ['2026-12-09T23:59:00', '10/12/2026', 8],
+    ['2026-11-20T23:30:00', '23/11/2026', 8],
+  ])('usa data e horário dinâmicos ao abrir a ajuda em %s e copia o exemplo', (agora, esperada, hora) => {
+
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       vi.setSystemTime(new Date('2026-10-19T12:00:00'));
       const { fixture, raiz } = iniciar();
-      vi.setSystemTime(new Date(`${hoje}T12:00:00`));
+      vi.setSystemTime(new Date(agora));
+
       fixture.componentInstance.estado.set('greeting');
       fixture.componentInstance.tocarNoMascote();
       fixture.detectChanges();
 
       const exemplos = raiz.querySelectorAll<HTMLButtonElement>('button.ai-chip');
-      const texto = `Sala para o dia ${esperada} para cinco pessoas das 11h às 12h`;
+      const texto = `Sala para o dia ${esperada} para cinco pessoas das ${hora}h às ${hora + 1}h`;
       expect(Array.from(exemplos, botao => botao.textContent)).toEqual([
-        'Quero uma sala para 4 pessoas amanhã das 14h às 15h',
+        expect.stringMatching(/^Quero uma sala para 4 pessoas amanhã\(\d{2}\/\d{2}\/\d{4}\) das 14h às 15h$/),
+
         texto,
         'Quero agendar uma sala',
       ]);
@@ -69,7 +124,32 @@ describe('AssistenteIa', () => {
     }
   });
 
+  it.each([
+    ['2026-12-09', '10/12/2026'],
+    ['2026-12-31', '01/01/2027'],
+    ['2026-11-20', '21/11/2026'],
+  ])('exibe a data de amanhã a partir de %s e copia o primeiro exemplo', (hoje, amanha) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(`${hoje}T14:18:00`));
+      const { fixture, raiz } = iniciar();
+      fixture.componentInstance.estado.set('greeting');
+      fixture.componentInstance.tocarNoMascote();
+      fixture.detectChanges();
+
+      const exemplo = raiz.querySelector<HTMLButtonElement>('button.ai-chip')!;
+      const texto = `Quero uma sala para 4 pessoas amanhã(${amanha}) das 14h às 15h`;
+      expect(exemplo.textContent).toBe(texto);
+      exemplo.click();
+      fixture.detectChanges();
+      expect(raiz.querySelector<HTMLInputElement>('input.ai-panel__input')?.value).toBe(texto);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('should enable the send button after typing', () => {
+
     const { fixture, raiz } = iniciar();
     const campo = raiz.querySelector<HTMLInputElement>('input.ai-panel__input')!;
     campo.value = 'Sala para 4 pessoas';

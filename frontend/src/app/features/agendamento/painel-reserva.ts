@@ -45,6 +45,8 @@ export class PainelReserva {
   readonly sala = input<SalaPlanta | null>(null);
   /** Modo administrativo: várias salas escolhidas; vazio no modo comum. */
   readonly salas = input<SalaPlanta[]>([]);
+  readonly permitirLimparSalas = input(false);
+
   readonly data = input<string>('');
   readonly dataMinima = input<string>('');
   readonly horaInicio = input<string>('');
@@ -70,6 +72,8 @@ export class PainelReserva {
   readonly equipamentosAlterada = output<boolean>();
   readonly solicitanteAlterado = output<number>();
   readonly salaRemovida = output<string>();
+  readonly salasLimpas = output<void>();
+
   readonly confirmar = output<void>();
 
   readonly campoAberto = signal<CampoAberto>(null);
@@ -326,6 +330,7 @@ export class PainelReserva {
       return 'Eventos';
     }
 
-    return sala.capacidade === 1 ? 'Até 01 · 1 pessoa' : `Até ${sala.capacidade} pessoas`;
+    return sala.capacidade === 1 ? 'Até 1 pessoa' : `Até ${sala.capacidade} pessoas`;
+
   }
 }

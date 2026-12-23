@@ -429,7 +429,32 @@ describe('Agendamento', () => {
     expect(fixture.componentInstance.selecionada()).toBe('Sala 02');
   });
 
+  it('exibe toast e alerta de conflito sem apagar a seleção nem os filtros', async () => {
+    await entrarUsuarioComum(httpMock);
+    const fixture = iniciar();
+    responder([{ id: 2, nome: 'Sala 02' }]);
+    const componente = fixture.componentInstance;
+    componente.selecionar('Sala 02');
+    const filtros = [componente.data(), componente.horaInicio(), componente.duracao(), componente.pessoas()];
+    const mensagem = 'Você já possui uma reserva nesse horário. Escolha outro horário para continuar.';
+    const promessa = componente.confirmarReserva();
+    httpMock.expectOne(`${environment.apiUrl}/api/agendamento`).flush(
+      { status: 409, message: mensagem },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await promessa;
+    fixture.detectChanges();
+
+    expect(TestBed.inject(ToastService).toasts()[0]).toMatchObject({ tipo: 'erro', titulo: mensagem });
+    expect(componente.erroConfirmacao()).toBe(mensagem);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(mensagem);
+    expect(componente.selecionada()).toBe('Sala 02');
+    expect([componente.data(), componente.horaInicio(), componente.duracao(), componente.pessoas()]).toEqual(filtros);
+    expect(componente.confirmando()).toBe(false);
+  });
+
   it('exibe aviso vermelho quando a confirmação pelo assistente recebe 401', async () => {
+
     await entrarUsuarioComum(httpMock);
     const fixture = iniciar();
     responder([{ id: 2, nome: 'Sala 02' }]);
