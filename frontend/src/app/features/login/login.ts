@@ -70,9 +70,10 @@ export class Login implements OnInit {
     } catch (erro) {
       this.aviso.set(
         erro instanceof HttpErrorResponse && erro.status === 403
-          ? 'Sua conta Microsoft precisa estar vinculada a um cadastro ativo. Fale com a administração.'
+          ? 'O acesso Microsoft não foi autorizado. Verifique a atribuição ao aplicativo com a TI.'
           : 'Não foi possível concluir o login com a Microsoft. Tente novamente.',
       );
+
     } finally {
       this.conectandoMicrosoft.set(false);
     }

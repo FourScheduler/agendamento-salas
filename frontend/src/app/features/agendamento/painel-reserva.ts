@@ -62,8 +62,11 @@ export class PainelReserva {
   readonly solicitantes = input<Usuario[]>([]);
   readonly solicitanteId = input<number | null>(null);
   readonly confirmando = input<boolean>(false);
+  /** Mantém o resumo editável sem permitir confirmação antes da integração Graph. */
+  readonly reservaIndisponivel = input<boolean>(false);
 
   readonly dataAlterada = output<string>();
+
   readonly horaAlterada = output<string>();
   readonly duracaoAlterada = output<number>();
   readonly pessoasAlterada = output<number>();
@@ -141,11 +144,16 @@ export class PainelReserva {
   readonly temSala = computed(() => this.salasDoResumo().length > 0);
 
   readonly podeConfirmar = computed(
-    () => this.temSala() && !this.confirmando(),
+    () => this.temSala() && !this.confirmando() && !this.reservaIndisponivel(),
   );
 
   readonly notaConfirmacao = computed(() => {
+    if (this.reservaIndisponivel()) {
+      return 'Confirmação indisponível até a integração com Microsoft Graph.';
+    }
+
     if (!this.autenticado()) {
+
       return 'Faça login para confirmar a reserva.';
     }
 

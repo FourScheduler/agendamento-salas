@@ -1,7 +1,7 @@
 @if (exibirBarra()) {
 <header class="topbar">
 
-  <a class="topbar__marca" routerLink="/">
+  <a class="topbar__marca" routerLink="/agendamento">
     <img class="topbar__simbolo" src="logo-portal.png" alt="" width="32" height="18" />
     <span class="topbar__texto">Portal</span>
   </a>
@@ -13,6 +13,7 @@
   }
 
   <a class="topbar__reservas" routerLink="/minhas-reservas">
+
     <svg
       class="topbar__menuIcone"
       viewBox="0 0 16 16"
@@ -29,8 +30,8 @@
     <span>Minhas reservas</span>
   </a>
 
-
   @if (usuario()) {
+
     <div class="topbar__usuario">
       <div class="topbar__perfil">
         <button

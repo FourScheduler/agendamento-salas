@@ -12,8 +12,15 @@
     <p class="campo__erro agendamento__aviso" role="alert">{{ falha }}</p>
   }
 
+  @if (auth.microsoft()) {
+    <p class="agendamento__aviso" role="status">
+      Acesso Microsoft ativo. Reservas e assistente aguardam a integração com Microsoft Graph.
+    </p>
+  }
+
   <div class="agendamento__corpo">
     <app-mapa-salas
+
       [salas]="salas()"
       [data]="data()"
       [horaInicio]="horaInicio()"
@@ -28,7 +35,9 @@
     />
 
     <app-painel-reserva
+      [reservaIndisponivel]="auth.microsoft()"
       [sala]="salaEscolhida()"
+
       [data]="data()"
       [dataMinima]="hoje"
       [horaInicio]="horaInicio()"
@@ -49,7 +58,11 @@
     />
   </div>
 
-  <app-assistente-ia [processarMensagem]="processarMensagemAssistente" />
+
+  @if (!auth.microsoft()) {
+    <app-assistente-ia [processarMensagem]="processarMensagemAssistente" />
+  }
+
   @if (auth.exibirAvisoRegras()) {
     <app-aviso-regras-salas (fechado)="auth.fecharAvisoRegras(); titulo.focus()" />
   }

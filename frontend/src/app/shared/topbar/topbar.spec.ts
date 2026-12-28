@@ -84,7 +84,25 @@ describe('Topbar', () => {
     expect(compiled.querySelector('.topbar__usuario')).toBeNull();
   });
 
+  it('mantém Minhas reservas e o perfil à direita na sessão Microsoft', () => {
+    window.localStorage.setItem('fourscheduler.token', 'token-microsoft');
+    window.localStorage.setItem('fourscheduler.origem', 'microsoft');
+    window.localStorage.setItem('fourscheduler.usuario', 'Usuária Microsoft');
+    const fixture = TestBed.createComponent(Topbar);
+    fixture.detectChanges();
+
+    const pagina = fixture.nativeElement as HTMLElement;
+    expect(pagina.querySelector('.topbar__reservas')?.textContent).toContain('Minhas reservas');
+    const perfil = pagina.querySelector<HTMLButtonElement>('.topbar__usuario .topbar__avatar');
+    expect(perfil).toBeTruthy();
+    perfil!.click();
+    fixture.detectChanges();
+    expect(pagina.querySelector('.topbar__menu-perfil-sair')?.textContent).toBe('Sair');
+
+  });
+
   it('should show Tamboré beside the brand on booking and reservations routes', async () => {
+
     const fixture = TestBed.createComponent(Topbar);
     const router = TestBed.inject(Router);
 

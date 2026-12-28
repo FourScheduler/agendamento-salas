@@ -107,7 +107,8 @@ describe('Login', () => {
     expect(TestBed.inject(Router).url).toBe('/agendamento');
   });
 
-  it('should explain when the Microsoft account has no linked registration', async () => {
+  it('should explain when Microsoft access is forbidden', async () => {
+
     const fixture = await abrirComRetorno('sucesso');
     TestBed.inject(HttpTestingController)
       .expectOne('/api/auth/sso/sessao')
@@ -117,7 +118,8 @@ describe('Login', () => {
 
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('vinculada');
+    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('não foi autorizado');
+
     expect(TestBed.inject(AuthService).autenticado()).toBe(false);
   });
 

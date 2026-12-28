@@ -60,7 +60,8 @@ class UsuarioControllerTest {
         when(service.buscarPorId(1L)).thenReturn(usuario);
         when(mapper.toResponse(usuario)).thenReturn(usuarioResponse);
 
-        var response = controller.buscarMe();
+        var response = controller.buscarMe(null);
+
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertSame(usuarioResponse, response.getBody());

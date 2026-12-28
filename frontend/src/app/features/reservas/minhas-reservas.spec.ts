@@ -81,7 +81,21 @@ describe('MinhasReservas', () => {
     return TestBed.createComponent(MinhasReservas);
   }
 
+  it('informa indisponibilidade sem consultar reservas quando a sessão é Microsoft', async () => {
+    localStorage.setItem('fourscheduler.origem', 'microsoft');
+    localStorage.setItem('fourscheduler.token', 'token-de-teste');
+    const fixture = criarFixture();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Reservas e assistente aguardam integração com Microsoft Graph.',
+    );
+    expect(httpMock.match(urlBusca)).toHaveLength(0);
+  });
+
   it('should create', async () => {
+
     const fixture = criarFixture();
     await fixture.whenStable();
     esperarBusca().flush([]);

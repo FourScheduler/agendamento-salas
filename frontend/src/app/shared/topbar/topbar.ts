@@ -31,6 +31,8 @@ export class Topbar {
 
   readonly usuario = this.auth.usuario;
   readonly autenticado = this.auth.autenticado;
+
+
   /** A barra some na tela de login, que tem identidade visual própria. */
   readonly exibirBarra = toSignal(
     this.router.events.pipe(

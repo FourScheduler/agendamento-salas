@@ -44,7 +44,19 @@ describe('PainelReserva', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('mantém o resumo visível, mas bloqueia a confirmação enquanto o Graph não está integrado', () => {
+    const fixture = montar(4, { autenticado: true });
+    fixture.componentRef.setInput('reservaIndisponivel', true);
+    fixture.detectChanges();
+
+    const painel = fixture.nativeElement as HTMLElement;
+    expect(painel.querySelector('.resumo__salaNome')?.textContent).toContain('Sala 01');
+    expect(painel.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(true);
+    expect(painel.querySelector('.resumo__nota')?.textContent).toContain('Microsoft Graph');
+  });
+
   it('não exibe legenda de sala vazia no início do resumo', () => {
+
     const fixture = montar();
     fixture.componentRef.setInput('sala', null);
     fixture.detectChanges();

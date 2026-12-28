@@ -9,13 +9,15 @@ const CHAVE_TOKEN = 'fourscheduler.token';
 const CHAVE_PERFIL = 'fourscheduler.perfil';
 const CHAVE_SESSAO = 'fourscheduler.sessao';
 const CHAVE_AVISO = 'fourscheduler.avisoRegrasFechado';
+const CHAVE_ORIGEM = 'fourscheduler.origem';
+
 
 /**
  * Sessão da aplicação. O login usa e-mail e senha (`POST /auth/login`); o nome
  * e o perfil vêm de /api/usuarios/me, que é a fonte de verdade — se o perfil
  * não puder ser carregado, o login segue com o e-mail digitado e sem perfil
- * de admin. No futuro, o SSO do portal fornece a sessão; os consumidores não
- * mudam.
+ * de admin. O SSO Microsoft guarda a origem da sessão e carrega o perfil da API.
+
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -24,6 +26,9 @@ export class AuthService {
   private readonly usuarioInterno = signal<string | null>(lerValor(CHAVE_USUARIO));
   private readonly tokenInterno = signal<string | null>(lerValor(CHAVE_TOKEN));
   private readonly perfilInterno = signal<PerfilUsuario | null>(lerPerfil(CHAVE_PERFIL));
+  private readonly origemMicrosoft = signal(lerValor(CHAVE_ORIGEM) === 'microsoft');
+  readonly microsoft = this.origemMicrosoft.asReadonly();
+
   // Sessões já abertas antes desta versão recebem um identificador na primeira leitura.
   private idSessao = this.tokenInterno() ? lerValor(CHAVE_SESSAO) ?? novaSessao() : null;
   private readonly sessaoDoAvisoFechado = signal(lerValor(CHAVE_AVISO, 'sessionStorage'));
@@ -83,16 +88,20 @@ export class AuthService {
     // Sessão primeiro: o interceptor anexa o token à chamada do perfil.
     this.idSessao = novaSessao();
     this.registrarAvisoFechado(null);
+    this.origemMicrosoft.set(false);
+    salvarValor(CHAVE_ORIGEM, null);
     this.guardarToken(token);
     await this.carregarPerfil(emailLimpo);
+
   }
 
   /**
    * Conclui o login com a Microsoft depois que o backend validou o retorno. A
    * troca usa caminho relativo (mesmo host do navegador, 4200 no dev) para que
    * o cookie de sessão curta do backend acompanhe a chamada; o token devolvido
-   * é o mesmo JWT do login por senha.
+   * é um JWT próprio da identidade Microsoft, sem dependência de usuário local.
    */
+
   async concluirLoginMicrosoft(): Promise<void> {
     const token = await firstValueFrom(
       this.http.post('/api/auth/sso/sessao', {}, { responseType: 'text', withCredentials: true }),
@@ -100,8 +109,11 @@ export class AuthService {
 
     this.idSessao = novaSessao();
     this.registrarAvisoFechado(null);
+    this.origemMicrosoft.set(true);
+    salvarValor(CHAVE_ORIGEM, 'microsoft');
     this.guardarToken(token);
     await this.carregarPerfil('Usuário Microsoft');
+
   }
 
   sair(): void {
@@ -112,7 +124,10 @@ export class AuthService {
     this.usuarioInterno.set(null);
     this.tokenInterno.set(null);
     this.perfilInterno.set(null);
+    this.origemMicrosoft.set(false);
+    salvarValor(CHAVE_ORIGEM, null);
     salvarValor(CHAVE_USUARIO, null);
+
     salvarValor(CHAVE_TOKEN, null);
     salvarValor(CHAVE_PERFIL, null);
   }

@@ -48,17 +48,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Token inválido/expirado não autenta; o AuthenticationEntryPoint responde 401.
         String username;
+        MicrosoftPrincipal microsoft;
         try {
             username = jwtService.extractUsername(token);
+            microsoft = username == null ? null : jwtService.extractMicrosoftPrincipal(token);
         } catch (JwtException | IllegalArgumentException ex) {
             filterChain.doFilter(request, response);
             return;
         }
 
+
         if (username != null &&
                 SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (microsoft != null) {
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(microsoft, null, microsoft.authorities());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             UserDetails userDetails;
+
             try {
                 userDetails = userDetailsService.loadUserByUsername(username);
             } catch (UsernameNotFoundException ex) {

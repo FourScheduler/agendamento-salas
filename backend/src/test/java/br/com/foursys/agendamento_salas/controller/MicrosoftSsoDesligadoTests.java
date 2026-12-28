@@ -16,8 +16,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Sem ENTRA_ENABLED, o início e o retorno devolvem o navegador ao login como "indisponível". */
 @ActiveProfiles("test")
-@SpringBootTest
+@SpringBootTest(properties = "app.entra.enabled=false")
 @AutoConfigureMockMvc
+
 class MicrosoftSsoDesligadoTests {
 
     @Autowired

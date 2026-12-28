@@ -121,7 +121,25 @@ describe('Agendamento', () => {
     expect(chamadaDeBusca().request.method).toBe('GET');
   });
 
+  it('mostra o resumo no login Microsoft sem permitir confirmação ou assistente', async () => {
+    localStorage.setItem('fourscheduler.token', 'token-microsoft');
+    localStorage.setItem('fourscheduler.origem', 'microsoft');
+    localStorage.setItem('fourscheduler.usuario', 'Usuária Microsoft');
+    const fixture = iniciar();
+    responder([{ id: 2, nome: 'Sala 02' }]);
+    const pagina = fixture.nativeElement as HTMLElement;
+    pagina.querySelector<HTMLButtonElement>('button.sala[aria-pressed="false"]')!.click();
+    fixture.detectChanges();
+
+    expect(pagina.querySelector('.resumo__salaNome')?.textContent).toBe('Sala 02');
+    expect(pagina.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(true);
+    expect(pagina.querySelector('app-assistente-ia')).toBeNull();
+    expect(await fixture.componentInstance.confirmarReserva()).toContain('Microsoft Graph');
+    httpMock.expectNone((requisicao) => requisicao.url.includes('/api/agendamento'));
+  });
+
   it('permite ao USER retirar a sala pelo X e mantém os filtros para a próxima escolha', async () => {
+
     await entrarUsuarioComum(httpMock);
     TestBed.inject(AuthService).fecharAvisoRegras();
     const fixture = iniciar();
