@@ -283,7 +283,39 @@ describe('AgendamentoAdmin', () => {
     expect(pagina.querySelector('.resumo__sala')).toBeNull();
   });
 
+  it('limpa todas as salas pelo resumo sem alterar os dados da reserva', async () => {
+    const fixture = iniciar();
+    responder([
+      { id: 1, nome: 'Sala 01', capacidade: 5 },
+      { id: 2, nome: 'Sala 02', capacidade: 5 },
+    ]);
+    await fixture.whenStable();
+    const componente = fixture.componentInstance;
+    componente.alternarSala('Sala 01');
+    componente.alternarSala('Sala 02');
+    fixture.detectChanges();
+    const dados = [componente.data(), componente.horaInicio(), componente.duracao(),
+      componente.pessoas(), componente.equipamentos(), componente.solicitanteId()];
+    const pagina = fixture.nativeElement as HTMLElement;
+    pagina.querySelector<HTMLButtonElement>('.resumo__limpar')!.click();
+    fixture.detectChanges();
+
+    expect(componente.selecionadas()).toEqual([]);
+    expect(componente.salasEscolhidas()).toEqual([]);
+    expect(pagina.querySelector('.resumo__sala')).toBeNull();
+    expect(pagina.querySelector('.resumo__limpar')).toBeNull();
+    expect(pagina.querySelector('button.sala[aria-pressed="true"]')).toBeNull();
+    expect([componente.data(), componente.horaInicio(), componente.duracao(),
+      componente.pessoas(), componente.equipamentos(), componente.solicitanteId()]).toEqual(dados);
+
+    componente.alternarSala('Sala 01');
+    componente.confirmando.set(true);
+    componente.limparSalas();
+    expect(componente.selecionadas()).toEqual(['Sala 01']);
+  });
+
   it('should mark every chosen room on the map', async () => {
+
     const fixture = iniciar();
     responder([
       { id: 1, nome: 'Sala 01', capacidade: 4 },

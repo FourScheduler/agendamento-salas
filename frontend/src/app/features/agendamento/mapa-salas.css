@@ -3,6 +3,8 @@
   flex-direction: column;
   overflow: hidden;
   container-type: inline-size;
+
+
 }
 
 .planta__cabecalho,
@@ -46,7 +48,15 @@
   padding: 1.25rem 0.25rem;
 }
 
+.planta__rolagem {
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: contain;
+
+}
+
 .planta__grade {
+
   display: grid;
   width: 100%;
   grid-template-columns:
@@ -58,17 +68,34 @@
     minmax(0, 112fr) minmax(0, 76fr);
   grid-template-areas:
     'alaDiretoria circE  rh       financeiro circC   sala01   sala02   sala03   circD  arena  arena'
-    'alaDiretoria circE  rh       financeiro circC   sala01   sala02   sala03   circD  comp01 comp02'
-    'alaDiretoria circE  rh       financeiro circC   servidor suporte  suporte  circD  comp01 comp02'
-    'alaDiretoria circE  cabines  cabines    circC   focus    suporte  suporte  circD  comp03 comp04'
-    'alaDiretoria circE  mesasE   mesasE     circC   mesasD   mesasD   mesasD   mesasD comp03 comp04';
+    'alaDiretoria circE  rh       financeiro circC   sala01   sala02   sala03   circD  componiveis componiveis'
+    'alaDiretoria circE  rh       financeiro circC   servidor suporte  suporte  circD  componiveis componiveis'
+    'alaDiretoria circE  cabines  cabines    circC   focus    suporte  suporte  circD  componiveis componiveis'
+    'alaDiretoria circE  mesasE   mesasE     circC   mesasD   mesasD   mesasD   mesasD componiveis componiveis';
+
   gap: 0.375rem;
   min-width: 0;
+
   min-height: 20rem;
+
   aspect-ratio: 13 / 5;
+
+}
+
+/* Preserve a disposição original somente quando a planta chegaria ao breakpoint. */
+@container (max-width: 800px) {
+  .planta__rolagem {
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .planta__grade {
+    min-width: 860px;
+  }
 }
 
 .planta__alaDiretoria {
+
   display: grid;
   grid-area: alaDiretoria;
   grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -84,7 +111,23 @@
   overflow-wrap: anywhere;
 }
 
+.planta__componiveis {
+  display: grid;
+  grid-area: componiveis;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'comp01 comp02' 'comp03 comp04';
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.planta__componiveis > .sala {
+  min-height: 0;
+}
+
 .planta__cabines {
+
   display: grid;
   grid-area: cabines;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -291,86 +334,19 @@
   font-size: 0.75rem;
 }
 
-@container (max-width: 1100px) {
-  .planta__grade {
-    grid-template-rows:
-      minmax(0, 120fr) minmax(0, 42fr) minmax(0, 96fr)
-      minmax(0, 112fr) minmax(0, 76fr);
-    grid-template-areas:
-      'alaDiretoria circE rh       financeiro circC sala01  sala02  sala03  circD arena  arena'
-      'alaDiretoria circE rh       financeiro circC sala01  sala02  sala03  circD comp01 comp02'
-      'alaDiretoria circE rh       financeiro circC servidor suporte suporte circD comp01 comp02'
-      'alaDiretoria circE cabines  cabines    circC focus   suporte suporte circD comp03 comp04'
-      'alaDiretoria circE mesasE   mesasE     circC mesasD  mesasD  mesasD  mesasD comp03 comp04';
-  }
-}
 
-@container (max-width: 800px) {
-  .planta__grade {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto;
-    grid-template-areas:
-      'alaDiretoria alaDiretoria rh financeiro'
-      'sala01 sala02 sala03 focus'
-      'servidor suporte suporte suporte'
-      'cabines cabines cabines cabines'
-      'arena arena comp01 comp02'
-      'mesasE mesasD comp03 comp04';
-    aspect-ratio: auto;
-  }
 
-  .planta__grade > .faixa--vertical {
-    display: none;
-  }
 
-  .planta__cabines {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-areas:
-      'cabine01 cabine02 cabine03 cabine04'
-      'cabine05 cabine06 cabine07 cabine07';
-  }
-
-  .planta__grade .sala,
-  .planta__grade .estrutural,
-  .planta__grade .faixa--mesas {
-    min-height: 4.5rem;
-  }
-}
-
-@container (max-width: 500px) {
-  .planta__grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'alaDiretoria alaDiretoria'
-      'rh financeiro'
-      'sala01 sala02'
-      'sala03 focus'
-      'servidor suporte'
-      'cabines cabines'
-      'arena arena'
-      'comp01 comp02'
-      'comp03 comp04'
-      'mesasE mesasD';
-  }
-
-  .planta__cabines {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'cabine01 cabine02'
-      'cabine03 cabine04'
-      'cabine05 cabine06'
-      'cabine07 cabine07';
-  }
-}
 
 .sala--cabine .sala__marca {
   width: 16px;
   height: 16px;
 }
 
-.sala--cabine .sala__marca svg {
-  display: none;
+.sala__marca svg {
+  display: block;
 }
+
 
 .sala--ocupada,
 .sala--indisponivel {
@@ -394,13 +370,16 @@
 
 .sala__marca {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 22px;
-  height: 22px;
-  background: var(--orange-400);
-  clip-path: polygon(100% 0, 0 0, 100% 100%);
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--orange-dark);
 }
+
 
 .sala--restrita {
   border-style: dashed;

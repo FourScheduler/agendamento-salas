@@ -80,6 +80,28 @@ describe('PainelReserva', () => {
     expect(removidas).toEqual(['Sala 01']);
   });
 
+  it('exibe Limpar tudo apenas quando habilitado e com seleção, bloqueando durante o envio', () => {
+    const fixture = montar();
+    const painel = fixture.nativeElement as HTMLElement;
+    let limpezas = 0;
+    fixture.componentInstance.salasLimpas.subscribe(() => limpezas++);
+    expect(painel.querySelector('.resumo__limpar')).toBeNull();
+    fixture.componentRef.setInput('permitirLimparSalas', true);
+    fixture.detectChanges();
+    const botao = painel.querySelector<HTMLButtonElement>('.resumo__limpar')!;
+    expect(botao.textContent).toContain('Limpar tudo');
+    botao.click();
+    expect(limpezas).toBe(1);
+    fixture.componentRef.setInput('confirmando', true);
+    fixture.detectChanges();
+    expect(botao.disabled).toBe(true);
+    botao.click();
+    expect(limpezas).toBe(1);
+    fixture.componentRef.setInput('sala', null);
+    fixture.detectChanges();
+    expect(painel.querySelector('.resumo__limpar')).toBeNull();
+  });
+
   it('should format the duration options', () => {
     const fixture = TestBed.createComponent(PainelReserva);
     const componente = fixture.componentInstance;

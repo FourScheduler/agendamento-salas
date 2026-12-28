@@ -3,7 +3,7 @@
   width: min(95%, 1500px);
   margin: 0 auto;
   padding: 1rem clamp(1.5rem, 4vw, 4rem) 1.5rem;
-  margin-left: 0px;
+
 }
 
 .agendamento__cabecalho {
