@@ -320,7 +320,12 @@ export class Agendamento implements OnInit {
 
   /** Fluxo único de confirmação: painel de resumo e ação Reservar do chat. */
   async confirmarReserva(): Promise<string> {
+    if (this.auth.microsoft()) {
+      return 'Reservas indisponíveis até a integração com Microsoft Graph.';
+    }
+
     if (!this.auth.autenticado()) {
+
       this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
       return 'Faça login para reservar a sala.';
     }

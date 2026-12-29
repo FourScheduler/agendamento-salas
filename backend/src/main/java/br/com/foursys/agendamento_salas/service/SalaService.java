@@ -98,10 +98,25 @@ public class SalaService {
             String localizacao,
             String email
     ) {
+        return buscarDisponiveis(data, inicio, fim, pessoas, localizacao, email, null);
+    }
+
+    /** A identidade Microsoft usa exclusivamente o perfil validado no token, sem consulta por e-mail. */
+    public List<SalaResponse> buscarSalasDisponiveisMicrosoft(
+            LocalDate data, LocalTime inicio, LocalTime fim, Integer pessoas, PerfilUsuario perfil
+    ) {
+        return buscarDisponiveis(data, inicio, fim, pessoas, null, null, perfil);
+    }
+
+    private List<SalaResponse> buscarDisponiveis(
+            LocalDate data, LocalTime inicio, LocalTime fim, Integer pessoas,
+            String localizacao, String email, PerfilUsuario perfilMicrosoft
+    ) {
         validar(data, inicio, fim, pessoas);
 
         if (calcularDuracao(inicio, fim) > 120
-                && perfilDoUsuario(email) == PerfilUsuario.USER) {
+                && (perfilMicrosoft == null ? perfilDoUsuario(email) : perfilMicrosoft) == PerfilUsuario.USER) {
+
             throw new ValidacaoBuscaException(
                     "A duração não pode ser maior que 2 horas."
             );

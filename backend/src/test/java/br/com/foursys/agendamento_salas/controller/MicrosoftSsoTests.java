@@ -25,6 +25,10 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.time.DayOfWeek;
+
 import java.util.List;
 import java.util.Map;
 
@@ -89,9 +93,9 @@ class MicrosoftSsoTests {
     }
 
     @Test
-    void identidadeVinculadaEmiteTokenDoCadastroInternoUmaUnicaVez() throws Exception {
-        criarUsuario(true);
-        MockHttpSession sessao = simularIdentidadeValidada(TENANT);
+    void identidadeSemCadastroEmiteTokenUmaUnicaVezSemPrivilegio() throws Exception {
+        MockHttpSession sessao = simularIdentidadeValidada(TENANT, List.of());
+
         assertThat(sessao.getMaxInactiveInterval()).isEqualTo(60);
 
         var troca = mvc.perform(post(SESSAO).session(sessao).contentType(MediaType.APPLICATION_JSON).content("{}"))
@@ -104,20 +108,67 @@ class MicrosoftSsoTests {
         mvc.perform(get("/api/usuarios/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(EMAIL))
-                .andExpect(jsonPath("$.perfilUsuario").value("ADMIN"));
+                .andExpect(jsonPath("$.perfilUsuario").value("USER"))
+                .andExpect(jsonPath("$.id").doesNotExist());
+        mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/salas/admin/criar").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Reservas e assistente aguardam integração com Microsoft Graph."));
+        mvc.perform(post("/api/agendamento/conversas").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/ollama/1/interpretar?mensagem=teste")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+
         mvc.perform(post(SESSAO).session(sessao).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void emailCoincidenteNaoSubstituiOVinculo() throws Exception {
+    void emailCoincidenteNaoConcedePerfilDoCadastroLocal() throws Exception {
         criarUsuario(false);
-        mvc.perform(post(SESSAO).session(simularIdentidadeValidada(TENANT))
+        String token = mvc.perform(post(SESSAO).session(simularIdentidadeValidada(TENANT, List.of()))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/usuarios/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(jsonPath("$.perfilUsuario").value("USER"))
+                .andExpect(jsonPath("$.id").doesNotExist());
+        verificarDisponibilidade(token, 400);
     }
 
     @Test
+    void appRoleAdminAutorizaAdministracaoMasNaoReservasLocais() throws Exception {
+
+        String token = mvc.perform(post(SESSAO).session(simularIdentidadeValidada(TENANT, List.of("ADMIN")))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/usuarios/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(jsonPath("$.perfilUsuario").value("ADMIN"));
+        mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+        verificarDisponibilidade(token, 200);
+    }
+
+    private void verificarDisponibilidade(String token, int esperado) throws Exception {
+        mvc.perform(get("/api/salas/disponiveis")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .param("data", LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY)).toString())
+                        .param("horaInicio", "09:00")
+                        .param("horaFim", "11:15")
+                        .param("qntdPessoas", "1"))
+                .andExpect(status().is(esperado));
+    }
+
+    @Test
+
     void tenantDiferenteNaoCriaIdentidade() {
         var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
@@ -147,18 +198,26 @@ class MicrosoftSsoTests {
         usuarios.salvar(usuario);
     }
 
-    private MockHttpSession simularIdentidadeValidada(String tenant) {
+    private MockHttpSession simularIdentidadeValidada(String tenant, List<String> roles) {
+
         var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
-        controlador.concluir(request, response, autenticacao(tenant), TENANT);
+        controlador.concluir(request, response, autenticacao(tenant, roles), TENANT);
         assertThat(response.getHeader(HttpHeaders.LOCATION)).isEqualTo("/login?microsoft=sucesso");
+
         return (MockHttpSession) request.getSession(false);
     }
 
     private static UsernamePasswordAuthenticationToken autenticacao(String tenant) {
+        return autenticacao(tenant, List.of());
+    }
+
+    private static UsernamePasswordAuthenticationToken autenticacao(String tenant, List<String> roles) {
         Instant agora = Instant.now();
         var token = new OidcIdToken("id-token-de-teste", agora, agora.plusSeconds(600),
-                Map.of("sub", "subject", "tid", tenant, "oid", OBJECT_ID, "email", EMAIL));
+                Map.of("sub", "subject", "tid", tenant, "oid", OBJECT_ID, "email", EMAIL,
+                        "name", "Lucas", "roles", roles));
+
         return UsernamePasswordAuthenticationToken.authenticated(new DefaultOidcUser(List.of(), token), null, List.of());
     }
 }

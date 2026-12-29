@@ -1,5 +1,9 @@
 <section class="pagina minhas-reservas">
+  @if (microsoft()) {
+    <p role="status">Reservas e assistente aguardam integração com Microsoft Graph.</p>
+  } @else {
   <header class="minhas-reservas__cabecalho">
+
     <div>
       <h1 class="titulo">Minhas reservas</h1>
       <p class="subtitulo">Acompanhe as salas reservadas por você.</p>
@@ -232,5 +236,6 @@
         </li>
       }
     </ul>
+  }
   }
 </section>

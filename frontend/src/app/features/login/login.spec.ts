@@ -83,7 +83,10 @@ describe('Login', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('should exchange the validated identity for the token and open the booking screen', async () => {
+  it.each([
+    { perfilUsuario: 'ADMIN', destino: '/agendamento-admin' },
+    { perfilUsuario: 'USER', destino: '/agendamento' },
+  ])('should open $destino after Microsoft login with profile $perfilUsuario', async ({ perfilUsuario, destino }) => {
     const fixture = await abrirComRetorno('sucesso');
     const http = TestBed.inject(HttpTestingController);
 
@@ -96,18 +99,19 @@ describe('Login', () => {
     const auth = TestBed.inject(AuthService);
     await aguardar(() => auth.token() !== null);
     const perfil = http.expectOne((req) => req.url.endsWith('/api/usuarios/me'));
-    perfil.flush({ nome: 'Lucas', perfilUsuario: 'ADMIN' });
-    await aguardar(() => TestBed.inject(Router).url === '/agendamento');
+    perfil.flush({ nome: 'Lucas', perfilUsuario });
+    await aguardar(() => !fixture.componentInstance.conectandoMicrosoft());
     fixture.detectChanges();
 
 
     expect(auth.token()).toBe('token-microsoft');
     expect(auth.usuario()).toBe('Lucas');
-    expect(auth.ehAdmin()).toBe(true);
-    expect(TestBed.inject(Router).url).toBe('/agendamento');
+    expect(auth.ehAdmin()).toBe(perfilUsuario === 'ADMIN');
+    expect(TestBed.inject(Router).url).toBe(destino);
   });
 
-  it('should explain when the Microsoft account has no linked registration', async () => {
+  it('should explain when Microsoft access is forbidden', async () => {
+
     const fixture = await abrirComRetorno('sucesso');
     TestBed.inject(HttpTestingController)
       .expectOne('/api/auth/sso/sessao')
@@ -117,7 +121,8 @@ describe('Login', () => {
 
 
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('vinculada');
+    expect(raiz.querySelector('[role="status"]')?.textContent).toContain('não foi autorizado');
+
     expect(TestBed.inject(AuthService).autenticado()).toBe(false);
   });
 

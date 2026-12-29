@@ -52,7 +52,9 @@ export class MinhasReservas implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
+  readonly microsoft = this.auth.microsoft;
   readonly reservas = signal<Reserva[]>([]);
+
   readonly carregando = signal(false);
   readonly erroApi = signal<string | null>(null);
   readonly filtro = signal<Filtro>('futuras');
@@ -125,7 +127,8 @@ export class MinhasReservas implements OnInit {
   }
 
   buscar(): void {
-    if (this.periodoInvalido() || this.periodoComFimDeSemana()) {
+    if (this.microsoft() || this.periodoInvalido() || this.periodoComFimDeSemana()) {
+
       return;
     }
 

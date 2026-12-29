@@ -5,11 +5,15 @@ import br.com.foursys.agendamento_salas.dto.request.CriarUsuarioRequest;
 import br.com.foursys.agendamento_salas.dto.response.UsuarioResponse;
 import br.com.foursys.agendamento_salas.mapper.UsuarioMapper;
 import br.com.foursys.agendamento_salas.security.AuthenticatedUser;
+import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
 import br.com.foursys.agendamento_salas.security.SecurityUtils;
 import br.com.foursys.agendamento_salas.service.UsuarioService;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,8 +42,12 @@ public class UsuarioController {
 
     /** Perfil do próprio usuário autenticado. Usado pelo front após o login. */
     @GetMapping("/me")
-    public ResponseEntity<UsuarioResponse> buscarMe() {
+    public ResponseEntity<UsuarioResponse> buscarMe(Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal microsoft) {
+            return ResponseEntity.ok(new UsuarioResponse(null, microsoft.email(), microsoft.nome(), microsoft.perfil()));
+        }
         AuthenticatedUser autenticado = securityUtils.get();
+
 
         return ResponseEntity.ok(
                 usuarioMapper.toResponse(usuarioService.buscarPorId(autenticado.id()))

@@ -43,6 +43,8 @@
 }
 
 .topbar__texto {
+  font-size: 0.875rem;
+  font-weight: 700;
   padding-right: 1.25rem;
   border-right: 2px solid #ffffff;
 }
@@ -96,6 +98,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
+
+
   color: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;

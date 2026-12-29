@@ -1,11 +1,17 @@
 package br.com.foursys.agendamento_salas.config;
 
+import br.com.foursys.agendamento_salas.controller.MicrosoftSsoController;
+import br.com.foursys.agendamento_salas.security.JwtAuthenticationFilter;
+import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
 import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthorizationDecision;
+
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -15,8 +21,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfigurationSource;
-import br.com.foursys.agendamento_salas.controller.MicrosoftSsoController;
-import br.com.foursys.agendamento_salas.security.JwtAuthenticationFilter;
+
+
 
 
 import java.time.LocalDateTime;
@@ -68,7 +74,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/salas/admin/criar").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/usuarios").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").hasAnyRole("ADMIN")
+                        // Reservas e assistente ainda armazenam Usuario local; não usar identidade SSO como ID.
+                        .requestMatchers("/api/agendamento", "/api/agendamento/**", "/api/ollama/**")
+                        .access((authentication, context) -> new AuthorizationDecision(
+                                authentication.get().isAuthenticated()
+                                        && !(authentication.get().getPrincipal() instanceof MicrosoftPrincipal)))
                         .anyRequest().authenticated()
+
                 )
                 .exceptionHandling(handler -> handler
                         .authenticationEntryPoint(authenticationEntryPoint())
@@ -91,9 +103,16 @@ public class SecurityConfig {
 
     /** Responde 403 com o modelo de erro padrão quando o perfil não permite a ação. */
     private AccessDeniedHandler accessDeniedHandler() {
-        return (request, response, accessDeniedException) ->
-                escreverErro(response, HttpServletResponse.SC_FORBIDDEN, 403,
-                        "O usuário não tem permissão para realizar essa ação.");
+        return (request, response, accessDeniedException) -> {
+            var authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            boolean microsoft = authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal;
+            boolean fluxoLocal = request.getRequestURI().matches("/api/(agendamento(?:/.*)?|ollama(?:/.*)?)");
+            escreverErro(response, HttpServletResponse.SC_FORBIDDEN, 403,
+                    microsoft && fluxoLocal
+                            ? "Reservas e assistente aguardam integração com Microsoft Graph."
+                            : "O usuário não tem permissão para realizar essa ação.");
+        };
+
     }
 
     private void escreverErro(

@@ -4,6 +4,8 @@ import br.com.foursys.agendamento_salas.dto.request.CriarSalaRequest;
 import br.com.foursys.agendamento_salas.dto.response.OcupacaoSalaResponse;
 import br.com.foursys.agendamento_salas.dto.response.SalaResponse;
 import br.com.foursys.agendamento_salas.mapper.SalaMapper;
+import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
+
 import br.com.foursys.agendamento_salas.service.SalaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -58,15 +60,14 @@ public class SalaController {
             @RequestParam int qntdPessoas,
             Authentication authentication
     ) {
-        return ResponseEntity.ok(
-                salaService.buscarSalasDisponiveis(
-                        data,
-                        horaInicio,
-                        horaFim, qntdPessoas,
-                        emailDoUsuario(authentication)
-                  )
-        );
+        if (authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal microsoft) {
+            return ResponseEntity.ok(salaService.buscarSalasDisponiveisMicrosoft(
+                    data, horaInicio, horaFim, qntdPessoas, microsoft.perfil()));
+        }
+        return ResponseEntity.ok(salaService.buscarSalasDisponiveis(
+                data, horaInicio, horaFim, qntdPessoas, emailDoUsuario(authentication)));
     }
+
 
     /**
      * Ocupações do dia, sem autenticação: a planta usa para dizer em cada sala

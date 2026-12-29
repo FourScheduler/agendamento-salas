@@ -35,7 +35,46 @@ public class JwtService {
                 .compact();
     }
 
+    /** Emite um token próprio do SSO; o login local continua sem claims de identidade Microsoft. */
+    public String generateMicrosoftToken(MicrosoftPrincipal principal) {
+        return Jwts.builder()
+                .subject(principal.username())
+                .claim("auth_provider", "microsoft")
+                .claim("tid", principal.tenantId())
+                .claim("oid", principal.objectId())
+                .claim("email", principal.email())
+                .claim("name", principal.nome())
+                .claim("admin", principal.admin())
+                .issuedAt(new Date())
+                .expiration(Date.from(Instant.now().plusSeconds(expirationSeconds)))
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    /** Faz parsing assinado e verifica expiração antes de confiar nas claims. */
+    public MicrosoftPrincipal extractMicrosoftPrincipal(String token) {
+        Claims claims = extractClaim(token, Function.identity());
+        if (!"microsoft".equals(claims.get("auth_provider", String.class))) {
+            return null;
+        }
+        String tid = claims.get("tid", String.class);
+        String oid = claims.get("oid", String.class);
+        String email = claims.get("email", String.class);
+        String name = claims.get("name", String.class);
+        Object admin = claims.get("admin");
+        if (claims.getExpiration() == null || !claims.getExpiration().after(new Date())
+                || tid == null || oid == null || !java.util.UUID.fromString(tid).toString().equals(tid)
+                || !java.util.UUID.fromString(oid).toString().equals(oid)
+                || !claims.getSubject().equals(tid + ":" + oid)
+                || !(admin instanceof Boolean) || email == null || email.isBlank()
+                || name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Identidade Microsoft inválida");
+        }
+        return new MicrosoftPrincipal(tid, oid, email, name, (Boolean) admin);
+    }
+
     private SecretKey getSigningKey() {
+
         return Keys.hmacShaKeyFor(
                 Decoders.BASE64.decode(secret)
         );

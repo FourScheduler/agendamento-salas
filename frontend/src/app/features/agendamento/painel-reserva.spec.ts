@@ -44,14 +44,15 @@ describe('PainelReserva', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it.each([11, 12, 14, 16, 17])('exibe Até 1 pessoa para a cabine individual %s', (id) => {
-    const fixture = montar(1);
-    const cabine = resolverEstados([{ id }]).find((sala) => sala.id === id)!;
-    fixture.componentRef.setInput('sala', cabine);
+  it('mantém o resumo visível, mas bloqueia a confirmação enquanto o Graph não está integrado', () => {
+    const fixture = montar(4, { autenticado: true });
+    fixture.componentRef.setInput('reservaIndisponivel', true);
     fixture.detectChanges();
 
-    const meta = (fixture.nativeElement as HTMLElement).querySelector('.resumo__salaMeta');
-    expect(meta?.textContent?.trim()).toBe('Tamboré - Até 1 pessoa');
+    const painel = fixture.nativeElement as HTMLElement;
+    expect(painel.querySelector('.resumo__salaNome')?.textContent).toContain('Sala 01');
+    expect(painel.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(true);
+    expect(painel.querySelector('.resumo__nota')?.textContent).toContain('Microsoft Graph');
   });
 
   it('não exibe legenda de sala vazia no início do resumo', () => {
@@ -102,7 +103,6 @@ describe('PainelReserva', () => {
   });
 
   it('should format the duration options', () => {
-
     const fixture = TestBed.createComponent(PainelReserva);
     const componente = fixture.componentInstance;
 

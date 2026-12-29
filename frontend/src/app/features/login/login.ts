@@ -66,13 +66,15 @@ export class Login implements OnInit {
     this.conectandoMicrosoft.set(true);
     try {
       await this.auth.concluirLoginMicrosoft();
-      await this.router.navigate(['/agendamento'], { replaceUrl: true });
+      const destino = this.auth.ehAdmin() ? '/agendamento-admin' : '/agendamento';
+      await this.router.navigate([destino], { replaceUrl: true });
     } catch (erro) {
       this.aviso.set(
         erro instanceof HttpErrorResponse && erro.status === 403
-          ? 'Sua conta Microsoft precisa estar vinculada a um cadastro ativo. Fale com a administração.'
+          ? 'O acesso Microsoft não foi autorizado. Verifique a atribuição ao aplicativo com a TI.'
           : 'Não foi possível concluir o login com a Microsoft. Tente novamente.',
       );
+
     } finally {
       this.conectandoMicrosoft.set(false);
     }

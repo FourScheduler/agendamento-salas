@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.List;
+
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
@@ -66,13 +68,11 @@ public class MicrosoftSsoController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).cacheControl(CacheControl.noStore()).build();
         }
 
-        return authService.gerarToken(identidade.tenantId(), identidade.objectId())
-                .map(token -> ResponseEntity.ok()
-                        .cacheControl(CacheControl.noStore())
-                        .contentType(MediaType.TEXT_PLAIN)
-                        .body(token))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.FORBIDDEN)
-                        .cacheControl(CacheControl.noStore()).build());
+        String token = authService.gerarToken(identidade.tenantId(), identidade.objectId(),
+                identidade.email(), identidade.nome(), identidade.admin());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .contentType(MediaType.TEXT_PLAIN).body(token);
+
     }
 
     public void concluir(HttpServletRequest request, HttpServletResponse response, Authentication auth, String tenant) {
@@ -80,10 +80,21 @@ public class MicrosoftSsoController {
         if (auth.getPrincipal() instanceof OidcUser usuario) {
             String tid = usuario.getIdToken().getClaimAsString("tid");
             String oid = usuario.getIdToken().getClaimAsString("oid");
-            if (tenant.equals(tid) && oid != null && UUID.matcher(oid).matches()) {
+            String email = usuario.getIdToken().getClaimAsString("email");
+            if (email == null || email.isBlank()) {
+                email = usuario.getIdToken().getClaimAsString("preferred_username");
+            }
+            String nome = usuario.getIdToken().getClaimAsString("name");
+            if (tenant.equals(tid) && oid != null && UUID.matcher(oid).matches()
+                    && email != null && !email.isBlank()) {
+                // Somente a App Role no ID token validado concede ADMIN; perfil local não participa.
+                List<String> roles = usuario.getIdToken().getClaimAsStringList("roles");
+                boolean admin = roles != null && roles.contains("ADMIN");
                 HttpSession sessao = request.getSession(true);
                 sessao.setMaxInactiveInterval(VALIDADE_SEGUNDOS);
-                Identidade identidade = new Identidade(tid, oid, Instant.now().plusSeconds(VALIDADE_SEGUNDOS));
+                Identidade identidade = new Identidade(tid, oid, email, nome == null || nome.isBlank() ? email : nome,
+                        admin, Instant.now().plusSeconds(VALIDADE_SEGUNDOS));
+
                 sessao.setAttribute(IDENTIDADE_PENDENTE, new IdentidadePendente(new AtomicReference<>(identidade)));
                 retornarAoLogin(response, "sucesso");
                 return;
@@ -112,7 +123,9 @@ public class MicrosoftSsoController {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
     }
 
-    private record Identidade(String tenantId, String objectId, Instant expiraEm) {
+    private record Identidade(String tenantId, String objectId, String email, String nome,
+                             boolean admin, Instant expiraEm) {
+
     }
 
     private record IdentidadePendente(AtomicReference<Identidade> identidade) {
