@@ -10,7 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Usuario } from '../../core/models/api.models';
+import { Usuario, ParticipanteDiretorio } from '../../core/models/api.models';
+
 import { SalaPlanta } from '../../core/data/mapa-mock';
 import { dataCurta, paraHora, paraMinutos, rotuloDuracao as formatarDuracao } from '../../core/util/formatos';
 import { CalendarioData } from '../../shared/calendario-data/calendario-data';
@@ -64,6 +65,29 @@ export class PainelReserva {
   readonly solicitantes = input<Usuario[]>([]);
   readonly solicitanteId = input<number | null>(null);
   readonly confirmando = input<boolean>(false);
+  readonly tituloReuniao = input('');
+  readonly participantes = input<ParticipanteDiretorio[]>([]);
+  readonly sugestoesParticipantes = input<ParticipanteDiretorio[]>([]);
+  readonly buscandoParticipantes = input(false);
+  readonly erroParticipantes = input<string | null>(null);
+  readonly tituloReuniaoAlterado = output<string>();
+  readonly pesquisarParticipantes = output<string>();
+  readonly participanteAdicionado = output<ParticipanteDiretorio>();
+  readonly participanteRemovido = output<string>();
+  readonly buscaParticipante = signal('');
+  readonly listaParticipantesAberta = signal(false);
+
+  procurarParticipante(texto: string): void {
+    this.buscaParticipante.set(texto);
+    this.listaParticipantesAberta.set(texto.trim().length >= 2);
+    this.pesquisarParticipantes.emit(texto);
+  }
+
+  escolherParticipante(usuario: ParticipanteDiretorio): void {
+    this.participanteAdicionado.emit(usuario);
+    this.procurarParticipante('');
+  }
+
   /** Mantém o resumo editável sem permitir confirmação antes da integração Graph. */
   readonly reservaIndisponivel = input<boolean>(false);
 

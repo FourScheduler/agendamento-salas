@@ -84,7 +84,8 @@ class MicrosoftSsoTests {
         assertThat(parametros.getFirst("nonce")).isNotBlank();
         // Agenda do próprio usuário (delegada) e refresh token para renovar o acesso sem novo login.
         assertThat(URLDecoder.decode(parametros.getFirst("scope"), StandardCharsets.UTF_8))
-                .isEqualTo("openid profile Calendars.ReadWrite offline_access");
+                .isEqualTo("openid profile Calendars.ReadWrite User.ReadBasic.All offline_access");
+
 
         String estado = parametros.getFirst("state");
         assertThat(estado).isNotBlank();

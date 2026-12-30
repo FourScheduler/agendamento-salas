@@ -1,4 +1,43 @@
+.resumo__detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.resumo__detalhes .campo__entrada {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.resumo__opcao {
+  width: 100%;
+  padding: 0.65rem;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.resumo__opcao:hover, .resumo__opcao:focus-visible {
+  background: var(--orange-soft);
+}
+
+.resumo__convidados, .resumo__detalhes .sugestoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo__convidados li { padding: 0.4rem 0; overflow-wrap: anywhere; }
+.resumo__convidados button { margin-left: 0.5rem; cursor: pointer; }
+
 .resumo {
+
   display: flex;
   flex-direction: column;
   gap: 0.7rem;

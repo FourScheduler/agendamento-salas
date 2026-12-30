@@ -1,7 +1,9 @@
 import { DestroyRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { BuscaSalasRequest, OcupacaoSala, OrquestradorResposta, SugestaoSala } from '../../core/models/api.models';
+import { BuscaSalasRequest, OcupacaoSala, OrquestradorResposta, SugestaoSala, ParticipanteDiretorio } from '../../core/models/api.models';
+import { ParticipantesService } from '../../core/services/participantes.service';
+
 import { erroDeAutenticacao, mensagemDeErro } from '../../core/http/api-error';
 import { AuthService } from '../../core/services/auth.service';
 import { SalasService } from '../../core/services/salas.service';
@@ -33,6 +35,8 @@ import { AvisoRegrasSalas } from '../../shared/aviso-regras-salas/aviso-regras-s
 export class Agendamento implements OnInit {
   private readonly salasService = inject(SalasService);
   private readonly reservasService = inject(ReservasService);
+  private readonly participantesService = inject(ParticipantesService);
+
   private readonly conversasService = inject(ConversasService);
   protected readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -52,6 +56,62 @@ export class Agendamento implements OnInit {
   readonly duracao = signal(60);
   readonly pessoas = signal(1);
   readonly equipamentos = signal(false);
+  readonly tituloReuniao = signal('');
+  readonly participantes = signal<ParticipanteDiretorio[]>([]);
+  readonly sugestoesParticipantes = signal<ParticipanteDiretorio[]>([]);
+  readonly buscandoParticipantes = signal(false);
+  readonly erroParticipantes = signal<string | null>(null);
+  private buscaParticipantesTimer: ReturnType<typeof setTimeout> | null = null;
+  private sequenciaBusca = 0;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.buscaParticipantesTimer) clearTimeout(this.buscaParticipantesTimer);
+      this.sequenciaBusca++;
+    });
+  }
+
+  pesquisarParticipantes(termo: string): void {
+
+    if (this.buscaParticipantesTimer) clearTimeout(this.buscaParticipantesTimer);
+    this.buscaParticipantesTimer = null;
+    const sequencia = ++this.sequenciaBusca;
+
+    this.sugestoesParticipantes.set([]);
+    this.erroParticipantes.set(null);
+    if (termo.trim().length < 2) {
+      this.buscandoParticipantes.set(false);
+      return;
+    }
+    this.buscandoParticipantes.set(true);
+    this.buscaParticipantesTimer = setTimeout(async () => {
+      this.buscaParticipantesTimer = null;
+      try {
+
+        const usuarios = await firstValueFrom(this.participantesService.buscar(termo.trim()));
+        if (sequencia === this.sequenciaBusca) {
+          this.sugestoesParticipantes.set(usuarios.filter(usuario =>
+            !this.participantes().some(p => p.email.toLowerCase() === usuario.email.toLowerCase())));
+        }
+      } catch (erro) {
+        if (sequencia === this.sequenciaBusca) this.erroParticipantes.set(mensagemDeErro(erro));
+      } finally {
+        if (sequencia === this.sequenciaBusca) this.buscandoParticipantes.set(false);
+      }
+    }, 300);
+  }
+
+  adicionarParticipante(usuario: ParticipanteDiretorio): void {
+    if (!this.participantes().some(p => p.email.toLowerCase() === usuario.email.toLowerCase())) {
+      this.participantes.update(lista => [...lista, usuario]);
+    }
+    this.pesquisarParticipantes('');
+  }
+
+  removerParticipante(email: string): void {
+    this.participantes.update(lista => lista.filter(p => p.email !== email));
+  }
+
 
   readonly salas = signal<SalaPlanta[]>([]);
   /**
@@ -355,7 +415,9 @@ export class Agendamento implements OnInit {
           horaInicio: this.horaInicio(),
           horaFim,
           qntdPessoas: this.pessoas(),
-          titulo: `Reunião - ${sala.nome}`,
+          titulo: this.tituloReuniao().trim(),
+          participantes: this.participantes().map(p => p.email),
+
         }),
       );
 
@@ -473,7 +535,11 @@ export class Agendamento implements OnInit {
     const hoje = hojeIso();
     this.data.set(ehFimDeSemana(hoje) ? proximoDiaUtilIso(hoje) : hoje);
     this.pessoas.set(1);
+    this.tituloReuniao.set('');
+    this.participantes.set([]);
+    this.pesquisarParticipantes('');
     // A reserva nova muda as ocupações do dia, então as antigas não valem mais.
+
     this.ocupacoesSalvas.set(null);
     this.erroValidacao.set(null);
     this.limparErroConfirmacao();

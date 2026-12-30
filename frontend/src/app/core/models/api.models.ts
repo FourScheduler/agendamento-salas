@@ -45,14 +45,23 @@ export interface Usuario {
   perfilUsuario: PerfilUsuario;
 }
 
+export interface ParticipanteDiretorio {
+  id: string;
+  nome: string;
+  email: string;
+}
+
 export interface CriaAgendamentoRequest {
+
   salaId: { id: number }[];
   data: string;
   horaInicio: string;
   horaFim: string;
   qntdPessoas: number;
-  titulo: string;
+  titulo?: string;
+  participantes?: string[];
   /**
+
    * Cria a reserva em nome de outro usuário; somente ADMIN pode informar.
    * Nulo ou ausente usa o próprio usuário autenticado como solicitante.
    */

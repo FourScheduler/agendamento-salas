@@ -39,6 +39,9 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.util.LinkedHashMap;
+
 import java.util.Set;
 import java.util.UUID;
 
@@ -143,7 +146,10 @@ public class ReservaMicrosoftService {
         LocalDateTime fim = pedido.data().atTime(pedido.horaFim());
         List<String> caixas = salas.stream().map(SalaCatalogo::email).toList();
 
-        Evento evento = eventoDaReserva(autenticacao, solicitante, salas, caixas, inicio, fim, pedido.titulo());
+        List<String> participantes = validarParticipantes(pedido.participantes(), caixas, solicitante.email());
+        Evento evento = eventoDaReserva(autenticacao, solicitante, salas, caixas, inicio, fim,
+                pedido.titulo(), participantes);
+
         StatusAgendamento status = aguardarRespostaDasSalas(autenticacao, evento.id(), caixas);
         salaService.invalidarCacheDeDisponibilidade();
 
@@ -158,9 +164,28 @@ public class ReservaMicrosoftService {
      * evento idêntico do próprio solicitante, trata-se de uma repetição do mesmo pedido: devolve o evento
      * existente em vez de acusar conflito ou duplicar.
      */
+    private static List<String> validarParticipantes(List<String> emails, List<String> caixas, String organizador) {
+        if (emails == null || emails.isEmpty()) return List.of();
+        if (emails.size() > 30) throw new ValidacaoBuscaException("Informe no máximo 30 participantes.");
+        Map<String, String> unicos = new LinkedHashMap<>();
+        for (String email : emails) {
+            if (email == null || !email.trim().matches("^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$")) {
+                throw new ValidacaoBuscaException("Informe endereços de participantes válidos.");
+            }
+            String normalizado = email.trim().toLowerCase(Locale.ROOT);
+            if (normalizado.equalsIgnoreCase(organizador) || caixas.stream().anyMatch(c -> c.equalsIgnoreCase(normalizado))) {
+                throw new ValidacaoBuscaException("O organizador e as salas não podem ser convidados como participantes.");
+            }
+            unicos.putIfAbsent(normalizado, email.trim());
+        }
+        return List.copyOf(unicos.values());
+    }
+
     private Evento eventoDaReserva(
+
             Authentication autenticacao, Solicitante solicitante, List<SalaCatalogo> salas,
-            List<String> caixas, LocalDateTime inicio, LocalDateTime fim, String titulo
+            List<String> caixas, LocalDateTime inicio, LocalDateTime fim, String titulo, List<String> participantes
+
     ) {
         List<AgendaCaixa> agendas = calendario.consultarDisponibilidade(
                 autenticacao, caixas, inicio, fim, INTERVALO_CONSULTA_MINUTOS);
@@ -177,7 +202,8 @@ public class ReservaMicrosoftService {
 
         String assunto = titulo == null || titulo.isBlank() ? ASSUNTO_PADRAO : titulo.trim();
         Map<String, Object> criado = calendario.criarEvento(
-                autenticacao, caixas, List.of(), assunto, inicio, fim,
+                autenticacao, caixas, participantes, assunto, inicio, fim,
+
                 transactionId(solicitante, salas, inicio, fim));
         Evento evento = Evento.de(criado);
         if (evento.id() == null) {

@@ -570,23 +570,53 @@ describe('Agendamento', () => {
       .toHaveLength(0);
   });
 
+  it('should search directory users and ignore an obsolete response', async () => {
+    const fixture = iniciar();
+    responder([]);
+    const componente = fixture.componentInstance;
+
+    componente.pesquisarParticipantes('Ana');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    const antiga = httpMock.expectOne(req => req.url.includes('/api/agendamento/participantes'));
+    expect(antiga.request.params.get('termo')).toBe('Ana');
+    componente.pesquisarParticipantes('Bruno');
+    antiga.flush([{ id: '1', nome: 'Ana', email: 'ana@teste.com' }]);
+    await aguardarMicrotarefas();
+    expect(componente.sugestoesParticipantes()).toEqual([]);
+
+    await new Promise(resolve => setTimeout(resolve, 350));
+    const atual = httpMock.expectOne(req => req.url.includes('/api/agendamento/participantes'));
+    atual.flush([{ id: '2', nome: 'Bruno', email: 'bruno@teste.com' }]);
+    await aguardarMicrotarefas();
+    expect(componente.sugestoesParticipantes()).toHaveLength(1);
+    componente.adicionarParticipante(componente.sugestoesParticipantes()[0]);
+    componente.adicionarParticipante({ id: '2', nome: 'Bruno', email: 'BRUNO@teste.com' });
+    expect(componente.participantes()).toHaveLength(1);
+  });
+
   it('should create the reservation when authenticated and refresh the map', async () => {
+
     const fixture = iniciar();
     responder([{ id: 2, nome: 'Sala 02' }]);
     await fixture.whenStable();
 
     fixture.componentInstance.selecionar('Sala 02');
+    fixture.componentInstance.tituloReuniao.set('Revisão de projeto');
+    fixture.componentInstance.adicionarParticipante({ id: 'id-1', nome: 'Maria', email: 'maria@teste.com' });
 
     await entrarUsuarioComum(httpMock);
 
     const promessa = fixture.componentInstance.confirmarReserva();
+
 
     const chamada = httpMock.expectOne(`${environment.apiUrl}/api/agendamento`);
     expect(chamada.request.method).toBe('POST');
     expect(chamada.request.body).toMatchObject({
       salaId: [{ id: 2 }],
       qntdPessoas: 1,
-      titulo: 'Reunião - Sala 02',
+      titulo: 'Revisão de projeto',
+      participantes: ['maria@teste.com'],
+
     });
 
     chamada.flush({
@@ -602,7 +632,10 @@ describe('Agendamento', () => {
     });
 
     const texto = await promessa;
+    expect(fixture.componentInstance.tituloReuniao()).toBe('');
+    expect(fixture.componentInstance.participantes()).toEqual([]);
     expect(texto).toContain('Reserva confirmada para Sala 02');
+
     expect(texto).not.toContain('evento-exchange-1');
 
     const [ano, mes, dia] = fixture.componentInstance.data().split('-');

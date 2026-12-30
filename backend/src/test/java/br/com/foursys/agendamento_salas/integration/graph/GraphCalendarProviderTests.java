@@ -65,7 +65,39 @@ class GraphCalendarProviderTests {
         provedor = new GraphCalendarProvider(store, builder, BASE, Duration.ofSeconds(10), pausas::add);
     }
 
+    @Test
+    void buscaUsuariosComTokenDelegadoEFallbackParaUpn() {
+        comTokenValido();
+        servidor.expect(request -> {
+                    assertThat(request.getURI().getRawPath()).isEqualTo("/v1.0/users");
+                    assertThat(java.net.URLDecoder.decode(request.getURI().getRawQuery(), java.nio.charset.StandardCharsets.UTF_8))
+                            .contains("$search=").contains("$top=15");
+                })
+
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "Bearer token-do-lucas"))
+                .andExpect(header("ConsistencyLevel", "eventual"))
+                .andRespond(withSuccess("""
+                        {"value":[{"id":"1","displayName":"Ana","mail":"ana@exemplo.com"},
+                          {"id":"2","displayName":"Bruno","mail":null,"userPrincipalName":"bruno@exemplo.com"},
+                          {"id":"3","displayName":"Sem email","mail":null}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        assertThat(provedor.buscarUsuarios(usuario, "an"))
+                .extracting(p -> p.email())
+                .containsExactly("ana@exemplo.com", "bruno@exemplo.com");
+        servidor.verify();
+    }
+
+    @Test
+    void buscaUsuariosRecusaTermoInvalidoAntesDeConsultarOGraph() {
+        assertThatThrownBy(() -> provedor.buscarUsuarios(usuario, "a"))
+                .isInstanceOf(br.com.foursys.agendamento_salas.exception.ValidacaoBuscaException.class);
+        servidor.verify();
+    }
+
     // ---------------------------------------------------------------- getSchedule
+
 
     @Test
     void consultaDisponibilidadeComOTokenDoUsuarioNaAgendaDele() {

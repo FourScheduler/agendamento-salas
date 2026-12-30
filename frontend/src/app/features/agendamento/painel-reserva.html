@@ -434,7 +434,49 @@
       </div>
     }
 
+    <div class="resumo__detalhes">
+      <label for="titulo-reuniao" class="campo__rotulo">Título da reunião (opcional)</label>
+      <input id="titulo-reuniao" class="campo__entrada" type="text" maxlength="255"
+        placeholder="Reserva de sala" [value]="tituloReuniao()" [disabled]="confirmando()"
+        (input)="tituloReuniaoAlterado.emit(valorDoCampo($event))" />
+      <label for="busca-participantes" class="campo__rotulo">Convidar participantes (opcional)</label>
+      <input id="busca-participantes" class="campo__entrada" type="search" autocomplete="off"
+        placeholder="Pesquise por nome ou e-mail" [value]="buscaParticipante()" [disabled]="confirmando()"
+         aria-describedby="ajuda-participantes"
+         (input)="procurarParticipante(valorDoCampo($event))"
+         (keydown.escape)="listaParticipantesAberta.set(false)" />
+       <p id="ajuda-participantes">Use Tab para acessar os resultados da busca.</p>
+
+      @if (buscandoParticipantes()) { <p role="status">Buscando participantes...</p> }
+      @if (erroParticipantes(); as erro) { <p class="campo__erro" role="alert">{{ erro }}</p> }
+      @if (listaParticipantesAberta() && !buscandoParticipantes() && !erroParticipantes()) {
+         <ul id="opcoes-participantes" class="sugestoes" aria-label="Participantes encontrados">
+           @for (pessoa of sugestoesParticipantes(); track pessoa.id) {
+             <li>
+
+              <button type="button" class="resumo__opcao" (click)="escolherParticipante(pessoa)">
+                {{ pessoa.nome }} · {{ pessoa.email }}
+              </button>
+            </li>
+          } @empty {
+            <li class="sugestoes__vazio" role="status">Nenhum usuário encontrado.</li>
+          }
+        </ul>
+      }
+      @if (participantes().length) {
+        <ul class="resumo__convidados" aria-label="Participantes selecionados">
+          @for (pessoa of participantes(); track pessoa.email) {
+            <li>{{ pessoa.nome }} ({{ pessoa.email }})
+              <button type="button" [disabled]="confirmando()" [attr.aria-label]="'Remover ' + pessoa.nome"
+                (click)="participanteRemovido.emit(pessoa.email)">×</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
     <div class="linha linha--check">
+
       <label class="linha__check" for="resumo-equipamentos">
         <input
           id="resumo-equipamentos"

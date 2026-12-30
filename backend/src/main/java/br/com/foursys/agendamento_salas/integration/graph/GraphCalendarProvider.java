@@ -13,6 +13,8 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.RefreshTokenOAuth2AuthorizedClientProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
+import br.com.foursys.agendamento_salas.exception.ValidacaoBuscaException;
+
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
@@ -88,7 +90,51 @@ public class GraphCalendarProvider implements CalendarProvider {
         this.espera = espera;
     }
 
+    /** Busca somente perfis básicos no diretório; não retorna usuários sem endereço convidável. */
+    @Override
+    public List<UsuarioDiretorio> buscarUsuarios(Authentication usuario, String termo) {
+
+        if (termo == null || termo.trim().length() < 2 || termo.trim().length() > 80
+                || termo.chars().anyMatch(c -> Character.isISOControl(c))) {
+            throw new ValidacaoBuscaException("Informe de 2 a 80 caracteres para buscar participantes.");
+        }
+        String token = tokenDeAcesso(usuario);
+        // O Graph exige a string de busca entre aspas; escapar barras e aspas antes de interpolar.
+        String pesquisa = termo.trim().replace("\\", "\\\\").replace("\"", "\\\"");
+        try {
+            Map<String, Object> resposta = chamar(() -> restClient.get()
+                    .uri(builder -> builder.path("/users")
+                             .queryParam("$search", "\"displayName:" + pesquisa + "\" OR \"mail:" + pesquisa + "\"")
+
+                            .queryParam("$select", "id,displayName,mail,userPrincipalName")
+                            .queryParam("$top", 15).queryParam("$count", "true").build())
+                    .headers(h -> { h.setBearerAuth(token); h.set("ConsistencyLevel", "eventual"); })
+                    .retrieve().body(new ParameterizedTypeReference<Map<String, Object>>() {}));
+            if (resposta == null || !(resposta.get("value") instanceof List<?> itens)) {
+                throw new GraphIndisponivelException("O diretório Microsoft não respondeu corretamente.", null, null);
+            }
+            List<UsuarioDiretorio> resultado = new ArrayList<>();
+            for (Object item : itens) {
+                if (item instanceof Map<?, ?> dados) {
+                    Object id = dados.get("id");
+                    Object nome = dados.get("displayName");
+                    Object mail = dados.get("mail");
+                    Object upn = dados.get("userPrincipalName");
+                    String email = mail instanceof String m && !m.isBlank() ? m : upn instanceof String u ? u : null;
+                    if (id instanceof String chave && nome instanceof String exibicao && email != null && email.contains("@")) {
+                        resultado.add(new UsuarioDiretorio(chave, exibicao, email));
+                    }
+                }
+            }
+            return resultado;
+        } catch (HttpClientErrorException.Forbidden ex) {
+            throw new GraphSemAcessoException();
+        }
+    }
+
+
     private static JdkClientHttpRequestFactory fabricaComTimeouts(long connectTimeoutMs, long readTimeoutMs) {
+
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(connectTimeoutMs))
                 .build();

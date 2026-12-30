@@ -57,7 +57,8 @@ public class MicrosoftSsoConfig {
                 .clientSettings(ClientRegistration.ClientSettings.builder().requireProofKey(true).build())
                 .redirectUri(redirectUri.toString())
                 // Calendars.ReadWrite (delegada): agenda do próprio usuário. offline_access: refresh token.
-                .scope("openid", "profile", "Calendars.ReadWrite", "offline_access")
+                .scope("openid", "profile", "Calendars.ReadWrite", "User.ReadBasic.All", "offline_access")
+
 
                 .authorizationUri(autoridade + "/oauth2/v2.0/authorize")
                 .tokenUri(autoridade + "/oauth2/v2.0/token")

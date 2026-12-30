@@ -22,8 +22,15 @@ public record CriarAgendamentoRequest(
         @Min(value = 1, message = "A quantidade de pessoas deve ser ao menos 1.")
         Integer qntdPessoas,
         UsuarioRef usuarioIdSolicitante,
-        String titulo
+        String titulo,
+        List<String> participantes
 ) {
+    public CriarAgendamentoRequest(List<SalaRef> salaId, LocalDate data, LocalTime horaInicio,
+            LocalTime horaFim, Integer qntdPessoas, UsuarioRef usuarioIdSolicitante, String titulo) {
+        this(salaId, data, horaInicio, horaFim, qntdPessoas, usuarioIdSolicitante, titulo, null);
+    }
+
+
     public record SalaRef(@NotNull(message = "Informe o identificador da sala.") Long id) {
     }
 

@@ -15,7 +15,14 @@ import java.util.Map;
  */
 public interface CalendarProvider {
 
+    /** Perfil básico do diretório, sem dados além dos necessários para convidar. */
+    record UsuarioDiretorio(String id, String nome, String email) {}
+
+    /** Busca usuários da organização com o token delegado do usuário autenticado. */
+    List<UsuarioDiretorio> buscarUsuarios(Authentication usuario, String termo);
+
     /** Resultado de uma sala (caixa) numa janela de tempo. */
+
     enum Situacao {
         LIVRE,
         OCUPADA,

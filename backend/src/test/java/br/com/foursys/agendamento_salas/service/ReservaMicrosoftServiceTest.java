@@ -97,7 +97,44 @@ class ReservaMicrosoftServiceTest {
     }
 
     @Test
+    void enviaConvidadosUnicosAoGraphSemAlterarAQuantidadeDePessoas() {
+        livres(SALA_01);
+        when(calendario.criarEvento(any(), anyList(), anyList(), anyString(), any(), any(), anyString()))
+                .thenReturn(Map.of("id", "evt-1"));
+        when(calendario.consultarEvento(any(), eq("evt-1"))).thenReturn(
+                eventoJson("evt-1", false, convidado(SALA_01, "resource", "accepted")));
+        CriarAgendamentoRequest pedido = new CriarAgendamentoRequest(
+                List.of(new SalaRef(1L)), DATA, LocalTime.of(9, 0), LocalTime.of(10, 0),
+                3, null, "Reunião de equipe", List.of("Bruno@foursys.com.br", "bruno@foursys.com.br", "bia@foursys.com.br"));
+
+        service.criar(usuario(false), pedido);
+
+        verify(calendario).criarEvento(any(), eq(List.of(SALA_01)),
+                eq(List.of("Bruno@foursys.com.br", "bia@foursys.com.br")),
+                eq("Reunião de equipe"), eq(INICIO), eq(FIM), anyString());
+    }
+
+    @Test
+    void rejeitaOrganizadorSalaEnderecoInvalidoEExcessoDeConvidados() {
+        List<List<String>> casos = List.of(
+                List.of("ANA@foursys.com.br"),
+                List.of(SALA_01),
+                List.of("sem-email"),
+                java.util.stream.IntStream.range(0, 31)
+                        .mapToObj(i -> "pessoa" + i + "@foursys.com.br").toList());
+        for (List<String> convidados : casos) {
+            CriarAgendamentoRequest pedido = new CriarAgendamentoRequest(
+                    List.of(new SalaRef(1L)), DATA, LocalTime.of(9, 0), LocalTime.of(10, 0),
+                    3, null, "Reunião", convidados);
+            assertThatThrownBy(() -> service.criar(usuario(false), pedido))
+                    .isInstanceOf(ValidacaoBuscaException.class);
+        }
+        verify(calendario, never()).criarEvento(any(), anyList(), anyList(), anyString(), any(), any(), anyString());
+    }
+
+    @Test
     void reconsultaADisponibilidadeSemCacheAntesDeCriar() {
+
         livres(SALA_01);
         when(calendario.criarEvento(any(), anyList(), anyList(), anyString(), any(), any(), anyString()))
                 .thenReturn(Map.of("id", "evt-1"));

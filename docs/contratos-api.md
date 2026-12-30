@@ -43,7 +43,8 @@ Fluxo authorization code + PKCE, tratado pelo Spring Security. O navegador deve 
 Valores de `<status>`: `sucesso`, `cancelado`, `falha` e `indisponivel` (integração desligada). Na troca: `401` sem sessão pendente, já usada ou expirada. O JWT identifica `tid:oid`, sem cadastro local; a App Role `ADMIN` determina o perfil consultado em `GET /api/usuarios/me`.
 
 
-**Escopos pedidos ao Entra:** `openid profile Calendars.ReadWrite offline_access`. O token do Graph fica guardado no backend (por `tid:oid`) e não é exposto à API.
+**Escopos pedidos ao Entra:** `openid profile Calendars.ReadWrite User.ReadBasic.All offline_access`. O token do Graph fica guardado no backend (por `tid:oid`) e não é exposto à API. Quem entrou antes da concessão de `User.ReadBasic.All` deve iniciar uma nova sessão Microsoft para atualizar os escopos.
+
 
 
 
@@ -170,7 +171,18 @@ Resposta `200` (lista pode ser vazia):
 ]
 ```
 
+### GET /api/agendamento/participantes — implementado
+
+Exige JWT da aplicação. `termo` é obrigatório (2 a 80 caracteres); exemplo: `GET /api/agendamento/participantes?termo=ana`. Retorna até 15 perfis básicos do diretório Microsoft usando o token delegado do usuário, pesquisando nome de exibição ou e-mail. Não expõe o token ao navegador. Resposta `200` (pode ser `[]`):
+
+```json
+[{ "id": "id-microsoft", "nome": "Ana Silva", "email": "ana@foursys.com.br" }]
+```
+
+Entrada inválida responde `400`; ausência de acesso ao Graph responde `409` e indisponibilidade responde `503`.
+
 ### POST /api/agendamento — implementado
+
 
 Exige autenticação. Request (`CriarAgendamentoRequest`, com Bean Validation nos campos obrigatórios):
 
@@ -181,11 +193,14 @@ Exige autenticação. Request (`CriarAgendamentoRequest`, com Bean Validation no
   "horaInicio": "14:00",
   "horaFim": "15:00",
   "qntdPessoas": 4,
-  "titulo": "Reunião de planejamento"
+  "titulo": "Reunião de planejamento",
+  "participantes": ["ana@foursys.com.br"]
+
 }
 ```
 
-O solicitante é sempre o próprio usuário Microsoft autenticado. `usuarioIdSolicitante` não é suportado (`403` para `USER`, `400` para `ADMIN`); não há cadastro ou busca local de usuários. A reserva aparece em *Minhas reservas* do organizador.
+O solicitante é sempre o próprio usuário Microsoft autenticado. `usuarioIdSolicitante` não é suportado (`403` para `USER`, `400` para `ADMIN`); não há cadastro local de usuários. A reserva aparece em *Minhas reservas* do organizador. `titulo` é opcional (sem conteúdo usa "Reserva de sala"). `participantes` é uma lista opcional de até 30 endereços: duplicatas são removidas; organizador e salas da reserva não podem entrar nessa lista. Os participantes entram no evento como convidados obrigatórios, sem alterar `qntdPessoas` nem a verificação de capacidade.
+
 
 
 Salas com `restrito: true` (Reunião Diretoria) só podem
