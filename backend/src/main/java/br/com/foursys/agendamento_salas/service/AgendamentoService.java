@@ -301,7 +301,8 @@ public class AgendamentoService {
     }
 
     private void validarCapacidadeSala(CriarAgendamentoRequest agendamentoRequest, List<Sala> salas) {
-        // Salas sem capacidade definida (Arena, de eventos) não limitam as pessoas.
+        // Salas sem capacidade definida não limitam as pessoas.
+
         boolean semCapacidade = salas.stream().anyMatch(sala -> sala.getCapacidade() == null);
         if (semCapacidade) {
             return;

@@ -1,8 +1,6 @@
 <section class="pagina minhas-reservas">
-  @if (microsoft()) {
-    <p role="status">Reservas e assistente aguardam integração com Microsoft Graph.</p>
-  } @else {
-  <header class="minhas-reservas__cabecalho">
+  <header
+ class="minhas-reservas__cabecalho">
 
     <div>
       <h1 class="titulo">Minhas reservas</h1>
@@ -229,7 +227,9 @@
               </span>
               <span class="minhas-reservas__separador" aria-hidden="true">·</span>
               <span class="minhas-reservas__detalhes">
-                {{ quantidadePessoas(cartao.reserva.qntdPessoas) }} · {{ cartao.reserva.salaId.localizacao }}
+                {{ detalhes(cartao.reserva) }}
+
+
               </span>
             </p>
           </div>
@@ -237,5 +237,5 @@
       }
     </ul>
   }
-  }
 </section>
+

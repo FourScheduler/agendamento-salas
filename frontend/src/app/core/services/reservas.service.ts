@@ -40,7 +40,10 @@ export class ReservasService {
   }
 
   /** Cancela um agendamento do usuário autenticado (o backend valida a posse). */
-  cancelar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/api/agendamento/cancelar/${id}`);
+  cancelar(id: string | number): Observable<void> {
+    return this.http.delete<void>(
+      `${this.baseUrl}/api/agendamento/cancelar/${encodeURIComponent(String(id))}`,
+    );
+
   }
 }

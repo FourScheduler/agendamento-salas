@@ -165,15 +165,16 @@ disposição do desenho de referência do escritório (`frontend/public/novo-map
 - Reunião Diretoria e Presidência dividem uma grade própria (`.planta__alaDiretoria`) em duas
   linhas iguais, com a mesma largura e sem ultrapassar os limites da planta. Apenas Reunião
   Diretoria é reservável pelo ADMIN (até 4 pessoas); Presidência é uma área estática.
-- Presidência, RH, Financeiro, servidores e Suporte não são reserváveis: fundo
-  `--page-bg`, borda sólida `--border-soft` e rótulo em caixa alta. Não entram na legenda de estados.
-- A Arena é uma sala restrita (`<div class="sala sala--restrita">` para o usuário comum, não é
-  `<button>`): fundo `--disabled`, borda tracejada, capacidade `Eventos`, selo `Somente Facilities`
-  e dica acessível com `Arena reservável apenas pelo Facilities.`. É o quinto estado
-  da legenda, `Restrito`. No modo administrativo (`podeReservarRestritas`)
-  a Arena é renderizada como `<button>` normal, selecionável quando livre; a posição vem do `area`
-  da sala (`arena`), não da classe `.sala--restrita`.
-- Reunião Diretoria também aparece como sala restrita e não clicável para usuários comuns, com
+- Presidência, RH, Financeiro, servidores, Suporte e Arena não são reserváveis: fundo
+  `--page-bg`, borda sólida `--border-soft` e rótulo em caixa alta (`.estrutural`; a Arena usa
+  `grid-area: arena`). Não entram na legenda de estados, não viram `<button>` e não constam da lista.
+
+- Reunião Diretoria é a única sala restrita (`<div class="sala sala--restrita">` para o usuário comum,
+  não é `<button>`): fundo `--disabled`, borda tracejada e dica acessível
+  `Reunião Diretoria reservável apenas pelo Facilities.`. É o quinto estado da legenda, `Restrito`.
+  No modo administrativo (`podeReservarRestritas`) vira `<button>` normal. Aparece
+  não clicável para usuários comuns, com
+
   capacidade `1-4` com ícone de grupo e indicação `Somente Facilities`; administradores podem selecioná-la quando livre.
 - A dica (`.dica` e `.dica__caixa`) é um padrão global de `styles.css`, aberta no hover e no
   `:focus-visible`, com `role="tooltip"` e `aria-describedby`.
@@ -184,7 +185,8 @@ disposição do desenho de referência do escritório (`frontend/public/novo-map
   (`.sala__dica`) usa `width: max-content` até `12rem`, para não ficar espremida nas cabines.
 - O cabeçalho da planta não exibe selo de disponibilidade; os estados permanecem nas dicas das salas.
 - A célula da sala mostra o nome e a faixa de pessoas com ícone: `1` e `user-round` para capacidade
-  individual, ou `1-N` e `users-round` para capacidades maiores que uma. A Arena, sem capacidade,
+  individual, ou `1-N` e `users-round` para capacidades maiores que uma. Sala sem capacidade definida
+
   mostra `Eventos` sem ícone de pessoas. As regras de grupo
   ficam fora da planta, na nota `legenda__regras` do rodapé do cartão.
 - A planta se adapta à largura disponível e mantém altura mínima de `20rem`, sem rolagem interna.

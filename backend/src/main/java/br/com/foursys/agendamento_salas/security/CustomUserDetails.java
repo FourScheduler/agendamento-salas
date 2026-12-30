@@ -1,6 +1,8 @@
 package br.com.foursys.agendamento_salas.security;
 
 import br.com.foursys.agendamento_salas.domain.Usuario;
+import br.com.foursys.agendamento_salas.enums.PerfilUsuario;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,6 +30,15 @@ public class CustomUserDetails implements UserDetails {
     public Long getId() {
         return usuario.getId();
     }
+
+    public String getNome() {
+        return usuario.getNome();
+    }
+
+    public PerfilUsuario getPerfil() {
+        return usuario.getPerfilUsuario();
+    }
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

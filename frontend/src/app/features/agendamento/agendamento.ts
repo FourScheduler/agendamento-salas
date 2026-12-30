@@ -103,7 +103,8 @@ export class Agendamento implements OnInit {
     this.selecionada.set(nome);
     this.limparErroConfirmacao();
 
-    // Sala sem capacidade (Arena, de eventos) não limita as pessoas.
+    // Sala sem capacidade não limita as pessoas.
+
     if (sala && sala.capacidade !== null && this.pessoas() > sala.capacidade) {
       this.pessoas.set(sala.capacidade);
       this.buscar();
@@ -320,11 +321,8 @@ export class Agendamento implements OnInit {
 
   /** Fluxo único de confirmação: painel de resumo e ação Reservar do chat. */
   async confirmarReserva(): Promise<string> {
-    if (this.auth.microsoft()) {
-      return 'Reservas indisponíveis até a integração com Microsoft Graph.';
-    }
-
     if (!this.auth.autenticado()) {
+
 
       this.toast.erro(MENSAGEM_TOKEN_INVALIDO);
       return 'Faça login para reservar a sala.';
@@ -364,12 +362,25 @@ export class Agendamento implements OnInit {
       // A sala já foi validada antes da chamada. Ela também é usada como fallback para
       // respostas de versões anteriores da API que não retornem o objeto `sala`.
       const nomeSala = reserva.sala?.nome ?? sala.nome;
-      const detalhes =
-        reserva.id != null
+      // No calendário Microsoft o id é um texto longo do Exchange: não vale mostrá-lo.
+      const aguardando = reserva.status === 'AGUARDANDO_CONFIRMACAO';
+      const detalhes = this.auth.microsoft()
+        ? ''
+        : reserva.id != null
           ? ` (nº ${reserva.id}${reserva.status ? ` · ${reserva.status}` : ''})`
           : '';
-      const texto = `Reserva confirmada para ${nomeSala} em ${this.data()}, das ${this.horaInicio()} às ${horaFim}${detalhes}.`;
-      this.toast.sucesso(mensagemToastReserva(this.data(), this.horaInicio(), horaFim));
+      const texto = aguardando
+        ? `Reserva solicitada para ${nomeSala} em ${this.data()}, das ${this.horaInicio()} às ${horaFim}. Aguardando a confirmação da sala.`
+        : `Reserva confirmada para ${nomeSala} em ${this.data()}, das ${this.horaInicio()} às ${horaFim}${detalhes}.`;
+      if (aguardando) {
+        this.toast.sucesso(
+          'Reserva solicitada',
+          `${nomeSala} aguarda a confirmação da sala. Acompanhe em Minhas reservas.`,
+        );
+      } else {
+        this.toast.sucesso(mensagemToastReserva(this.data(), this.horaInicio(), horaFim));
+      }
+
       this.reiniciarPainel();
       this.buscar();
       return texto;

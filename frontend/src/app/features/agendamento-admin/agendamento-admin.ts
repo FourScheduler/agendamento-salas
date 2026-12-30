@@ -98,9 +98,10 @@ export class AgendamentoAdmin implements OnInit {
     return this.salas().filter((sala) => nomes.includes(sala.nome));
   });
 
-  /** Capacidade considerada é a soma das salas escolhidas; a Arena, de
-   * eventos, não tem capacidade e não limita a quantidade de pessoas. */
-  readonly capacidadeTotal = computed(() => {
+  /** Capacidade considerada é a soma das salas escolhidas; sala sem capacidade
+   * não limita a quantidade de pessoas. */
+  readonly capacidadeTotal
+ = computed(() => {
     const salas = this.salasEscolhidas();
     return salas.some((sala) => sala.capacidade === null)
       ? null
@@ -130,10 +131,15 @@ export class AgendamentoAdmin implements OnInit {
 
   ngOnInit(): void {
     this.buscar();
-    this.carregarUsuarios();
+    // No calendário Microsoft só se reserva para si: sem lista, o seletor de solicitante some.
+    if (!this.auth.microsoft()) {
+      this.carregarUsuarios();
+    }
   }
 
+
   /** Liga/desliga uma sala entre as escolhidas, mantendo a capacidade válida. */
+
   alternarSala(nome: string): void {
     if (this.selecionadas().includes(nome)) {
       this.removerSala(nome);
@@ -151,8 +157,8 @@ export class AgendamentoAdmin implements OnInit {
   }
 
   private definirSalasSelecionadas(nomes: string[]): void {
-
     if (this.confirmando()) {
+
       return;
     }
     this.selecionadas.set(nomes);
@@ -282,11 +288,16 @@ export class AgendamentoAdmin implements OnInit {
         }),
       );
 
-      const detalhes = reserva.id != null ? ` (nº ${reserva.id})` : '';
+      const detalhes = reserva.id != null && !this.auth.microsoft() ? ` (nº ${reserva.id})` : '';
+      const aguardando = reserva.status === 'AGUARDANDO_CONFIRMACAO';
+
       const salasReservadas =
         escolhidas.length === 1 ? escolhidas[0].nome : `${escolhidas.length} salas`;
       this.toast.sucesso(
-        `Reserva de ${salasReservadas} confirmada${detalhes}`,
+        aguardando
+          ? `Reserva de ${salasReservadas} solicitada, aguardando a confirmação da sala`
+          : `Reserva de ${salasReservadas} confirmada${detalhes}`,
+
         `${dataCurta(this.data())}, das ${this.horaInicio()} às ${horaFim}.`,
       );
       this.selecionadas.set([]);

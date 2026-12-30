@@ -15,7 +15,10 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import br.com.foursys.agendamento_salas.port.out.CalendarProvider;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -58,8 +61,12 @@ class MicrosoftSsoTests {
     private static final String OBJECT_ID = "3d54525b-ea1c-4afa-93fe-ac7771ca3c5d";
     private static final String EMAIL = "lucas.microsoft@exemplo.com";
 
+    /** A busca de salas consulta o calendário; aqui ele é simulado (devolve lista vazia). */
+    @MockitoBean
+    private CalendarProvider calendario;
     @Autowired
     private MockMvc mvc;
+
     @Autowired
     private MicrosoftSsoController controlador;
     @Autowired
@@ -78,6 +85,10 @@ class MicrosoftSsoTests {
         assertThat(parametros.getFirst("response_type")).isEqualTo("code");
         assertThat(parametros.getFirst("code_challenge_method")).isEqualTo("S256");
         assertThat(parametros.getFirst("nonce")).isNotBlank();
+        // Agenda do próprio usuário (delegada) e refresh token para renovar o acesso sem novo login.
+        assertThat(URLDecoder.decode(parametros.getFirst("scope"), StandardCharsets.UTF_8))
+                .isEqualTo("openid profile Calendars.ReadWrite offline_access");
+
         String estado = parametros.getFirst("state");
         assertThat(estado).isNotBlank();
 
@@ -118,12 +129,17 @@ class MicrosoftSsoTests {
         mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value("Reservas e assistente aguardam integração com Microsoft Graph."));
-        mvc.perform(post("/api/agendamento/conversas").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(jsonPath("$.message").value("O usuário não tem permissão para realizar essa ação."));
+        // Reservas já funcionam com o calendário Microsoft: a própria agenda responde 200 (aqui, vazia).
+        mvc.perform(get("/api/agendamento/busca").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        // O assistente segue bloqueado para o login Microsoft até a Parte 4.
         mvc.perform(get("/api/ollama/1/interpretar?mensagem=teste")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("O assistente aguarda integração com Microsoft Graph."));
+
 
         mvc.perform(post(SESSAO).session(sessao).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
@@ -142,7 +158,8 @@ class MicrosoftSsoTests {
     }
 
     @Test
-    void appRoleAdminAutorizaAdministracaoMasNaoReservasLocais() throws Exception {
+    void appRoleAdminAutorizaAdministracaoEReservasNoCalendarioMasNaoListaDeTodos() throws Exception {
+
 
         String token = mvc.perform(post(SESSAO).session(simularIdentidadeValidada(TENANT, List.of("ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
@@ -151,10 +168,12 @@ class MicrosoftSsoTests {
                 .andExpect(jsonPath("$.perfilUsuario").value("ADMIN"));
         mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk());
+        // Só se enxerga a própria agenda: a lista de todos os usuários não existe sem banco.
         mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isBadRequest());
         verificarDisponibilidade(token, 200);
+
     }
 
     private void verificarDisponibilidade(String token, int esperado) throws Exception {

@@ -7,6 +7,8 @@ import br.com.foursys.agendamento_salas.mapper.UsuarioMapper;
 import br.com.foursys.agendamento_salas.security.AuthenticatedUser;
 import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
 import br.com.foursys.agendamento_salas.security.SecurityUtils;
+import br.com.foursys.agendamento_salas.security.Solicitante;
+
 import br.com.foursys.agendamento_salas.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -43,9 +45,12 @@ public class UsuarioController {
     /** Perfil do próprio usuário autenticado. Usado pelo front após o login. */
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponse> buscarMe(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal microsoft) {
-            return ResponseEntity.ok(new UsuarioResponse(null, microsoft.email(), microsoft.nome(), microsoft.perfil()));
+        if (authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal) {
+            Solicitante solicitante = securityUtils.solicitante();
+            return ResponseEntity.ok(new UsuarioResponse(
+                    null, solicitante.email(), solicitante.nome(), solicitante.perfil()));
         }
+
         AuthenticatedUser autenticado = securityUtils.get();
 
 

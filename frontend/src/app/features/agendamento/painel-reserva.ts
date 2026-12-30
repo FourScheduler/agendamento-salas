@@ -100,7 +100,7 @@ export class PainelReserva {
   readonly maximo = computed(() => {
     const salas = this.salas();
     if (salas.length > 0) {
-      // Sala sem capacidade (Arena, de eventos) não limita as pessoas.
+      // Sala sem capacidade não limita as pessoas.
       if (salas.some((sala) => sala.capacidade === null)) {
         return null;
       }
@@ -332,7 +332,7 @@ export class PainelReserva {
     return minutos === this.duracaoMaxima() ? 'Dia inteiro' : formatarDuracao(minutos);
   }
 
-  /** Capacidade em texto; a Arena é de eventos e não tem limite de pessoas. */
+  /** Capacidade em texto; sala sem capacidade não tem limite de pessoas. */
   rotuloCapacidade(sala: SalaPlanta): string {
     if (sala.capacidade === null) {
       return 'Eventos';

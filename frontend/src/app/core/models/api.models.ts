@@ -13,11 +13,13 @@ export interface Sala {
   id: number;
   nome: string;
   disponivel: boolean;
-  /** Capacidade em pessoas; nula na Arena, que é de eventos e não limita as pessoas. */
+  /** Capacidade em pessoas; nula quando a sala não limita as pessoas. */
   capacidade: number | null;
+
   localizacao: string;
-  /** Sala restrita (Arena): reservável apenas pelo perfil ADMIN. */
+  /** Sala restrita (Reunião Diretoria): reservável apenas pelo perfil ADMIN. */
   restrito?: boolean;
+
 }
 
 /** Janela ocupada por uma reserva confirmada em uma data. */
@@ -58,14 +60,16 @@ export interface CriaAgendamentoRequest {
 }
 
 export interface ConfirmacaoAgendamento {
-  id: number;
+  /** Texto opaco: número no fluxo legado, id do evento do calendário no Microsoft. */
+  id: string;
   sala?: { id: number; nome: string };
-  agendamentos?: { id: number; sala: { id: number; nome: string } }[];
+  agendamentos?: { id: string; sala: { id: number; nome: string } }[];
   inicio: string;
   fim: string;
   status: string;
-  solicitante: { id: number; nome: string; email: string };
+  solicitante: { id: number | null; nome: string; email: string };
 }
+
 
 export interface LoginRequest {
   email: string;
@@ -93,17 +97,20 @@ export interface ReservaSala {
 
 export interface Reserva {
   /** Id do agendamento; necessário para ações como cancelar. */
-  id?: number;
+  id?: string | number;
   salaId: ReservaSala;
+
   /** Compatibilidade temporária com respostas que usam `sala` em vez de `salaId`. */
   sala?: ReservaSala;
   dataAgendamento: string;
   dataCriacao: string;
   horaInicio: string;
   horaFim: string;
-  qntdPessoas: number;
+  /** Nulo nas reservas do calendário Microsoft: o Exchange não guarda esse dado. */
+  qntdPessoas: number | null;
   titulo: string | null;
   status: StatusReserva;
+
 }
 
 export interface BuscaReservasRequest {

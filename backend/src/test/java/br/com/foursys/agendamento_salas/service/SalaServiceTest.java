@@ -1,7 +1,10 @@
 
 package br.com.foursys.agendamento_salas.service;
 
+import br.com.foursys.agendamento_salas.config.CatalogoSalasProperties;
+import br.com.foursys.agendamento_salas.port.out.CalendarProvider;
 import br.com.foursys.agendamento_salas.domain.Agendamento;
+
 import br.com.foursys.agendamento_salas.domain.Sala;
 import br.com.foursys.agendamento_salas.domain.Usuario;
 import br.com.foursys.agendamento_salas.dto.request.CriarSalaRequest;
@@ -55,8 +58,12 @@ class SalaServiceTest {
                 salaRepositoryPort,
                 salaMapper,
                 usuarioRepositoryPort,
-                agendamentoRepositoryPort
+                agendamentoRepositoryPort,
+                new CatalogoSalas(new CatalogoSalasProperties(null)),
+                mock(CalendarProvider.class),
+                new CacheAgendas(0)
         );
+
     }
 
     @Test

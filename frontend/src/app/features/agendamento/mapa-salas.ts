@@ -86,7 +86,7 @@ export class MapaSalas {
     return sala.nome.replace(/^Componivel /, 'Comp. ');
   }
 
-  /** Faixa de pessoas exibida no mapa; a Arena não tem limite de participantes. */
+  /** Faixa de pessoas exibida no mapa; sala sem capacidade não limita os participantes. */
   capacidadeTexto(sala: SalaPlanta): string {
     if (sala.capacidade === null) {
       return 'Eventos';
@@ -180,7 +180,7 @@ export class MapaSalas {
     return fimDeJornada(candidata, duracao) ? null : candidata;
   }
 
-  /** Arena (sem capacidade) atende qualquer quantidade; senão, compara com a sala. */
+  /** Sala sem capacidade atende qualquer quantidade; senão, compara com a sala. */
   private atendePessoas(sala: SalaPlanta): boolean {
     return sala.capacidade === null || sala.capacidade >= this.pessoas();
   }

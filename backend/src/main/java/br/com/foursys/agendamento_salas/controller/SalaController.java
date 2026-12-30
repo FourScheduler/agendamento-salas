@@ -43,10 +43,15 @@ public class SalaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<SalaResponse> buscarPorId(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
+        if (ehMicrosoft(authentication)) {
+            return ResponseEntity.ok(salaService.buscarSalaDoCatalogo(id));
+        }
         return ResponseEntity.ok(salaMapper.entityToResponse(salaService.buscarPorId(id)));
     }
+
 
     /**
      * Busca em GET com query params: navegadores não enviam corpo em GET,
@@ -60,25 +65,35 @@ public class SalaController {
             @RequestParam int qntdPessoas,
             Authentication authentication
     ) {
-        if (authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal microsoft) {
+        if (ehMicrosoft(authentication)) {
             return ResponseEntity.ok(salaService.buscarSalasDisponiveisMicrosoft(
-                    data, horaInicio, horaFim, qntdPessoas, microsoft.perfil()));
+                    authentication, data, horaInicio, horaFim, qntdPessoas));
         }
+
         return ResponseEntity.ok(salaService.buscarSalasDisponiveis(
                 data, horaInicio, horaFim, qntdPessoas, emailDoUsuario(authentication)));
     }
 
 
     /**
-     * Ocupações do dia, sem autenticação: a planta usa para dizer em cada sala
-     * quando ela fica livre. Não expõe solicitante nem título da reserva.
+     * Ocupações do dia: a planta usa para dizer em cada sala quando ela fica livre.
+     * Não expõe solicitante nem título da reserva.
      */
     @GetMapping("ocupacoes")
     public ResponseEntity<List<OcupacaoSalaResponse>> buscarOcupacoes(
-            @RequestParam LocalDate data
+            @RequestParam LocalDate data,
+            Authentication authentication
     ) {
+        if (ehMicrosoft(authentication)) {
+            return ResponseEntity.ok(salaService.buscarOcupacoesMicrosoft(authentication, data));
+        }
         return ResponseEntity.ok(salaService.buscarOcupacoes(data));
     }
+
+    private boolean ehMicrosoft(Authentication authentication) {
+        return authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal;
+    }
+
 
     private String emailDoUsuario(Authentication authentication) {
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {

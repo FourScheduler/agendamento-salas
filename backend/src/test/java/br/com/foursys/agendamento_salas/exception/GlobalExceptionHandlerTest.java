@@ -58,7 +58,8 @@ class GlobalExceptionHandlerTest {
         var response = handler.handleUsuarioSemPermissao(new UsuarioSemPermissaoException());
 
         assertEquals(403, response.getStatusCode().value());
-        assertEquals("O usuário não tem pemissão para realizar essa ação.", response.getBody().message());
+        assertEquals("O usuário não tem permissão para realizar essa ação.", response.getBody().message());
+
     }
 
     @Test

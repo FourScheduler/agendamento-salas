@@ -14,9 +14,10 @@
 
   @if (auth.microsoft()) {
     <p class="agendamento__aviso" role="status">
-      Acesso Microsoft ativo. Reservas e assistente aguardam a integração com Microsoft Graph.
+      Acesso Microsoft ativo. O assistente aguarda a integração com Microsoft Graph.
     </p>
   }
+
 
   <div class="agendamento__corpo">
     <app-mapa-salas
@@ -35,7 +36,7 @@
     />
 
     <app-painel-reserva
-      [reservaIndisponivel]="auth.microsoft()"
+
       [sala]="salaEscolhida()"
 
       [data]="data()"

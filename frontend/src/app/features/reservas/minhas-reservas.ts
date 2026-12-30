@@ -52,8 +52,8 @@ export class MinhasReservas implements OnInit {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
-  readonly microsoft = this.auth.microsoft;
-  readonly reservas = signal<Reserva[]>([]);
+  readonly reservas
+ = signal<Reserva[]>([]);
 
   readonly carregando = signal(false);
   readonly erroApi = signal<string | null>(null);
@@ -127,9 +127,9 @@ export class MinhasReservas implements OnInit {
   }
 
   buscar(): void {
-    if (this.microsoft() || this.periodoInvalido() || this.periodoComFimDeSemana()) {
-
+    if (this.periodoInvalido() || this.periodoComFimDeSemana()) {
       return;
+
     }
 
     const { inicio, fim } = this.periodoFiltro();
@@ -224,7 +224,16 @@ export class MinhasReservas implements OnInit {
     return `${qntdPessoas} ${qntdPessoas === 1 ? 'pessoa' : 'pessoas'}`;
   }
 
+  /** "2 pessoas · Tamboré"; sem a quantidade quando ela não existe (reservas do calendário). */
+  detalhes(reserva: Reserva): string {
+    const local = reserva.salaId.localizacao;
+    return reserva.qntdPessoas == null
+      ? local
+      : `${this.quantidadePessoas(reserva.qntdPessoas)} · ${local}`;
+  }
+
   chave(reserva: Reserva): string {
+
     return `${reserva.dataAgendamento}-${reserva.horaInicio}-${reserva.salaId?.id ?? ''}`;
   }
 
@@ -238,15 +247,19 @@ export class MinhasReservas implements OnInit {
   }
 
   /**
-   * Só reserva futura, confirmada e com id aceita cancelamento.
+   * Só reserva futura, confirmada (ou aguardando a resposta da sala) e com id
+   * aceita cancelamento.
+
    * Depende da data, não do número ordinal: no período De/Até a numeração
    * fica desligada, mas o cancelamento continua disponível.
    */
   podeCancelar(cartao: CartaoReserva): boolean {
     return (
       this.ehFutura(cartao.reserva) &&
-      cartao.reserva.status === 'CONFIRMADO' &&
+      (cartao.reserva.status === 'CONFIRMADO' ||
+        cartao.reserva.status === 'AGUARDANDO_CONFIRMACAO') &&
       cartao.reserva.id != null
+
     );
   }
 

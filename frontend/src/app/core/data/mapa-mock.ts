@@ -3,7 +3,7 @@ export type EstadoSala = 'disponivel' | 'ocupada' | 'indisponivel';
 export interface SalaPlanta {
   id: number;
   nome: string;
-  /** Capacidade em pessoas; nula na Arena, que é de eventos e não limita as pessoas. */
+  /** Capacidade em pessoas; nula quando a sala não limita as pessoas. */
   capacidade: number | null;
   localizacao: string;
   area: string;
@@ -23,8 +23,9 @@ interface SalaBase {
 const LOCALIZACAO = 'Tamboré';
 
 /**
- * Espelho das migrations Flyway: ids, nomes e capacidades do banco.
- * O layout visual usa `area`; a disponibilidade vem da API por id.
+ * Salas reserváveis: ids, nomes e capacidades iguais aos do catálogo do backend (`salas.yaml`).
+ * O layout visual usa `area`; a disponibilidade vem da API por id. A Arena (id 9) não é reservável
+ * por ninguém: é só uma área da planta, como RH e Suporte, e por isso não consta desta lista.
  */
 const SALAS_BASE: SalaBase[] = [
   { id: 1, nome: 'Sala 01', capacidade: 5, area: 'sala01' },
@@ -35,7 +36,6 @@ const SALAS_BASE: SalaBase[] = [
   { id: 6, nome: 'Componivel 02', capacidade: 8, area: 'comp02' },
   { id: 7, nome: 'Componivel 03', capacidade: 8, area: 'comp03' },
   { id: 8, nome: 'Componivel 04', capacidade: 8, area: 'comp04' },
-  { id: 9, nome: 'Arena', capacidade: null, area: 'arena', restrito: true },
   { id: 10, nome: 'Reunião Diretoria', capacidade: 4, area: 'diretoria', restrito: true },
   { id: 11, nome: 'Cabine 01', capacidade: 1, area: 'cabine01' },
   { id: 12, nome: 'Cabine 02', capacidade: 1, area: 'cabine02' },

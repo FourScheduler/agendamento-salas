@@ -46,8 +46,10 @@ describe('MapaSalas', () => {
     const fixture = montar([{ id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
 
-    // Arena e Reunião Diretoria são restritas para o usuário comum.
+    // Só a Reunião Diretoria é restrita para o usuário comum; a Arena não é sala reservável.
     expect(compiled.querySelectorAll('button.sala').length).toBe(15);
+
+
     expect(compiled.querySelectorAll('.legenda__itens li').length).toBe(5);
     expect(compiled.querySelector('app-lista-salas')).toBeTruthy();
     expect(compiled.textContent).not.toContain('Layout ilustrativo');
@@ -79,6 +81,8 @@ describe('MapaSalas', () => {
       'comp01', 'comp02', 'comp03', 'comp04',
     ]);
     expect(compiled.querySelectorAll('button.sala')).toHaveLength(15);
+
+
     expect(fixture.componentInstance.salasGrade().some((sala) => sala.area.startsWith('comp')))
       .toBe(false);
     for (const botao of botoes) {
@@ -96,6 +100,8 @@ describe('MapaSalas', () => {
 
     expect(compiled.querySelectorAll('.sala--ocupada').length).toBe(14);
     expect(compiled.querySelectorAll('button.sala[aria-disabled="true"]').length).toBe(14);
+
+
   });
 
   it('should emit the selected room', () => {
@@ -145,7 +151,8 @@ describe('MapaSalas', () => {
     expect(compiled.querySelectorAll('.faixa[aria-hidden="true"]').length).toBe(5);
     expect(
       Array.from(compiled.querySelectorAll('.estrutural')).map((area) => area.textContent?.trim()),
-    ).toEqual(['Presidência', 'RH', 'Financeiro', 'servidores', 'Suporte']);
+    ).toEqual(['Presidência', 'RH', 'Financeiro', 'servidores', 'Suporte', 'Arena']);
+
     expect(compiled.querySelector('.sala[style*="focus"]')).toBeTruthy();
     expect(compiled.querySelector('.planta__alaDiretoria .sala[style*="diretoria"]')).toBeTruthy();
     expect(compiled.querySelector('.sala[style*="presidencia"]')).toBeNull();
@@ -252,35 +259,20 @@ describe('MapaSalas', () => {
     expect(dica?.textContent).toContain('não atende 2 pessoas (até 1)');
   });
 
-  it('should keep the Arena restricted for regular users with an events tooltip', () => {
-    const fixture = montar([{ id: 6 }]);
+  it('should draw the Arena as a structural area that nobody can book', () => {
+    // Mesmo que a API devolva o id 9 como livre, a Arena não vira botão nem entra na lista.
+    const fixture = montar([{ id: 9 }, { id: 6 }]);
     const compiled = fixture.nativeElement as HTMLElement;
-    const arena = compiled.querySelector('.sala--restrita[style*="arena"]');
+    const arena = compiled.querySelector<HTMLElement>('.estrutural--arena');
 
-    expect(arena).toBeTruthy();
-    expect(arena?.querySelector('.sala__capacidade')?.textContent).toContain('Eventos');
-    expect(arena?.querySelector('.sala__restricao')?.childNodes[0].textContent?.trim())
-      .toBe('Somente Facilities');
-    expect(arena?.querySelector('[role="tooltip"]')?.textContent).toContain(
-      'Arena reservável apenas pelo Facilities.',
-    );
     expect(arena?.tagName).toBe('DIV');
+    expect(arena?.textContent?.trim()).toBe('Arena');
+    expect(botaoPorNome(fixture, 'Arena')).toBeUndefined();
+    expect(compiled.querySelector('.sala--restrita[style*="arena"]')).toBeNull();
+    expect(fixture.componentInstance.salasLista().some((sala) => sala.nome === 'Arena')).toBe(false);
   });
 
-  it('should let the admin book the Arena when it is free', () => {
-    const fixture = TestBed.createComponent(MapaSalas);
-    fixture.componentRef.setInput('salas', resolverEstados([{ id: 9 }]));
-    fixture.componentRef.setInput('data', '2026-06-18');
-    fixture.componentRef.setInput('horaInicio', '14:00');
-    fixture.componentRef.setInput('podeReservarRestritas', true);
-    fixture.detectChanges();
 
-    const arena = botaoPorNome(fixture, 'Arena');
-
-    expect(arena).toBeTruthy();
-    expect(arena?.getAttribute('aria-disabled')).toBeNull();
-    expect(arena?.textContent).toContain('Eventos');
-  });
 
   it('should show the empty state when every room is taken', () => {
     const fixture = montar([]);

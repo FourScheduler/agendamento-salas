@@ -347,20 +347,29 @@ describe('AgendamentoAdmin', () => {
     expect(mapa.querySelectorAll('.resumo__salaNome')).toHaveLength(1);
   });
 
-  it('remove pelo cartão, sincroniza a planta e ajusta a capacidade após retirar a Arena', async () => {
+  it('remove pelo cartão, sincroniza a planta e ajusta a capacidade após retirar cada sala', async () => {
+
     await entrarComoAdmin(httpMock);
     const fixture = iniciar();
     const salas = [
       { id: 1, nome: 'Sala 01', capacidade: 5 },
       { id: 5, nome: 'Componivel 01', capacidade: 8 },
-      { id: 9, nome: 'Arena', capacidade: null },
+      { id: 4, nome: 'Sala Focus', capacidade: 2 },
     ];
+
     responder(salas);
     fixture.detectChanges();
     const pagina = fixture.nativeElement as HTMLElement;
-    const mapa = Array.from(pagina.querySelectorAll<HTMLButtonElement>('button.sala'));
+    // A planta é redesenhada a cada busca; por isso os botões são procurados de novo a cada uso.
     const botaoMapa = (nome: string) =>
-      mapa.find(botao => botao.querySelector('.sala__nome')?.textContent === nome)!;
+      Array.from(pagina.querySelectorAll<HTMLButtonElement>('button.sala')).find(
+
+        (botao) =>
+          botao.querySelector('.sala__nome')?.textContent === nome ||
+          // As componíveis mostram "Comp. 01" no cartão e trazem o nome completo no aria-label.
+          botao.getAttribute('aria-label')?.startsWith(`${nome} ·`),
+      )!;
+
     const remover = (nome: string) => {
       pagina.querySelector<HTMLButtonElement>(`button[aria-label="Remover sala ${nome}"]`)!.click();
       fixture.detectChanges();
@@ -372,11 +381,17 @@ describe('AgendamentoAdmin', () => {
     const componente = fixture.componentInstance;
     componente.pessoas.set(12);
     remover('Componivel 01');
-    expect(botaoMapa('Componivel 01').getAttribute('aria-pressed')).toBe('false');
-    expect(componente.selecionadas()).toEqual(['Sala 01', 'Arena']);
-    expect(componente.pessoas()).toBe(12);
-    remover('Arena');
+    // Soma 5 + 2 = 7 pessoas: o total encolhe e a quantidade acompanha.
+    expect(componente.selecionadas()).toEqual(['Sala 01', 'Sala Focus']);
+    expect(componente.capacidadeTotal()).toBe(7);
+    expect(componente.pessoas()).toBe(7);
     responder(salas);
+    fixture.detectChanges();
+    expect(botaoMapa('Componivel 01').getAttribute('aria-pressed')).toBe('false');
+    remover('Sala Focus');
+
+    responder(salas);
+
     fixture.detectChanges();
     expect(componente.capacidadeTotal()).toBe(5);
     expect(componente.pessoas()).toBe(5);

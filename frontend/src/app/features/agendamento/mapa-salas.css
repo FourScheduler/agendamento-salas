@@ -225,7 +225,12 @@
   grid-area: suporte;
 }
 
+.estrutural--arena {
+  grid-area: arena;
+}
+
 .sala {
+
   position: relative;
   display: flex;
   flex-direction: column;

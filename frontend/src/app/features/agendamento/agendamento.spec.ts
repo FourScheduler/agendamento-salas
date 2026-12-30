@@ -121,22 +121,55 @@ describe('Agendamento', () => {
     expect(chamadaDeBusca().request.method).toBe('GET');
   });
 
-  it('mostra o resumo no login Microsoft sem permitir confirmação ou assistente', async () => {
+  it('reserva pelo calendário no login Microsoft e avisa quando a sala ainda não respondeu', async () => {
     localStorage.setItem('fourscheduler.token', 'token-microsoft');
     localStorage.setItem('fourscheduler.origem', 'microsoft');
     localStorage.setItem('fourscheduler.usuario', 'Usuária Microsoft');
     const fixture = iniciar();
     responder([{ id: 2, nome: 'Sala 02' }]);
+    await fixture.whenStable();
+    fixture.componentInstance.selecionar('Sala 02');
+
+    const promessa = fixture.componentInstance.confirmarReserva();
+    const chamada = httpMock.expectOne(`${environment.apiUrl}/api/agendamento`);
+    expect(chamada.request.method).toBe('POST');
+    chamada.flush({
+      id: 'AAMkAGI2TG93AAA=',
+      sala: { id: 2, nome: 'Sala 02' },
+      inicio: '09:00:00',
+      fim: '10:00:00',
+      status: 'AGUARDANDO_CONFIRMACAO',
+      solicitante: { id: null, nome: 'Usuária Microsoft', email: 'usuaria@foursys.com.br' },
+    });
+
+    const texto = await promessa;
+    expect(texto).toContain('Reserva solicitada para Sala 02');
+    expect(texto).toContain('Aguardando a confirmação da sala');
+    expect(texto).not.toContain('AAMkAGI2TG93AAA=');
+
+    responderOcupacoes();
+    responder([]);
+    await fixture.whenStable();
+  });
+
+  it('mostra o resumo no login Microsoft sem o assistente', async () => {
+
+    localStorage.setItem('fourscheduler.token', 'token-microsoft');
+    localStorage.setItem('fourscheduler.origem', 'microsoft');
+    localStorage.setItem('fourscheduler.usuario', 'Usuária Microsoft');
+    const fixture = iniciar();
+    responder([{ id: 2, nome: 'Sala 02' }]);
+    fixture.detectChanges();
     const pagina = fixture.nativeElement as HTMLElement;
     pagina.querySelector<HTMLButtonElement>('button.sala[aria-pressed="false"]')!.click();
+
     fixture.detectChanges();
 
     expect(pagina.querySelector('.resumo__salaNome')?.textContent).toBe('Sala 02');
-    expect(pagina.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(true);
+    expect(pagina.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(false);
     expect(pagina.querySelector('app-assistente-ia')).toBeNull();
-    expect(await fixture.componentInstance.confirmarReserva()).toContain('Microsoft Graph');
-    httpMock.expectNone((requisicao) => requisicao.url.includes('/api/agendamento'));
   });
+
 
   it('permite ao USER retirar a sala pelo X e mantém os filtros para a próxima escolha', async () => {
 
@@ -380,8 +413,10 @@ describe('Agendamento', () => {
     const salas = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
       'button.sala',
     );
-    // Arena e Reunião Diretoria são restritas no fluxo comum.
+    // Só a Reunião Diretoria é restrita no fluxo comum; a Arena não é sala reservável.
     expect(salas.length).toBe(15);
+
+
     expect(Array.from(salas).filter((sala) => sala.getAttribute('aria-disabled') !== 'true').length)
       .toBe(1);
   });

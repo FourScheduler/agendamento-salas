@@ -1,0 +1,31 @@
+# Catálogo de salas e caixas de e-mail no Exchange (fornecido pela TI).
+# Importado por application.yaml (spring.config.import). Ids, nomes e capacidades devem ser iguais aos de
+# frontend/src/app/core/data/mapa-mock.ts (SALAS_BASE).
+#
+# Só entram aqui as salas reserváveis. Sala sem "email" fica indisponível para reserva, sem impedir a
+# aplicação de subir. A Arena (antigo id 9) não é reservável por ninguém: é só uma área da planta, como
+# RH e Suporte, e por isso não consta do catálogo (o id 9 fica sem uso).
+
+# A correspondência salacomp_NN -> Componivel NN e cabinetambore_NN -> Cabine NN foi deduzida pelo número
+# e aguarda confirmação da TI.
+app:
+  catalogo:
+    salas:
+      - { id: 1, nome: Sala 01, email: sala_01@foursys.com.br, capacidade: 5, localizacao: Tamboré, restrita: false }
+      - { id: 2, nome: Sala 02, email: sala_02@foursys.com.br, capacidade: 5, localizacao: Tamboré, restrita: false }
+      - { id: 3, nome: Sala 03, email: sala_03@foursys.com.br, capacidade: 5, localizacao: Tamboré, restrita: false }
+      - { id: 4, nome: Sala Focus, email: sala_focus@foursys.com.br, capacidade: 2, localizacao: Tamboré, restrita: false }
+      - { id: 5, nome: Componivel 01, email: salacomp_01@foursys.com.br, capacidade: 8, localizacao: Tamboré, restrita: false }
+      - { id: 6, nome: Componivel 02, email: salacomp_02@foursys.com.br, capacidade: 8, localizacao: Tamboré, restrita: false }
+      - { id: 7, nome: Componivel 03, email: salacomp_03@foursys.com.br, capacidade: 8, localizacao: Tamboré, restrita: false }
+      - { id: 8, nome: Componivel 04, email: salacomp_04@foursys.com.br, capacidade: 8, localizacao: Tamboré, restrita: false }
+
+      # Reunião Diretoria: reserva só de ADMIN.
+      - { id: 10, nome: Reunião Diretoria, email: reuniao_sociosdiretoria@foursys.com.br, capacidade: 4, localizacao: Tamboré, restrita: true }
+      - { id: 11, nome: Cabine 01, email: cabinetambore_01@foursys.com.br, capacidade: 1, localizacao: Tamboré, restrita: false }
+      - { id: 12, nome: Cabine 02, email: cabinetambore_02@foursys.com.br, capacidade: 1, localizacao: Tamboré, restrita: false }
+      - { id: 13, nome: Cabine 03, email: cabinetambore_03@foursys.com.br, capacidade: 4, localizacao: Tamboré, restrita: false }
+      - { id: 14, nome: Cabine 04, email: cabinetambore_04@foursys.com.br, capacidade: 1, localizacao: Tamboré, restrita: false }
+      - { id: 15, nome: Cabine 05, email: cabinetambore_05@foursys.com.br, capacidade: 4, localizacao: Tamboré, restrita: false }
+      - { id: 16, nome: Cabine 06, email: cabinetambore_06@foursys.com.br, capacidade: 1, localizacao: Tamboré, restrita: false }
+      - { id: 17, nome: Cabine 07, email: cabinetambore_07@foursys.com.br, capacidade: 1, localizacao: Tamboré, restrita: false }

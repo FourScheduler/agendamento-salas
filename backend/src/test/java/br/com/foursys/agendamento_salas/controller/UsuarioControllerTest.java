@@ -6,6 +6,10 @@ import br.com.foursys.agendamento_salas.dto.response.UsuarioResponse;
 import br.com.foursys.agendamento_salas.enums.PerfilUsuario;
 import br.com.foursys.agendamento_salas.mapper.UsuarioMapper;
 import br.com.foursys.agendamento_salas.security.AuthenticatedUser;
+import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
+import br.com.foursys.agendamento_salas.security.Solicitante;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
 import br.com.foursys.agendamento_salas.security.SecurityUtils;
 import br.com.foursys.agendamento_salas.service.UsuarioService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +18,8 @@ import org.springframework.http.HttpStatus;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import static org.mockito.Mockito.when;
 
 class UsuarioControllerTest {
@@ -68,7 +74,25 @@ class UsuarioControllerTest {
     }
 
     @Test
+    void deveRetornarPerfilDoUsuarioMicrosoftEmMeSemConsultarOBanco() {
+        UsuarioService service = mock(UsuarioService.class);
+        UsuarioMapper mapper = mock(UsuarioMapper.class);
+        SecurityUtils securityUtils = mock(SecurityUtils.class);
+        UsuarioController controller = new UsuarioController(service, mapper, securityUtils);
+        MicrosoftPrincipal principal = new MicrosoftPrincipal("tenant-1", "objeto-1", "ana@foursys.com.br", "Ana", true);
+        when(securityUtils.solicitante()).thenReturn(Solicitante.de(principal));
+
+        var response = controller.buscarMe(
+                new UsernamePasswordAuthenticationToken(principal, null, principal.authorities()));
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(new UsuarioResponse(null, "ana@foursys.com.br", "Ana", PerfilUsuario.ADMIN), response.getBody());
+        verifyNoInteractions(service, mapper);
+    }
+
+    @Test
     void deveListarUsuariosComOk() {
+
         UsuarioService service = mock(UsuarioService.class);
         UsuarioMapper mapper = mock(UsuarioMapper.class);
         SecurityUtils securityUtils = mock(SecurityUtils.class);

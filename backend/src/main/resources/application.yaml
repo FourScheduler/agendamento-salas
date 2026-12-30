@@ -6,7 +6,8 @@ spring:
     default: dev
 
   config:
-    import: optional:file:.env[.properties]
+    import: optional:file:.env[.properties],classpath:salas.yaml
+
 
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fourscheduler}?createDatabaseIfNotExist=true&serverTimezone=America/Sao_Paulo
@@ -36,6 +37,16 @@ app:
     client-id: ${ENTRA_CLIENT_ID:}
     client-secret: ${ENTRA_CLIENT_SECRET:}
     redirect-uri: ${ENTRA_REDIRECT_URI:http://localhost:4200/api/auth/sso/retorno/microsoft}
+  # Microsoft Graph (agenda/Exchange). O endpoint de diagnóstico é temporário e fica desligado por padrão.
+  graph:
+    base-url: https://graph.microsoft.com/v1.0
+    connect-timeout-ms: 5000
+    read-timeout-ms: 15000
+    # Maior espera aceita pelo cabeçalho Retry-After (HTTP 429) antes de responder 503 ao usuário.
+    max-retry-after-seconds: 10
+    diagnostico-enabled: ${GRAPH_DIAGNOSTICO_ENABLED:false}
+
+
 
 
 ollama:

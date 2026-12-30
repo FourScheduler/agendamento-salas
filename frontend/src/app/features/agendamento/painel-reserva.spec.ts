@@ -116,19 +116,21 @@ describe('PainelReserva', () => {
     const fixture = montar();
     const painel = fixture.nativeElement as HTMLElement;
     expect(painel.querySelector('.resumo__remover')).toBeTruthy();
-    const salas = resolverEstados([{ id: 5 }, { id: 9 }]).filter(s => [5, 9].includes(s.id));
+    const salas = resolverEstados([{ id: 5 }, { id: 4 }]).filter(s => [5, 4].includes(s.id));
+
     fixture.componentRef.setInput('salas', salas);
     fixture.detectChanges();
     const removidas: string[] = [];
     fixture.componentInstance.salaRemovida.subscribe(nome => removidas.push(nome));
-    const arena = painel.querySelector<HTMLButtonElement>('button[aria-label="Remover sala Arena"]')!;
+    const focus = painel.querySelector<HTMLButtonElement>('button[aria-label="Remover sala Sala Focus"]')!;
     expect(painel.querySelectorAll('.resumo__remover')).toHaveLength(2);
-    arena.click();
+    focus.click();
     fixture.componentRef.setInput('confirmando', true);
     fixture.detectChanges();
-    expect(arena.disabled).toBe(true);
-    arena.click();
-    expect(removidas).toEqual(['Arena']);
+    expect(focus.disabled).toBe(true);
+    focus.click();
+    expect(removidas).toEqual(['Sala Focus']);
+
   });
 
   it('should offer a stepper with quick durations in admin mode', () => {

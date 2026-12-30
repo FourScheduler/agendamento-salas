@@ -81,18 +81,36 @@ describe('MinhasReservas', () => {
     return TestBed.createComponent(MinhasReservas);
   }
 
-  it('informa indisponibilidade sem consultar reservas quando a sessão é Microsoft', async () => {
+  it('lista e cancela reservas do calendário na sessão Microsoft, com id em texto e sem pessoas', async () => {
     localStorage.setItem('fourscheduler.origem', 'microsoft');
     localStorage.setItem('fourscheduler.token', 'token-de-teste');
+    const idEvento = 'AAMkAGI2TG93AAA=';
     const fixture = criarFixture();
+    await fixture.whenStable();
+
+    esperarBusca().flush([
+      { ...reservaFutura, id: idEvento, qntdPessoas: null, status: 'AGUARDANDO_CONFIRMACAO' },
+    ]);
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Reservas e assistente aguardam integração com Microsoft Graph.',
-    );
-    expect(httpMock.match(urlBusca)).toHaveLength(0);
+    const pagina = fixture.nativeElement as HTMLElement;
+    expect(pagina.textContent).toContain('Sala Focus');
+    expect(pagina.textContent).toContain('Aguardando confirmação');
+    expect(pagina.textContent).not.toContain('null pessoas');
+
+    pagina.querySelector<HTMLButtonElement>('.minhas-reservas__acao--cancelar')!.click();
+    fixture.detectChanges();
+    pagina.querySelector<HTMLButtonElement>('.minhas-reservas__acao--perigo')!.click();
+
+    const exclusao = httpMock.expectOne(`${urlBase}/${encodeURIComponent(idEvento)}`);
+    expect(exclusao.request.method).toBe('DELETE');
+    exclusao.flush(null);
+    await fixture.whenStable();
+    esperarBusca().flush([]);
+    await fixture.whenStable();
   });
+
 
   it('should create', async () => {
 

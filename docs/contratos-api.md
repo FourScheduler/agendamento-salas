@@ -42,6 +42,35 @@ Fluxo authorization code + PKCE, tratado pelo Spring Security. O navegador deve 
 
 Valores de `<status>`: `sucesso`, `cancelado`, `falha` e `indisponivel` (integração desligada). Na troca: `401` sem sessão pendente ou já usada/expirada; `403` quando `tid` e `oid` não estão vinculados a um usuário (o e-mail não substitui o vínculo). O JWT emitido é o mesmo de `POST /auth/login`, e o perfil continua vindo de `GET /api/usuarios/me`.
 
+> **Atenção (divergência código × doc):** na implementação atual, `POST /api/auth/sso/sessao` emite o JWT a partir de `tid`/`oid` e do ID token (App Role `ADMIN`), **sem consultar o banco**; o vínculo com `Usuario` e o `403` descritos acima não são aplicados. Alinhar ao fechar a retirada do MySQL (#209).
+
+**Escopos pedidos ao Entra:** `openid profile Calendars.ReadWrite offline_access`. O token do Graph fica guardado no backend (por `tid:oid`) e não é exposto à API.
+
+### GET /api/graph/diagnostico/disponibilidade — temporário (spike)
+
+Qualquer usuário autenticado (`ADMIN` ou `USER`) e só com `GRAPH_DIAGNOSTICO_ENABLED=true`.
+ Consulta `getSchedule` no Graph com o token do próprio usuário.
+
+| Parâmetro | Descrição |
+| --- | --- |
+| `salas` | E-mails (SMTP) das salas, separados por vírgula; máximo 20. |
+| `data`, `horaInicio`, `horaFim` | Janela consultada, no fuso de Brasília. |
+
+Respostas: `200` com uma agenda por sala pedida (`caixa`, `situacao` = `LIVRE`, `OCUPADA` ou `INDETERMINADA`, `disponibilidade`, `compromissos[]` com `inicio`, `fim` e `status`, e `erro` quando indeterminada); `409` quando o usuário não tem token do Graph (entrar de novo); `503` quando o Graph limita as chamadas (HTTP 429) mesmo após uma nova tentativa ou não responde a tempo; demais erros repassam o status do Graph.
+
+
+### Reserva de teste — temporário (spike)
+
+Mesmas regras de acesso do endpoint acima. Cria, lê e apaga um evento **real** na agenda de quem chama, com a sala convidada como `resource` (`POST /me/events`, `GET` e `DELETE /me/events/{id}`).
+
+| Endpoint | Função |
+| --- | --- |
+| `POST /api/graph/diagnostico/reserva?sala=&data=&horaInicio=&horaFim=&assunto=&transacao=` | Cria o evento. Duração de 30 a 120 min. `assunto` padrão: "TESTE Agendamento de Salas - pode apagar". `transacao` opcional (`transactionId`); repetir o mesmo valor não duplica o evento. Responde `201` com `id`. |
+| `GET /api/graph/diagnostico/reserva/{id}` | Devolve o evento com `attendees[].status.response` (`none`, `notResponded`, `accepted`, `declined`, `tentativelyAccepted`). |
+| `DELETE /api/graph/diagnostico/reserva/{id}` | Apaga o evento; a sala recebe o cancelamento. `204`. |
+
+
+
 ### GET /api/usuarios/me — implementado
 
 
@@ -67,6 +96,8 @@ Exige `Authorization: Bearer <token>` de um usuário com perfil `ADMIN` (sem ses
 ## Endpoints
 
 ### GET /api/salas/disponiveis — implementado
+
+Exige header `Authorization: Bearer <token>`; sem token a resposta é `401`.
 
 Busca salas compatíveis com a necessidade. Os filtros vão na **query string** (navegadores não enviam corpo em GET):
 
@@ -101,11 +132,15 @@ Resposta `200`:
 ]
 ```
 
-Salas com capacidade inferior a `pessoas` são filtradas; a Arena (id 9) vem com `capacidade: null` — é de eventos e não limita as pessoas. Arena e Reunião Diretoria (id 10, capacidade 4) são marcadas com `restrito: true` por serem de reserva exclusiva do perfil `ADMIN`. A resposta pode ser uma lista vazia.
+Salas com capacidade inferior a `pessoas` são filtradas; sala com `capacidade: null` não limita as pessoas. A Reunião Diretoria (id 10, capacidade 4) é marcada com `restrito: true` por ser de reserva exclusiva do perfil `ADMIN`. A Arena (id 9) não é reservável por ninguém e não consta do catálogo (no login Microsoft nunca é devolvida).
+
+ A resposta pode ser uma lista vazia.
+
+**Login Microsoft (Graph/Exchange):** a disponibilidade vem do calendário de cada sala (`getSchedule` com o token delegado do usuário), consultando as 16 caixas do catálogo (`salas.yaml`) em uma única chamada. Só entram salas **livres**; ocupada, provisória, fora do escritório, sem resposta ou `INDETERMINADA` nunca contam como livres. A resposta é guardada por 30 s por janela de datas (`app.salas.cache-segundos`) e descartada quando uma reserva é criada ou cancelada. Sem token do Graph o backend responde `409` (o usuário deve entrar de novo); com o Graph indisponível, `503`. O login e-mail+senha segue usando o banco até a Parte 5.
 
 ### GET /api/salas/ocupacoes — implementado
 
-Lista as janelas ocupadas por reservas confirmadas de uma data. A planta do agendamento usa a lista para indicar, em cada sala ocupada, o próximo horário em que ela fica livre. É pública, como `/api/salas/disponiveis`, e não expõe solicitante nem título da reserva.
+Lista as janelas ocupadas por reservas confirmadas de uma data. A planta do agendamento usa a lista para indicar, em cada sala ocupada, o próximo horário em que ela fica livre. Exige token, como `/api/salas/disponiveis`, e não expõe solicitante nem título da reserva.
 
 | Parâmetro | Obrigatório | Formato |
 |---|---|---|
@@ -123,7 +158,7 @@ Resposta `200` (lista pode ser vazia):
 
 As horas chegam como `HH:mm:ss`, igual às outras respostas da API (ex.: `AgendamentoResponse`); o frontend usa os 5 primeiros caracteres para exibir e comparar horários.
 
-Entram apenas reservas com status `CONFIRMADO`, o mesmo critério da busca de salas livres. O cálculo da folga (duração pedida e término dentro do mesmo dia) fica no frontend, junto das regras já usadas pela busca. Enquanto a resposta não chega, a dica mostra a sala ocupada sem sugerir horário.
+Entram apenas reservas com status `CONFIRMADO`, o mesmo critério da busca de salas livres. No login Microsoft, as janelas vêm do Graph (intervalo de 30 min); sala com resposta indeterminada ou ausente aparece ocupada o dia todo. O cálculo da folga (duração pedida e término dentro do mesmo dia) fica no frontend, junto das regras já usadas pela busca. Enquanto a resposta não chega, a dica mostra a sala ocupada sem sugerir horário.
 
 ### GET /api/agendamento/busca/filtro — implementado
 
@@ -177,7 +212,8 @@ Exige autenticação. Request (`CriarAgendamentoRequest`, com Bean Validation no
 
 O campo opcional `usuarioIdSolicitante` (`{"id": 3}`) cria a reserva em nome de outro usuário cadastrado; somente `ADMIN` pode informá-lo (um usuário comum recebe `403`). Quando ausente ou nulo, o solicitante é o próprio usuário autenticado. A reserva fica com o solicitante como **dono** (`usuarioId`), então ela aparece nos *Minhas reservas* do solicitante (`GET /api/agendamento/busca` filtra por esse dono) e não nos do administrador; o log de auditoria registra quem fez o registro. A tela de agendamento administrativo usa `GET /api/usuarios` para buscar o solicitante da reserva digitando nome ou e-mail.
 
-Salas com `restrito: true` (Arena e Reunião Diretoria) só podem ser reservadas por perfil `ADMIN`; um usuário comum recebe `403`. Salas sem capacidade (`capacidade: null`) não limitam a quantidade de pessoas.
+Salas com `restrito: true` (Reunião Diretoria) só podem
+ ser reservadas por perfil `ADMIN`; um usuário comum recebe `403`. Salas sem capacidade (`capacidade: null`) não limitam a quantidade de pessoas.
 
 Cada sala gera uma reserva independente, vinculada ao mesmo usuário, horário e título. Para uma reunião integrada, a capacidade é a soma das capacidades das salas selecionadas (salas sem capacidade não participam da soma e não limitam as pessoas); a confirmação é atômica: se uma sala for inválida, indisponível ou tiver conflito, nenhuma reserva é criada. Salas repetidas e lista vazia são rejeitadas. A resposta conserva os campos da reserva principal por compatibilidade e inclui todos os registros criados:
 
@@ -203,7 +239,22 @@ Exige autenticação. Cancela a reserva e responde `200` sem corpo. O dono vem d
 
 Consumido pelo botão **Cancelar reserva** de `/minhas-reservas`, que só aparece para reserva futura `CONFIRMADO` e pede confirmação em duas etapas antes de enviar o `DELETE`.
 
+### Reservas com login Microsoft (Parte 3) — implementado
+
+Com a sessão Microsoft, `GET /api/agendamento/busca`, `GET /api/agendamento/busca/filtro`, `POST /api/agendamento` e `DELETE /api/agendamento/cancelar/{id}` usam o calendário do Exchange pelo Graph (com o token delegado do próprio usuário) e **não gravam nada no banco**. Os formatos de resposta são os mesmos dos fluxos acima, com estas diferenças:
+
+- `id` é um **texto opaco** (o id do evento no Exchange), nunca um número. O frontend não o exibe e o devolve como está em `DELETE /api/agendamento/cancelar/{id}`.
+- **Um evento por reserva**, mesmo com várias salas: cada sala entra como convidado do tipo recurso e todas as salas da reserva compartilham o mesmo `id`. Cancelar apaga o evento inteiro.
+- `status` novo na prática: `AGUARDANDO_CONFIRMACAO`, quando a sala ainda não respondeu ao convite (o Exchange aceita automaticamente, mas a resposta pode demorar). Todas as salas `accepted` → `CONFIRMADO`. Sala que recusa (`declined`) → o evento é apagado e a API responde `400` (sala indisponível). Na listagem, evento cancelado ou recusado aparece como `CANCELADO`.
+- **Idempotência:** o `transactionId` do evento é derivado de usuário, salas, início e fim; repetir o mesmo pedido devolve a reserva existente em vez de duplicar.
+- **Disponibilidade:** antes de criar, a API consulta `getSchedule` de novo; sala ocupada responde `400` (sala indisponível). Regras de negócio (data, antecedência, duração máxima de 2 h para `USER`, sala restrita só para `ADMIN`) continuam valendo.
+- `qntdPessoas` vem `null` na listagem (o Exchange não guarda esse dado) e `usuarioIdSolicitante` é o próprio usuário (sem `id`).
+- Listagem sem datas: de 30 dias atrás até 180 dias à frente, ordenada por data, hora de início e sala.
+- **Limitações desta fase:** `usuarioIdSolicitante` no `POST` (reservar em nome de outra pessoa) não é suportado (`403` para `USER`, `400` para `ADMIN`); `todosUsuarios=true` também não (`403` para `USER`, `400` para `ADMIN`), porque só se enxerga a própria agenda. Cancelar só apaga eventos que tenham uma sala do catálogo como convidada; evento sem relação responde `404`, sem permissão no calendário responde `403`.
+- Ajustes: `app.reservas.tentativas-resposta` (padrão 5) e `app.reservas.espera-resposta-ms` (padrão 1000) definem quanto a API espera a resposta das salas antes de devolver `AGUARDANDO_CONFIRMACAO`.
+
 ### Interpretação em linguagem natural - previsto (#19)
+
 
 Entrada do tipo `{"solicitacao": "Quero uma sala amanhã às 14h para 8 pessoas"}` convertida na estrutura `AgendamentoIntent`:
 
@@ -227,11 +278,19 @@ Contrato planejado para a porta de calendário do backend. A #17 propôs a abstr
 | Operação | Entrada, resultado e comportamento esperado |
 |---|---|
 | Consultar disponibilidade | Janela do dia, fuso e caixas de recurso. Consultar `getSchedule` em grupos de até 20, aplicar cache curto por janela e escopo e distinguir recurso livre, ocupado e indeterminado. Em `429`, respeitar `Retry-After`. |
+
 | Criar | Consultar novamente a sala, criar evento no calendário do organizador com a sala como `resource` e devolver uma referência que identifique o evento e a caixa. Uma repetição da mesma tentativa usa o mesmo `transactionId`. |
 | Acompanhar | O `201 Created` do Graph indica evento criado. A API acompanha a resposta de cada sala e informa ao Angular pendência, aceite ou recusa. Uma falha de leitura mantém o resultado incerto até nova consulta. |
 | Consultar e cancelar | Minhas reservas lista eventos das salas gerenciadas no calendário do funcionário. Identificar a cópia do organizador e a ocorrência ou série solicitada. Após o pedido de cancelamento, atualizar a disponibilidade pelo Exchange. |
 
-O backend verifica a identidade da sessão, o perfil e o acesso à caixa. A operação delegada do funcionário usa `Calendars.ReadWrite`. Cancelar pelo painel como terceiro requer autorização sobre a caixa do organizador validada pela TI. Documentar os DTOs e códigos HTTP da API em cada entrega, incluindo a diferença entre erro de acesso e falha temporária do provedor.
+**Implementação (Parte 1):** a porta é `port/out/CalendarProvider` e o adaptador é `integration/graph/GraphCalendarProvider`. Cada caixa volta como `LIVRE`, `OCUPADA` (compromisso `busy`, `tentative` ou `oof`) ou `INDETERMINADA` (erro do Graph ou caixa ausente na resposta; nunca é tratada como livre). Falhas do Graph: `401` vira `GraphSemAcessoException` (API `409`, entrar de novo); `429` espera o `Retry-After` (no máximo `app.graph.max-retry-after-seconds`, padrão 10 s; sem cabeçalho, 1 s), tenta uma vez mais e, persistindo, vira `GraphIndisponivelException` (API `503` com `Retry-After`); timeout de conexão (`app.graph.connect-timeout-ms`) ou de leitura (`app.graph.read-timeout-ms`) também vira `503`; `403` e `404` seguem como erro do Graph para quem chamou decidir.
+
+**Catálogo de salas:** `src/main/resources/salas.yaml` (importado em `application.yaml`) liga cada sala (id, nome, capacidade, localização, restrita) à sua caixa no Exchange e é lido por `service/CatalogoSalas`. Na subida são validados ids únicos e e-mails válidos e sem repetição; sala sem e-mail
+
+ fica indisponível sem impedir a aplicação de subir.
+
+O backend verifica a identidade da sessão, o perfil e o acesso à caixa.
+ A operação delegada do funcionário usa `Calendars.ReadWrite`. Cancelar pelo painel como terceiro requer autorização sobre a caixa do organizador validada pela TI. Documentar os DTOs e códigos HTTP da API em cada entrega, incluindo a diferença entre erro de acesso e falha temporária do provedor.
 
 ## Assistente de IA — Ollama (integrado ao produto)
 

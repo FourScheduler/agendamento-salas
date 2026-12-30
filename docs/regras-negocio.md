@@ -14,7 +14,7 @@ A busca recebe data, horário inicial, horário final (ou duração) e quantidad
 | Diretoria| Reunião Diretoria | até 4 pessoas            |
 | Tamboré  | Salas 01, 02 e 03 | até 5 pessoas            |
 | Comp     | Salas 01 a 04     | 5 pessoas ou mais        |
-| Restrito | Arena             | eventos (sem capacidade) |
+
 
 - Reuniões com mais de 10 pessoas podem integrar salas, conforme disponibilidade.
 - Entre Reunião Diretoria e Presidência, apenas Reunião Diretoria é reservável (até 4 pessoas),
@@ -27,10 +27,11 @@ A busca recebe data, horário inicial, horário final (ou duração) e quantidad
   A orientação vale para USER e ADMIN, sem bloquear a reserva.
 - A célula da sala na planta mostra a faixa de capacidade (`1-N` ou `1`); as regras de grupo ficam na
   nota da legenda.
-- A Arena é de eventos e não tem capacidade definida: não limita a quantidade de pessoas e não
-  aparece nas sugestões do assistente, assim como Reunião Diretoria. No mapa do usuário comum a Arena fica visível como sala restrita
-  não clicável (`Somente Facilities`); no modo administrativo é selecionável quando
-  livre. Somente o perfil `ADMIN` pode reservá-la — o backend responde `403` para usuário comum.
+- A Arena não é reservável por ninguém (nem `USER` nem `ADMIN`). É uma área fixa da planta, como RH,
+  Financeiro e Suporte: não tem caixa de e-mail, não consta do catálogo de salas e não aparece na busca,
+  na lista nem nas sugestões do assistente.
+
+
 
 ## Equipamentos
 
@@ -66,13 +67,15 @@ A tela `/agendamento-admin` é restrita a usuários com perfil `ADMIN` (guard de
 
 A tela administrativa usa o mesmo layout da tela comum (planta de salas + painel de resumo), sem assistente ou aviso visual de acesso restrito; o mapa fica mais próximo do cabeçalho. Em relação à tela comum:
 
-- Pode selecionar mais de uma sala por reserva, clicando em cada sala na planta; cada sala também pode ser removida individualmente pelo botão no resumo, desfazendo sua seleção na planta. A capacidade considerada é a soma das salas escolhidas (a Arena, sem capacidade, não limita as pessoas).
+- Pode selecionar mais de uma sala por reserva, clicando em cada sala na planta; cada sala também pode ser removida individualmente pelo botão no resumo, desfazendo sua seleção na planta. A capacidade considerada é a soma das salas escolhidas (sala sem capacidade definida não limita as pessoas)
+.
 - Pode agendar até o dia inteiro: a duração usa um stepper de 15 em 15 minutos, com mínimo de 15 min, do horário inicial até o fim do dia, com atalhos `15 min`, `30 min`, `45 min`, `1 h`, `1h30`, `2 h`, `4 h` e `Dia inteiro` (o limite de 120 minutos vale apenas para `USER`). Os atalhos respeitam o tempo restante no dia. Ao trocar o horário inicial, uma duração que passaria da meia-noite é reduzida para a última opção válida.
 - Pode escolher quem é o solicitante da reserva em outro usuário, pela busca de nome ou e-mail sobre
   `GET /api/usuarios`; por padrão o solicitante é o próprio administrador, que aparece uma única vez,
   como primeiro item da lista com o selo `(eu mesmo)` — buscando o próprio nome ele também é
   encontrado.
-- Pode reservar a Arena e Reunião Diretoria; o backend valida o perfil e recusa usuário comum com `403`.
+- Pode reservar a Reunião Diretoria (restrita ao `ADMIN`); o backend valida o perfil e recusa usuário comum com `403`.
+
 - A reserva fica com o solicitante escolhido como dono e aparece nos **Minhas reservas** dele — não nos do administrador que registrou (o log de auditoria continua gravando quem criou a reserva).
 
 ## Sessão e acesso
@@ -84,7 +87,8 @@ A tela administrativa usa o mesmo layout da tela comum (planta de salas + painel
 
 ## Reservas locais e integração com o Exchange
 
-Hoje a API registra a reserva e o solicitante no MySQL. As regras de capacidade, duração, acesso à Arena e seleção de salas também se aplicam ao fluxo integrado. Na etapa Microsoft, a reserva é organizada pelo funcionário no próprio calendário. A criação administrativa em nome de terceiros é uma evolução posterior.
+Hoje a API registra a reserva e o solicitante no MySQL. As regras de capacidade, duração, sala restrita e seleção de salas
+ também se aplicam ao fluxo integrado. Na etapa Microsoft, a reserva é organizada pelo funcionário no próprio calendário. A criação administrativa em nome de terceiros é uma evolução posterior.
 
 A disponibilidade pode mudar entre a seleção e o convite. Se outra pessoa reservar pelo Outlook, a planta deve refletir a ocupação na atualização seguinte. A aplicação só mostra uma sala como confirmada depois do aceite da caixa. Se a caixa recusar, informar qual sala recusou. Em seleção múltipla, acompanhar cada resposta até a decisão de produto para o aceite parcial.
 

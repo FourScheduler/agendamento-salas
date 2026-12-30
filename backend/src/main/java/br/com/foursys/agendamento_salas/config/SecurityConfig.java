@@ -69,14 +69,22 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, MicrosoftSsoController.INICIO, MicrosoftSsoController.RETORNO).permitAll()
                         .requestMatchers(HttpMethod.POST, MicrosoftSsoController.SESSAO).permitAll()
 
-                        // Busca de salas é pública; o cadastro de salas é restrito a ADMIN.
-                        .requestMatchers("/api/salas/disponiveis", "/api/salas/*").permitAll()
+                        // Busca de salas exige login (consulta o calendário com o token do usuário);
+                        // o cadastro de salas é restrito a ADMIN.
+                        .requestMatchers("/api/salas/disponiveis", "/api/salas/*").authenticated()
+
                         .requestMatchers("/api/salas/admin/criar").hasAnyRole("ADMIN")
+                        .requestMatchers("/api/graph/diagnostico/**").hasAnyRole("ADMIN", "USER")
+
                         .requestMatchers(HttpMethod.GET, "/api/usuarios").hasAnyRole("ADMIN")
+
                         .requestMatchers(HttpMethod.POST, "/api/usuarios").hasAnyRole("ADMIN")
-                        // Reservas e assistente ainda armazenam Usuario local; não usar identidade SSO como ID.
-                        .requestMatchers("/api/agendamento", "/api/agendamento/**", "/api/ollama/**")
+                        // Reservas usam o calendário Microsoft (login Microsoft) ou o fluxo local legado.
+                        .requestMatchers("/api/agendamento", "/api/agendamento/**").authenticated()
+                        // O assistente ainda armazena Usuario local; não usar identidade SSO como ID (Parte 4).
+                        .requestMatchers("/api/ollama/**")
                         .access((authentication, context) -> new AuthorizationDecision(
+
                                 authentication.get().isAuthenticated()
                                         && !(authentication.get().getPrincipal() instanceof MicrosoftPrincipal)))
                         .anyRequest().authenticated()
@@ -106,10 +114,11 @@ public class SecurityConfig {
         return (request, response, accessDeniedException) -> {
             var authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
             boolean microsoft = authentication != null && authentication.getPrincipal() instanceof MicrosoftPrincipal;
-            boolean fluxoLocal = request.getRequestURI().matches("/api/(agendamento(?:/.*)?|ollama(?:/.*)?)");
+            boolean assistente = request.getRequestURI().matches("/api/ollama(?:/.*)?");
             escreverErro(response, HttpServletResponse.SC_FORBIDDEN, 403,
-                    microsoft && fluxoLocal
-                            ? "Reservas e assistente aguardam integração com Microsoft Graph."
+                    microsoft && assistente
+                            ? "O assistente aguarda integração com Microsoft Graph."
+
                             : "O usuário não tem permissão para realizar essa ação.");
         };
 

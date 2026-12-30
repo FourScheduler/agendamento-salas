@@ -1,7 +1,10 @@
 package br.com.foursys.agendamento_salas.exception;
 
 import br.com.foursys.agendamento_salas.dto.response.ErrorResponse;
+import br.com.foursys.agendamento_salas.integration.graph.GraphIndisponivelException;
+import br.com.foursys.agendamento_salas.integration.graph.GraphSemAcessoException;
 import org.slf4j.Logger;
+
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,7 +55,21 @@ public class GlobalExceptionHandler {
 				.body(error);
 	}
 
+	@ExceptionHandler(AgendamentoInexistenteException.class)
+	public ResponseEntity<ErrorResponse> handleAgendamentoInexistente(
+			AgendamentoInexistenteException exception
+	) {
+		return ResponseEntity
+				.status(HttpStatus.NOT_FOUND)
+				.body(new ErrorResponse(
+						HttpStatus.NOT_FOUND.value(),
+						exception.getMessage(),
+						LocalDateTime.now()
+				));
+	}
+
 	@ExceptionHandler(SalaInexistenteException.class)
+
 	public ResponseEntity<ErrorResponse> handleSalaInexistente(
 			SalaInexistenteException exception
 	) {
@@ -189,7 +206,33 @@ public class GlobalExceptionHandler {
 				));
 	}
 
+	@ExceptionHandler(GraphSemAcessoException.class)
+	public ResponseEntity<ErrorResponse> handleGraphSemAcesso(GraphSemAcessoException exception) {
+		return ResponseEntity
+				.status(HttpStatus.CONFLICT)
+				.body(new ErrorResponse(
+						HttpStatus.CONFLICT.value(),
+						exception.getMessage(),
+						LocalDateTime.now()
+				));
+	}
+
+	@ExceptionHandler(GraphIndisponivelException.class)
+	public ResponseEntity<ErrorResponse> handleGraphIndisponivel(GraphIndisponivelException exception) {
+		log.warn("Calendário Microsoft indisponível: {}", exception.getMessage());
+		ResponseEntity.BodyBuilder resposta = ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE);
+		if (exception.getTentarNovamenteEmSegundos() != null) {
+			resposta.header("Retry-After", exception.getTentarNovamenteEmSegundos().toString());
+		}
+		return resposta.body(new ErrorResponse(
+				HttpStatus.SERVICE_UNAVAILABLE.value(),
+				exception.getMessage(),
+				LocalDateTime.now()
+		));
+	}
+
 	@ExceptionHandler(SalaIndisponivelException.class)
+
 	public ResponseEntity<ErrorResponse> handleSalaIndisponivel(
 			SalaIndisponivelException exception
 	){

@@ -34,8 +34,10 @@ describe('ListaSalas', () => {
     const fixture = montar([]);
     const lista = (fixture.nativeElement as HTMLElement).querySelectorAll('button');
 
-    // Inclui a Arena (id 9); no fluxo comum ela não chega à lista filtrada pelo mapa.
-    expect(lista.length).toBe(17);
+    // Inclui a Reunião Diretoria (id 10); no fluxo comum ela não chega à lista filtrada pelo mapa.
+
+    expect(lista.length).toBe(16);
+
   });
 
   it('should label the individual cabines in singular', () => {
@@ -48,13 +50,22 @@ describe('ListaSalas', () => {
   });
 
   it('should show "Eventos" for a room without capacity', () => {
-    const fixture = montar([{ id: 6 }]);
-    const arena = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button'),
-    ).find((item) => item.textContent?.includes('Arena'));
+    const fixture = TestBed.createComponent(ListaSalas);
+    const semLimite = { ...resolverEstados([{ id: 6 }])[0], nome: 'Sala Aberta', capacidade: null };
+    fixture.componentRef.setInput('salas', [semLimite]);
+    fixture.componentRef.setInput('selecionada', null);
+    fixture.detectChanges();
+    const item = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button');
 
-    expect(arena?.textContent).toContain('Eventos · sem limite de pessoas');
+    expect(item?.textContent).toContain('Eventos · sem limite de pessoas');
   });
+
+  it('should not list the Arena, which is not bookable', () => {
+    const fixture = montar([{ id: 9 }]);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Arena');
+  });
+
 
   it('should allow selecting only the available rooms', () => {
     const fixture = montar([{ id: 6 }]);

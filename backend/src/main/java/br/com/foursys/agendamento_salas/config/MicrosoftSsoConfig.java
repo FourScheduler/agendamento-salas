@@ -1,7 +1,10 @@
 package br.com.foursys.agendamento_salas.config;
 
 import br.com.foursys.agendamento_salas.controller.MicrosoftSsoController;
+import br.com.foursys.agendamento_salas.integration.graph.GraphAuthorizedClientRepository;
+import br.com.foursys.agendamento_salas.integration.graph.GraphTokenStore;
 import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,7 +14,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
-import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizedClientRepository;
+
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.web.SecurityFilterChain;
@@ -38,6 +41,8 @@ public class MicrosoftSsoConfig {
     SecurityFilterChain filtroMicrosoft(
             HttpSecurity http,
             MicrosoftSsoController controlador,
+            GraphTokenStore graphTokenStore,
+
             @Value("${app.entra.tenant-id}") String tenantId,
             @Value("${app.entra.client-id}") String clientId,
             @Value("${app.entra.client-secret}") String clientSecret,
@@ -54,7 +59,9 @@ public class MicrosoftSsoConfig {
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .clientSettings(ClientRegistration.ClientSettings.builder().requireProofKey(true).build())
                 .redirectUri(redirectUri.toString())
-                .scope("openid", "profile")
+                // Calendars.ReadWrite (delegada): agenda do próprio usuário. offline_access: refresh token.
+                .scope("openid", "profile", "Calendars.ReadWrite", "offline_access")
+
                 .authorizationUri(autoridade + "/oauth2/v2.0/authorize")
                 .tokenUri(autoridade + "/oauth2/v2.0/token")
                 .issuerUri(autoridade + "/v2.0")
@@ -71,7 +78,8 @@ public class MicrosoftSsoConfig {
                 .oauth2Login(login -> login
                         .loginPage("/login")
                         .clientRegistrationRepository(new InMemoryClientRegistrationRepository(entra))
-                        .authorizedClientRepository(new HttpSessionOAuth2AuthorizedClientRepository())
+                        .authorizedClientRepository(new GraphAuthorizedClientRepository(graphTokenStore))
+
                         .authorizationEndpoint(endpoint -> endpoint.baseUri(MicrosoftSsoController.BASE_AUTORIZACAO))
                         .redirectionEndpoint(endpoint -> endpoint.baseUri(MicrosoftSsoController.RETORNO))
                         .successHandler((request, response, auth) ->

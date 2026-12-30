@@ -8,6 +8,8 @@ import br.com.foursys.agendamento_salas.enums.StatusAgendamento;
 import br.com.foursys.agendamento_salas.security.AuthenticatedUser;
 import br.com.foursys.agendamento_salas.security.SecurityUtils;
 import br.com.foursys.agendamento_salas.service.AgendamentoService;
+import br.com.foursys.agendamento_salas.service.ReservaMicrosoftService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,8 @@ import static org.mockito.Mockito.when;
 class AgendamentoControllerTests {
 
     private AgendamentoService agendamentoService;
+    private ReservaMicrosoftService reservaMicrosoftService;
+
     private SecurityUtils securityUtils;
     private AgendamentoController agendamentoController;
 
@@ -34,7 +38,9 @@ class AgendamentoControllerTests {
     void setUp() {
         agendamentoService = mock(AgendamentoService.class);
         securityUtils = mock(SecurityUtils.class);
-        agendamentoController = new AgendamentoController(agendamentoService, securityUtils);
+        reservaMicrosoftService = mock(ReservaMicrosoftService.class);
+        agendamentoController = new AgendamentoController(agendamentoService, reservaMicrosoftService, securityUtils);
+
     }
 
     @Test
@@ -83,7 +89,8 @@ class AgendamentoControllerTests {
 
         when(agendamentoService.criar(request, 42L)).thenReturn(expected);
 
-        var response = agendamentoController.criar(request);
+        var response = agendamentoController.criar(request, null);
+
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(expected, response.getBody());
@@ -97,7 +104,8 @@ class AgendamentoControllerTests {
         List<AgendamentoResponse> expected = List.of(agendamentoResponse());
         when(agendamentoService.buscaAgendamentos(42L, false)).thenReturn(expected);
 
-        var response = agendamentoController.buscaAgendamentos(false);
+        var response = agendamentoController.buscaAgendamentos(false, null);
+
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expected, response.getBody());
@@ -111,7 +119,8 @@ class AgendamentoControllerTests {
         List<AgendamentoResponse> expected = List.of(agendamentoResponse());
         when(agendamentoService.buscaAgendamentos(7L, true)).thenReturn(expected);
 
-        var response = agendamentoController.buscaAgendamentos(true);
+        var response = agendamentoController.buscaAgendamentos(true, null);
+
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expected, response.getBody());
@@ -130,10 +139,11 @@ class AgendamentoControllerTests {
         )).thenReturn(expected);
 
         var response = agendamentoController.buscaFiltrada(
-                dataInicio, dataFinal, StatusAgendamento.CONFIRMADO, false
+                dataInicio, dataFinal, StatusAgendamento.CONFIRMADO, false, null
         );
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
+
         assertEquals(expected, response.getBody());
         verify(agendamentoService).buscaFiltrada(
                 42L, dataInicio, dataFinal, StatusAgendamento.CONFIRMADO, false
@@ -145,7 +155,8 @@ class AgendamentoControllerTests {
     void deveEncaminharCancelamentoParaOServico() {
         when(securityUtils.get()).thenReturn(new AuthenticatedUser(42L, "usuario@email.com"));
 
-        var response = agendamentoController.cancelarAgendamento(15L);
+        var response = agendamentoController.cancelarAgendamento("15", null);
+
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(agendamentoService).cancelarAgendamento(15L, 42L);
