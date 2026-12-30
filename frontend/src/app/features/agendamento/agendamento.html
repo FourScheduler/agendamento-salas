@@ -12,14 +12,8 @@
     <p class="campo__erro agendamento__aviso" role="alert">{{ falha }}</p>
   }
 
-  @if (auth.microsoft()) {
-    <p class="agendamento__aviso" role="status">
-      Acesso Microsoft ativo. O assistente aguarda a integração com Microsoft Graph.
-    </p>
-  }
-
-
   <div class="agendamento__corpo">
+
     <app-mapa-salas
 
       [salas]="salas()"
@@ -60,9 +54,8 @@
   </div>
 
 
-  @if (!auth.microsoft()) {
-    <app-assistente-ia [processarMensagem]="processarMensagemAssistente" />
-  }
+  <app-assistente-ia [processarMensagem]="processarMensagemAssistente" />
+
 
   @if (auth.exibirAvisoRegras()) {
     <app-aviso-regras-salas (fechado)="auth.fecharAvisoRegras(); titulo.focus()" />

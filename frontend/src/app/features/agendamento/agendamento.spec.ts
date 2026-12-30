@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { provideRouter } from '@angular/router';
+
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Agendamento } from './agendamento';
@@ -27,8 +30,9 @@ function proximaDataDeFimDeSemana(dia: 0 | 6): string {
 }
 
 async function entrarUsuarioComum(httpMock: HttpTestingController): Promise<void> {
-  const login = TestBed.inject(AuthService).entrar('usuario@teste.com', '123456');
-  httpMock.expectOne(`${environment.apiUrl}/auth/login`).flush('token-jwt-123');
+  const login = TestBed.inject(AuthService).concluirLoginMicrosoft();
+  httpMock.expectOne('/api/auth/sso/sessao').flush('token-jwt-123');
+
   await aguardarMicrotarefas();
   httpMock.expectOne(`${environment.apiUrl}/api/usuarios/me`).flush({
     id: 3,
@@ -39,7 +43,11 @@ async function entrarUsuarioComum(httpMock: HttpTestingController): Promise<void
   await login;
 }
 
+@Component({ template: '' })
+class RotaLoginTeste {}
+
 describe('Agendamento', () => {
+
   let httpMock: HttpTestingController;
 
   // O jsdom ainda não implementa a abertura modal nativa do navegador.
@@ -58,7 +66,9 @@ describe('Agendamento', () => {
     await TestBed.configureTestingModule({
       imports: [Agendamento],
       providers: [
+        provideRouter([{ path: 'login', component: RotaLoginTeste }]),
         provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])),
+
         provideHttpClientTesting(),
       ],
     }).compileComponents();
@@ -152,7 +162,8 @@ describe('Agendamento', () => {
     await fixture.whenStable();
   });
 
-  it('mostra o resumo no login Microsoft sem o assistente', async () => {
+  it('mostra o resumo e o assistente no login Microsoft', async () => {
+
 
     localStorage.setItem('fourscheduler.token', 'token-microsoft');
     localStorage.setItem('fourscheduler.origem', 'microsoft');
@@ -167,8 +178,10 @@ describe('Agendamento', () => {
 
     expect(pagina.querySelector('.resumo__salaNome')?.textContent).toBe('Sala 02');
     expect(pagina.querySelector<HTMLButtonElement>('.resumo__confirmar')?.disabled).toBe(false);
-    expect(pagina.querySelector('app-assistente-ia')).toBeNull();
+    expect(pagina.querySelector('app-assistente-ia')).not.toBeNull();
+    expect(pagina.textContent).not.toContain('aguarda a integração');
   });
+
 
 
   it('permite ao USER retirar a sala pelo X e mantém os filtros para a próxima escolha', async () => {
@@ -577,18 +590,21 @@ describe('Agendamento', () => {
     });
 
     chamada.flush({
-      id: 1,
+      id: 'evento-exchange-1',
       sala: { id: 2, nome: 'Sala 02' },
       inicio: `${fixture.componentInstance.horaInicio()}:00`,
+
       fim: '15:00:00',
       status: 'CONFIRMADO',
       solicitante: { id: 3, nome: 'Usuario Teste Um', email: 'usuario@teste.com' },
-      agendamentos: [{ id: 1, sala: { id: 2, nome: 'Sala 02' } }],
+      agendamentos: [{ id: 'evento-exchange-1', sala: { id: 2, nome: 'Sala 02' } }],
+
     });
 
     const texto = await promessa;
     expect(texto).toContain('Reserva confirmada para Sala 02');
-    expect(texto).toContain('nº 1 · CONFIRMADO');
+    expect(texto).not.toContain('evento-exchange-1');
+
     const [ano, mes, dia] = fixture.componentInstance.data().split('-');
     expect(TestBed.inject(ToastService).toasts()[0]).toEqual({
       id: expect.any(Number),
@@ -622,8 +638,9 @@ describe('Agendamento', () => {
     expect(chamada.request.body).toMatchObject({ data: '2099-10-27', qntdPessoas: 5 });
 
     chamada.flush({
-      id: 1,
+      id: 'evento-exchange-2',
       sala: { id: 6, nome: 'Componivel 02' },
+
       inicio: '09:00:00',
       fim: '10:00:00',
       status: 'CONFIRMADO',
@@ -652,8 +669,9 @@ describe('Agendamento', () => {
 
     const promessa = fixture.componentInstance.confirmarReserva();
     httpMock.expectOne(`${environment.apiUrl}/api/agendamento`).flush({
-      id: 1,
+      id: 'evento-exchange-3',
       inicio: `${fixture.componentInstance.horaInicio()}:00`,
+
       fim: '15:00:00',
       status: 'CONFIRMADO',
       solicitante: null,

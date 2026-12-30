@@ -1,0 +1,69 @@
+[90mstderr[2m | src/app/features/agendamento/agendamento.spec.ts
+[22m[39mERROR TypeError: this.dialogo(...).nativeElement.showModal is not a function
+    at C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/src/app/shared/aviso-regras-salas/aviso-regras-salas.ts:24:56
+    at [90mfile:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:4437:27
+    at AfterRenderImpl.maybeTrace [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:4494:75[90m)[39m
+    at [90mfile:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:4435:78
+    at NoopNgZone.runOutsideAngular [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_effect-chunk2.mjs:2576:12[90m)[39m
+    at AfterRenderImpl.execute [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:4435:49[90m)[39m
+    at AfterRenderManager.execute [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:4398:16[90m)[39m
+    at ApplicationRef.synchronizeOnce [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:12507:31[90m)[39m
+    at ApplicationRef.synchronize [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:12466:14[90m)[39m
+    at ApplicationRef.tickImpl [90m(file:///C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend/[39mnode_modules/[4m@angular[24m/core/fesm2022/_debug_node-chunk.mjs:12441:12[90m)[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould create the reservation when authenticated and refresh the map
+[31m[1mAssertionError[22m: expected 'Reserva confirmada para Sala 02 em 20…' to contain 'nº 1 · CONFIRMADO'[39m
+
+Expected: [32m"nº 1 · CONFIRMADO"[39m
+Received: [31m"Reserva confirmada para Sala 02 em 2026-12-30, das 09:00 às 10:00."[39m
+
+[36m [2m❯[22m src/app/features/agendamento/agendamento.spec.ts:[2m604:19[22m[39m
+    [90m602|[39m     [35mconst[39m texto [33m=[39m [35mawait[39m promessa[33m;[39m
+    [90m603|[39m     [34mexpect[39m(texto)[33m.[39m[34mtoContain[39m([32m'Reserva confirmada para Sala 02'[39m)[33m;[39m
+    [90m604|[39m     [34mexpect[39m(texto)[33m.[39m[34mtoContain[39m([32m'nº 1 · CONFIRMADO'[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m605|[39m     const [ano, mes, dia] = fixture.componentInstance.data().split('-'…
+    [90m606|[39m     [34mexpect[39m([33mTestBed[39m[33m.[39m[34minject[39m([33mToastService[39m)[33m.[39m[34mtoasts[39m()[[34m0[39m])[33m.[39m[34mtoEqual[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould create the reservation when authenticated and refresh the map
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould reset the date to today and the people count to 1 after confirming
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould confirm using the selected room when the response has no room details
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould ask for login in the assistant when unauthenticated
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould interpret, suggest rooms and confirm through the conversation
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould show a friendly message when the conversation backend fails
+[31m[1mError[22m: Expected no open requests, found 2: GET http://localhost:8080/api/salas/ocupacoes?data=2026-12-30, GET http://localhost:8080/api/salas/disponiveis?data=2026-12-30&horaInicio=09:00&horaFim=10:00&qntdPessoas=1[39m
+[90m [2m❯[22m HttpClientTestingBackend.verify ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:[2m147:12[22m[39m
+[36m [2m❯[22m src/app/features/agendamento/agendamento.spec.ts:[2m81:14[22m[39m
+    [90m 79|[39m   [34mafterEach[39m(() [33m=>[39m {
+    [90m 80|[39m     vi[33m.[39m[34museRealTimers[39m()[33m;[39m
+    [90m 81|[39m     httpMock[33m.[39m[34mverify[39m()[33m;[39m
+    [90m   |[39m              [31m^[39m
+    [90m 82|[39m     window[33m.[39mlocalStorage[33m.[39m[34mclear[39m()[33m;[39m
+    [90m 83|[39m     window[33m.[39msessionStorage[33m.[39m[34mclear[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould reset the date to today and the people count to 1 after confirming
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould confirm using the selected room when the response has no room details
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould ask for login in the assistant when unauthenticated
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould interpret, suggest rooms and confirm through the conversation
+[41m[1m FAIL [22m[49m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts[2m > [22mAgendamento[2m > [22mshould show a friendly message when the conversation backend fails
+[31m[1mError[22m: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.[39m
+[90m [2m❯[22m TestBedImpl.assertNotInstantiated ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:[2m736:12[22m[39m
+[90m [2m❯[22m assertNotInstantiated ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:[2m562:9[22m[39m
+[90m [2m❯[22m configureTestingModule ../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:[2m319:32[22m[39m
+[36m [2m❯[22m src/app/features/agendamento/agendamento.spec.ts:[2m66:19[22m[39m
+    [90m 64|[39m     window[33m.[39mlocalStorage[33m.[39m[34mclear[39m()[33m;[39m
+    [90m 65|[39m     window[33m.[39msessionStorage[33m.[39m[34mclear[39m()[33m;[39m
+    [90m 66|[39m     [35mawait[39m [33mTestBed[39m[33m.[39m[34mconfigureTestingModule[39m({
+    [90m   |[39m                   [31m^[39m
+    [90m 67|[39m       imports[33m:[39m [[33mAgendamento[39m][33m,[39m
+    [90m 68|[39m       providers[33m:[39m [
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+

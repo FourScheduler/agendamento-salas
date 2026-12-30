@@ -58,69 +58,14 @@
       </div>
     </div>
   } @else {
-    <button class="topbar__entrar" type="button" (click)="abrirModal()">Entrar</button>
+    <button class="topbar__entrar" type="button" (click)="abrirLogin()">Entrar com a Microsoft</button>
+
   }
 </header>
 }
 
 
-@if (modalAberto()) {
-  <div class="login-overlay" (click)="fecharModal()" (keydown.escape)="fecharModal()">
-    <div
-      class="login-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="login-titulo"
-      (click)="$event.stopPropagation()"
-    >
-      <h2 class="login-modal__titulo" id="login-titulo">Entrar com e-mail e senha</h2>
 
-      <p class="login-modal__ajuda">
-        Acesso temporário para testes.
 
-      </p>
 
-      <form class="login-modal__form" (submit)="$event.preventDefault(); entrar()">
-        <label class="login-modal__campo" for="login-email">
-          <span class="campo__rotulo">E-mail</span>
-          <input
-            #campoEmail
-            id="login-email"
-            name="email"
-            class="login-modal__entrada"
-            type="email"
-            autocomplete="email"
-            [value]="emailDigitado()"
-            (input)="emailDigitado.set(campoEmail.value)"
-          />
-        </label>
 
-        <label class="login-modal__campo" for="login-senha">
-          <span class="campo__rotulo">Senha</span>
-          <input
-            id="login-senha"
-            name="senha"
-            class="login-modal__entrada"
-            type="password"
-            autocomplete="current-password"
-            [value]="senhaDigitada()"
-            (input)="senhaDigitada.set($any($event.target).value)"
-          />
-        </label>
-
-        <div class="login-modal__acoes">
-          <button class="login-modal__cancelar" type="button" (click)="fecharModal()">
-            Cancelar
-          </button>
-          <button class="botao login-modal__entrar" type="submit" [disabled]="entrando()">
-            {{ entrando() ? 'Entrando...' : 'Entrar' }}
-          </button>
-        </div>
-
-        @if (erroLogin(); as falha) {
-          <p class="login-modal__erro campo__erro" role="alert">{{ falha }}</p>
-        }
-      </form>
-    </div>
-  </div>
-}

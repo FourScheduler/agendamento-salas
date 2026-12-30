@@ -9,27 +9,17 @@ spring:
     import: optional:file:.env[.properties],classpath:salas.yaml
 
 
-  datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fourscheduler}?createDatabaseIfNotExist=true&serverTimezone=America/Sao_Paulo
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    open-in-view: false
-
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
 
 app:
   cors:
     allowed-origins: http://localhost:4200
   jwt:
     secret: ${JWT_SECRET}
+    # Sessao fixa por perfil, sem renovacao: usuario comum 1 h, administrador 8 h.
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    admin-expiration-seconds: ${JWT_ADMIN_EXPIRATION_SECONDS:28800}
+
   # Login Microsoft (Entra ID). Redirect URI do tipo Web cadastrada no aplicativo de Salas.
   entra:
     enabled: ${ENTRA_ENABLED:false}
@@ -37,14 +27,27 @@ app:
     client-id: ${ENTRA_CLIENT_ID:}
     client-secret: ${ENTRA_CLIENT_SECRET:}
     redirect-uri: ${ENTRA_REDIRECT_URI:http://localhost:4200/api/auth/sso/retorno/microsoft}
-  # Microsoft Graph (agenda/Exchange). O endpoint de diagnóstico é temporário e fica desligado por padrão.
+  # Microsoft Graph (agenda/Exchange).
+
   graph:
     base-url: https://graph.microsoft.com/v1.0
     connect-timeout-ms: 5000
     read-timeout-ms: 15000
     # Maior espera aceita pelo cabeçalho Retry-After (HTTP 429) antes de responder 503 ao usuário.
     max-retry-after-seconds: 10
-    diagnostico-enabled: ${GRAPH_DIAGNOSTICO_ENABLED:false}
+
+    # Onde guardar o token do Graph: "memoria" (some ao reiniciar) ou "arquivo" (cifrado, sobrevive a reinicio).
+    token-store: ${GRAPH_TOKEN_STORE:memoria}
+    token-pasta: ${GRAPH_TOKEN_PASTA:./dados/graph-tokens}
+    # 32 bytes em Base64 (openssl rand -base64 32). Obrigatorio com token-store=arquivo.
+    token-chave: ${GRAPH_TOKEN_CHAVE:}
+    token-validade-dias: ${GRAPH_TOKEN_VALIDADE_DIAS:90}
+
+  # Conversa do assistente: fica so na memoria e vence depois deste tempo sem uso.
+  assistente:
+    conversa-minutos: ${ASSISTENTE_CONVERSA_MINUTOS:30}
+
+
 
 
 

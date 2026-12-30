@@ -96,7 +96,9 @@ public interface CalendarProvider {
             LocalDateTime fim,
             boolean cancelado,
             LocalDateTime criadoEm,
-            List<Convidado> convidados
+            List<Convidado> convidados,
+            String transactionId
+
     ) {
 
         /** Lê o JSON do Graph ({@code id, subject, start, end, isCancelled, createdDateTime, attendees}). */
@@ -125,7 +127,9 @@ public interface CalendarProvider {
                     horario(json.get("end")),
                     Boolean.TRUE.equals(json.get("isCancelled")),
                     json.get("createdDateTime") instanceof String c ? instante(c) : null,
-                    convidados);
+                    convidados,
+                    json.get("transactionId") instanceof String id ? id : null);
+
         }
 
         private static LocalDateTime horario(Object dateTimeTimeZone) {

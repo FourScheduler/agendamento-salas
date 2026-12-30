@@ -1,8 +1,6 @@
 package br.com.foursys.agendamento_salas.controller;
 
-import br.com.foursys.agendamento_salas.domain.Usuario;
-import br.com.foursys.agendamento_salas.enums.PerfilUsuario;
-import br.com.foursys.agendamento_salas.port.out.UsuarioRepositoryPort;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
@@ -54,7 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.entra.client-secret=segredo-de-teste"
 })
 @AutoConfigureMockMvc
-@Transactional
+
 class MicrosoftSsoTests {
 
     private static final String TENANT = "8f3cafe0-bbf4-49a1-b476-76d5e343c5bc";
@@ -69,8 +67,7 @@ class MicrosoftSsoTests {
 
     @Autowired
     private MicrosoftSsoController controlador;
-    @Autowired
-    private UsuarioRepositoryPort usuarios;
+
 
     @Test
     void iniciaNoTenantComRedirectUriDaPorta4200ComPkceEExigeOEstadoDaMesmaSessao() throws Exception {
@@ -122,10 +119,16 @@ class MicrosoftSsoTests {
                 .andExpect(jsonPath("$.perfilUsuario").value("USER"))
                 .andExpect(jsonPath("$.id").doesNotExist());
         mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/graph/diagnostico/disponibilidade")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isNotFound());
+
         mvc.perform(post("/api/salas/admin/criar").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isNotFound());
+
         mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden())
@@ -134,28 +137,21 @@ class MicrosoftSsoTests {
         mvc.perform(get("/api/agendamento/busca").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
-        // O assistente segue bloqueado para o login Microsoft até a Parte 4.
+        // O assistente é liberado ao login Microsoft: sem conversa na memória, a resposta é "não encontrada".
         mvc.perform(get("/api/ollama/1/interpretar?mensagem=teste")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value("O assistente aguarda integração com Microsoft Graph."));
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/agendamento/conversas").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.conversaId").isNumber());
+
 
 
         mvc.perform(post(SESSAO).session(sessao).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
     }
 
-    @Test
-    void emailCoincidenteNaoConcedePerfilDoCadastroLocal() throws Exception {
-        criarUsuario(false);
-        String token = mvc.perform(post(SESSAO).session(simularIdentidadeValidada(TENANT, List.of()))
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        mvc.perform(get("/api/usuarios/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(jsonPath("$.perfilUsuario").value("USER"))
-                .andExpect(jsonPath("$.id").doesNotExist());
-        verificarDisponibilidade(token, 400);
-    }
+
 
     @Test
     void appRoleAdminAutorizaAdministracaoEReservasNoCalendarioMasNaoListaDeTodos() throws Exception {
@@ -167,7 +163,8 @@ class MicrosoftSsoTests {
         mvc.perform(get("/api/usuarios/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(jsonPath("$.perfilUsuario").value("ADMIN"));
         mvc.perform(get("/api/usuarios").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isOk());
+                .andExpect(status().isNotFound());
+
         // Só se enxerga a própria agenda: a lista de todos os usuários não existe sem banco.
         mvc.perform(get("/api/agendamento/busca?todosUsuarios=true")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
@@ -204,18 +201,7 @@ class MicrosoftSsoTests {
                 .andExpect(content().string(""));
     }
 
-    private void criarUsuario(boolean vinculado) {
-        Usuario usuario = new Usuario();
-        usuario.setNome("Lucas");
-        usuario.setEmail(EMAIL);
-        usuario.setPassword("hash-de-teste");
-        usuario.setPerfilUsuario(PerfilUsuario.ADMIN);
-        if (vinculado) {
-            usuario.setMicrosoftTenantId(TENANT);
-            usuario.setMicrosoftObjectId(OBJECT_ID);
-        }
-        usuarios.salvar(usuario);
-    }
+
 
     private MockHttpSession simularIdentidadeValidada(String tenant, List<String> roles) {
 

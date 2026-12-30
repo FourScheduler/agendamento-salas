@@ -36,23 +36,20 @@ import java.util.UUID;
 @ConditionalOnProperty(name = "app.entra.enabled", havingValue = "true")
 public class MicrosoftSsoConfig {
 
+    /** Registro do aplicativo no Entra. É um bean para o armazenamento de tokens também poder usá-lo. */
     @Bean
-    @Order(1)
-    SecurityFilterChain filtroMicrosoft(
-            HttpSecurity http,
-            MicrosoftSsoController controlador,
-            GraphTokenStore graphTokenStore,
-
+    ClientRegistration registroEntra(
             @Value("${app.entra.tenant-id}") String tenantId,
             @Value("${app.entra.client-id}") String clientId,
             @Value("${app.entra.client-secret}") String clientSecret,
             @Value("${app.entra.redirect-uri}") URI redirectUri
-    ) throws Exception {
+    ) {
         Assert.hasText(clientSecret, "Defina ENTRA_CLIENT_SECRET para habilitar o login Microsoft.");
         String tenant = UUID.fromString(tenantId).toString();
         validarRedirectUri(redirectUri);
         String autoridade = "https://login.microsoftonline.com/" + tenant;
-        ClientRegistration entra = ClientRegistration.withRegistrationId(MicrosoftSsoController.REGISTRO)
+        return ClientRegistration.withRegistrationId(MicrosoftSsoController.REGISTRO)
+
                 .clientId(UUID.fromString(clientId).toString())
                 .clientSecret(clientSecret)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
@@ -67,8 +64,21 @@ public class MicrosoftSsoConfig {
                 .issuerUri(autoridade + "/v2.0")
                 .jwkSetUri(autoridade + "/discovery/v2.0/keys")
                 .build();
+    }
+
+    @Bean
+    @Order(1)
+    SecurityFilterChain filtroMicrosoft(
+            HttpSecurity http,
+            MicrosoftSsoController controlador,
+            GraphTokenStore graphTokenStore,
+            ClientRegistration entra,
+            @Value("${app.entra.tenant-id}") String tenantId
+    ) throws Exception {
+        String tenant = UUID.fromString(tenantId).toString();
 
         return http
+
                 .securityMatcher(MicrosoftSsoController.INICIO, MicrosoftSsoController.RETORNO)
                 .authorizeHttpRequests(requisicoes -> requisicoes.anyRequest().permitAll())
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))

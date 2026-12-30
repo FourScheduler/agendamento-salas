@@ -70,25 +70,31 @@ A tela administrativa usa o mesmo layout da tela comum (planta de salas + painel
 - Pode selecionar mais de uma sala por reserva, clicando em cada sala na planta; cada sala também pode ser removida individualmente pelo botão no resumo, desfazendo sua seleção na planta. A capacidade considerada é a soma das salas escolhidas (sala sem capacidade definida não limita as pessoas)
 .
 - Pode agendar até o dia inteiro: a duração usa um stepper de 15 em 15 minutos, com mínimo de 15 min, do horário inicial até o fim do dia, com atalhos `15 min`, `30 min`, `45 min`, `1 h`, `1h30`, `2 h`, `4 h` e `Dia inteiro` (o limite de 120 minutos vale apenas para `USER`). Os atalhos respeitam o tempo restante no dia. Ao trocar o horário inicial, uma duração que passaria da meia-noite é reduzida para a última opção válida.
-- Pode escolher quem é o solicitante da reserva em outro usuário, pela busca de nome ou e-mail sobre
-  `GET /api/usuarios`; por padrão o solicitante é o próprio administrador, que aparece uma única vez,
-  como primeiro item da lista com o selo `(eu mesmo)` — buscando o próprio nome ele também é
-  encontrado.
+- A reserva é sempre organizada pelo próprio usuário Microsoft autenticado; não há busca de usuários cadastrados para reservar em nome de terceiros.
+
 - Pode reservar a Reunião Diretoria (restrita ao `ADMIN`); o backend valida o perfil e recusa usuário comum com `403`.
 
-- A reserva fica com o solicitante escolhido como dono e aparece nos **Minhas reservas** dele — não nos do administrador que registrou (o log de auditoria continua gravando quem criou a reserva).
+- A reserva aparece em **Minhas reservas** do organizador; o backend registra criação e cancelamento em logs com a identidade Microsoft e o ID do evento.
+
 
 ## Sessão e acesso
 
+- A sessão da aplicação tem prazo fixo, sem renovação: `USER` 1 hora (`JWT_EXPIRATION_SECONDS=3600`) e `ADMIN` 8 horas (`JWT_ADMIN_EXPIRATION_SECONDS=28800`). Ao receber `401` da API após expirar, o frontend encerra a sessão e abre o SSO.
+
+- O token que permite ao backend consultar o calendário Microsoft é separado da sessão da aplicação; a validade do refresh token não estende a sessão do usuário.
+- O assistente na tela comum usa a identidade Microsoft. A conversa pertence ao usuário que a iniciou e vence após 30 minutos sem uso; desaparece ao reiniciar o backend e, após confirmar uma reserva, é removida. A busca usa o calendário e não sugere sala restrita a `USER`.
+
 - As telas de agendamento (`/agendamento` e `/agendamento-admin`) só abrem com sessão ativa; sem login, o guard de rota devolve o usuário ao portal.
-- O login (e-mail e senha) pela topbar **permanece na página** em que o usuário está; quem decide o destino é o acesso do portal: com sessão, o clique em **Agendamento de Salas** leva à tela do perfil; sem sessão, abre o login e segue para a tela do perfil após autenticar.
+
+- O acesso do portal encaminha à tela do perfil. Sem sessão, solicita SSO Microsoft antes de abrir o agendamento; o acesso pela topbar preserva o destino atual.
+
 - O botão **Sair** encerra a sessão e redireciona para o portal.
 - Em **Minhas reservas**, o botão de voltar segue o perfil: `ADMIN` volta para `/agendamento-admin` e `USER` para `/agendamento`.
 
-## Reservas locais e integração com o Exchange
+## Reservas no Exchange
 
-Hoje a API registra a reserva e o solicitante no MySQL. As regras de capacidade, duração, sala restrita e seleção de salas
- também se aplicam ao fluxo integrado. Na etapa Microsoft, a reserva é organizada pelo funcionário no próprio calendário. A criação administrativa em nome de terceiros é uma evolução posterior.
+A API mantém as reservas no calendário Exchange do próprio funcionário. As regras de capacidade, duração, sala restrita e seleção de salas são aplicadas antes de criar o evento. Reservar em nome de terceiros não é suportado.
+
 
 A disponibilidade pode mudar entre a seleção e o convite. Se outra pessoa reservar pelo Outlook, a planta deve refletir a ocupação na atualização seguinte. A aplicação só mostra uma sala como confirmada depois do aceite da caixa. Se a caixa recusar, informar qual sala recusou. Em seleção múltipla, acompanhar cada resposta até a decisão de produto para o aceite parcial.
 

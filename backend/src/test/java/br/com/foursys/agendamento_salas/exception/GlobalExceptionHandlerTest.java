@@ -21,13 +21,7 @@ class GlobalExceptionHandlerTest {
         assertNotNull(response.getBody().timestamp());
     }
 
-    @Test
-    void deveConverterUsuarioInexistenteEmBadRequest() {
-        var response = handler.handleUsuarioInexistente(new UsuarioInexistenteException());
 
-        assertEquals(400, response.getStatusCode().value());
-        assertEquals("Usuario não encontrado", response.getBody().message());
-    }
 
     @Test
     void deveConverterSalaInexistenteEmNotFound() {
@@ -37,13 +31,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("Sala não encontrada", response.getBody().message());
     }
 
-    @Test
-    void deveConverterSalaDuplicadaEmConflict() {
-        var response = handler.handleSalaJaExiste(new SalaJaExisteException());
 
-        assertEquals(409, response.getStatusCode().value());
-        assertEquals("A sala já existe", response.getBody().message());
-    }
 
     @Test
     void deveConverterParametroInvalidoEmNotFound() {
@@ -80,17 +68,7 @@ class GlobalExceptionHandlerTest {
         assertNotNull(response.getBody().timestamp());
     }
 
-    @Test
-    void deveConverterCredenciaisInvalidasEmUnauthorized() {
-        var response = handler.handleCredenciaisInvalidas(
-                new org.springframework.security.authentication.BadCredentialsException("bad")
-        );
 
-        assertEquals(401, response.getStatusCode().value());
-        assertEquals(401, response.getBody().status());
-        assertEquals("E-mail ou senha inválidos.", response.getBody().message());
-        assertNotNull(response.getBody().timestamp());
-    }
 
     @Test
     void deveConverterHorarioInvalidoEmBadRequest() {

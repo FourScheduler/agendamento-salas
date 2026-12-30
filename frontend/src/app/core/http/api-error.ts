@@ -1,6 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Injector, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ApiError, ErroResposta } from '../models/api.models';
+import { AuthService } from '../services/auth.service';
+
 
 const MENSAGENS_PADRAO: Record<number, string> = {
   0: 'Não foi possível conectar ao servidor.',
@@ -25,7 +28,8 @@ export function paraApiError(erro: unknown): ApiError {
 }
 
 /**
- * Endpoints com responseType 'text' (ex.: /auth/login) recebem o corpo de erro
+ * Endpoints com responseType 'text' (ex.: /auth/sso/sessao) recebem o corpo de erro
+
  * como string; converte o JSON para objeto antes de validar o formato padrão.
  */
 function corpoEmJson(corpo: unknown): unknown {
@@ -39,8 +43,34 @@ function corpoEmJson(corpo: unknown): unknown {
   }
 }
 
-export const apiErrorInterceptor: HttpInterceptorFn = (requisicao, proximo) =>
-  proximo(requisicao).pipe(catchError((erro) => throwError(() => paraApiError(erro))));
+/** O 401 da troca SSO não significa que a sessão atual venceu. */
+const URLS_DE_LOGIN = ['/auth/sso/sessao'];
+
+
+/**
+ * Converte os erros para o modelo da aplicação. Quando a API recusa o token (401) de uma
+ * sessão aberta — a sessão tem duração fixa por perfil —, encerra a sessão e abre o login.
+ */
+export const apiErrorInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
+  const injetor = inject(Injector);
+  return proximo(requisicao).pipe(
+    catchError((erro) => {
+      const sessaoVencida =
+        erro instanceof HttpErrorResponse &&
+        erro.status === 401 &&
+        !URLS_DE_LOGIN.some((fim) => requisicao.url.includes(fim));
+      if (sessaoVencida) {
+        const auth = injetor.get(AuthService);
+        if (auth.autenticado()) {
+          auth.sair();
+          auth.abrirLogin();
+        }
+      }
+      return throwError(() => paraApiError(erro));
+    }),
+  );
+};
+
 
 function ehErroResposta(corpo: unknown): corpo is ErroResposta {
   if (typeof corpo !== 'object' || corpo === null) {

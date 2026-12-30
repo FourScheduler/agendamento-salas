@@ -7,8 +7,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * Reserva lida do calendário Microsoft. Mesmo formato de {@link AgendamentoResponse}, mas o {@code id}
- * é o texto opaco do evento no Exchange. Uma reserva de várias salas é um único evento: aparece uma vez
+ * Reserva lida do calendário Microsoft. O {@code id} é o texto opaco do evento no Exchange.
+ * Uma reserva de várias salas é um único evento: aparece uma vez
+
  * por sala, todas com o mesmo {@code id}.
  *
  * <p>{@code qntdPessoas} fica nulo: o Exchange não guarda a quantidade de pessoas.

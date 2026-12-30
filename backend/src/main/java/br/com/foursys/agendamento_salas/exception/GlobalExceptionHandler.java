@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.security.authentication.BadCredentialsException;
+
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,20 +40,7 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.internalServerError().body(new ErrorResponse(500, "Erro interno inesperado.", LocalDateTime.now()));
 	}
 
-	@ExceptionHandler(UsuarioInexistenteException.class)
-	public ResponseEntity<ErrorResponse> handleUsuarioInexistente(
-			UsuarioInexistenteException exception
-	){
-		ErrorResponse error = new ErrorResponse(
-				HttpStatus.BAD_REQUEST.value(),
-				exception.getMessage(),
-				LocalDateTime.now()
-		);
 
-		return ResponseEntity
-				.status(HttpStatus.BAD_REQUEST)
-				.body(error);
-	}
 
 	@ExceptionHandler(AgendamentoInexistenteException.class)
 	public ResponseEntity<ErrorResponse> handleAgendamentoInexistente(
@@ -95,18 +82,7 @@ public class GlobalExceptionHandler {
 				));
 	}
 
-	@ExceptionHandler(SalaJaExisteException.class)
-	public ResponseEntity<ErrorResponse> handleSalaJaExiste(
-			SalaJaExisteException exception
-	) {
-		return ResponseEntity
-				.status(HttpStatus.CONFLICT)
-				.body(new ErrorResponse(
-						HttpStatus.CONFLICT.value(),
-						exception.getMessage(),
-						LocalDateTime.now()
-				));
-	}
+
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ErrorResponse> handleParametroInexistente() {
@@ -165,32 +141,7 @@ public class GlobalExceptionHandler {
 				));
 	}
 
-	/** E-mail ou senha incorretos no `POST /auth/login`; a mensagem não revela qual campo falhou. */
-	@ExceptionHandler(BadCredentialsException.class)
-	public ResponseEntity<ErrorResponse> handleCredenciaisInvalidas(
-			BadCredentialsException exception
-	) {
-		return ResponseEntity
-				.status(HttpStatus.UNAUTHORIZED)
-				.body(new ErrorResponse(
-						HttpStatus.UNAUTHORIZED.value(),
-						"E-mail ou senha inválidos.",
-						LocalDateTime.now()
-				));
-	}
 
-	@ExceptionHandler(UsuarioJaExisteException.class)
-	public ResponseEntity<ErrorResponse> handleUsuarioJaExiste(
-			UsuarioJaExisteException exception
-	) {
-		return ResponseEntity
-				.status(HttpStatus.CONFLICT)
-				.body(new ErrorResponse(
-						HttpStatus.CONFLICT.value(),
-						exception.getMessage(),
-						LocalDateTime.now()
-				));
-	}
 
 	@ExceptionHandler(InterpretacaoIaException.class)
 	public ResponseEntity<ErrorResponse> handleInterpretacaoIa(

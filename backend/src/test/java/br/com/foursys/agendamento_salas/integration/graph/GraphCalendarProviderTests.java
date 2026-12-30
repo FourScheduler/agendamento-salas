@@ -58,7 +58,8 @@ class GraphCalendarProviderTests {
 
     @BeforeEach
     void preparar() {
-        store = new GraphTokenStore();
+        store = new MemoriaGraphTokenStore();
+
         RestClient.Builder builder = RestClient.builder();
         servidor = MockRestServiceServer.bindTo(builder).build();
         provedor = new GraphCalendarProvider(store, builder, BASE, Duration.ofSeconds(10), pausas::add);
@@ -308,7 +309,8 @@ class GraphCalendarProviderTests {
     @Test
     void http404SegueSemTraducaoAoConsultarEventoInexistente() {
         comTokenValido();
-        servidor.expect(requestTo(BASE + "/me/events/evt-x?$select=id,subject,start,end,attendees,isCancelled"))
+        servidor.expect(requestTo(BASE + "/me/events/evt-x?$select=id,subject,start,end,attendees,isCancelled,transactionId"))
+
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
         assertThatThrownBy(() -> provedor.consultarEvento(usuario, "evt-x"))
@@ -428,7 +430,8 @@ class GraphCalendarProviderTests {
     @Test
     void consultaOEventoParaVerSeASalaAceitou() {
         comTokenValido();
-        servidor.expect(requestTo(BASE + "/me/events/evt-1?$select=id,subject,start,end,attendees,isCancelled"))
+        servidor.expect(requestTo(BASE + "/me/events/evt-1?$select=id,subject,start,end,attendees,isCancelled,transactionId"))
+
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("Authorization", "Bearer token-do-lucas"))
                 .andRespond(withSuccess(
@@ -444,7 +447,8 @@ class GraphCalendarProviderTests {
     @Test
     void idRealDeEventoComIgualNoFinalChegaAoGraphCodificadoSemAlteracao() {
         comTokenValido();
-        servidor.expect(requestTo(BASE + "/me/events/AAMkAGI2-Teste_abc%3D?$select=id,subject,start,end,attendees,isCancelled"))
+        servidor.expect(requestTo(BASE + "/me/events/AAMkAGI2-Teste_abc%3D?$select=id,subject,start,end,attendees,isCancelled,transactionId"))
+
                 .andRespond(withSuccess("{\"id\":\"x\"}", MediaType.APPLICATION_JSON));
 
         provedor.consultarEvento(usuario, "AAMkAGI2-Teste_abc=");

@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { provideRouter } from '@angular/router';
+
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AgendamentoAdmin } from './agendamento-admin';
@@ -13,10 +16,11 @@ function aguardarMicrotarefas(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-/** Entra como administrador pelo login real, o caminho da tela admin. */
+/** Entra como administrador pelo SSO Microsoft. */
 async function entrarComoAdmin(httpMock: HttpTestingController): Promise<void> {
-  const login = TestBed.inject(AuthService).entrar('admin@teste.com', '123456');
-  httpMock.expectOne(`${environment.apiUrl}/auth/login`).flush('token-admin');
+  const login = TestBed.inject(AuthService).concluirLoginMicrosoft();
+  httpMock.expectOne('/api/auth/sso/sessao').flush('token-admin');
+
   await aguardarMicrotarefas();
   httpMock.expectOne(`${environment.apiUrl}/api/usuarios/me`).flush({
     id: 1,
@@ -27,15 +31,23 @@ async function entrarComoAdmin(httpMock: HttpTestingController): Promise<void> {
   await login;
 }
 
+@Component({ template: '' })
+class RotaLoginTeste {}
+
 describe('AgendamentoAdmin', () => {
+
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     window.localStorage.clear();
+    window.localStorage.setItem('fourscheduler.origem', 'microsoft');
     await TestBed.configureTestingModule({
+
       imports: [AgendamentoAdmin],
       providers: [
+        provideRouter([{ path: 'login', component: RotaLoginTeste }]),
         provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])),
+
         provideHttpClientTesting(),
       ],
     }).compileComponents();
@@ -67,23 +79,20 @@ describe('AgendamentoAdmin', () => {
       .forEach((chamada) => chamada.flush([]));
   }
 
-  function chamadaDeUsuarios() {
-    return httpMock.expectOne(`${environment.apiUrl}/api/usuarios`);
-  }
 
-  /**
-   * Monta a tela e responde a carga inicial de usuários e as ocupações do dia.
-   * A busca de salas fica pendente de propósito: cada teste a responde com
-   * `responder(...)`, como no spec do agendamento comum.
-   */
-  function iniciar(usuarios: unknown[] = []) {
+
+  /** Monta a tela Microsoft; cada teste responde a busca de salas separadamente. */
+  function iniciar() {
+
     const fixture = TestBed.createComponent(AgendamentoAdmin);
     // Fixa um horário válido para a validação de fim de jornada não abortar a busca.
     fixture.componentInstance.horaInicio.set('09:00');
     fixture.detectChanges();
     chamadaDeOcupacoes().flush([]);
-    chamadaDeUsuarios().flush(usuarios);
+    expect(httpMock.match(`${environment.apiUrl}/api/usuarios`)).toHaveLength(0);
+
     return fixture;
+
   }
 
   function responder(salas: { id: number; nome: string; capacidade: number | null }[]) {
@@ -92,7 +101,8 @@ describe('AgendamentoAdmin', () => {
     );
   }
 
-  it('should create the component and load rooms and users', () => {
+  it('cria a tela sem carregar usuários na sessão Microsoft', () => {
+
     const fixture = iniciar();
     expect(fixture.componentInstance).toBeTruthy();
     expect(chamadaDeBusca().request.method).toBe('GET');
@@ -137,8 +147,10 @@ describe('AgendamentoAdmin', () => {
     const ocupacoes = chamadaDeOcupacoes();
     expect(ocupacoes.request.params.get('data')).toBe(data);
     ocupacoes.flush([]);
-    chamadaDeUsuarios().flush([]);
+    expect(httpMock.match(`${environment.apiUrl}/api/usuarios`)).toHaveLength(0);
   });
+
+
 
   it('should reject a weekend date update without searching availability', () => {
     const fixture = iniciar();
@@ -402,42 +414,19 @@ describe('AgendamentoAdmin', () => {
     expect(pagina.querySelector<HTMLButtonElement>('.resumo__confirmar')!.disabled).toBe(true);
   });
 
-  it('should offer a requester search that filters by name or email', async () => {
-    const fixture = iniciar([
-      { id: 1, nome: 'Administrador Principal', email: 'admin@teste.com', perfilUsuario: 'ADMIN' },
-      { id: 3, nome: 'Usuario Teste Um', email: 'usuario@teste.com', perfilUsuario: 'USER' },
-    ]);
+  it('não oferece outro solicitante na sessão Microsoft', async () => {
+    const fixture = iniciar();
     responder([]);
     await fixture.whenStable();
     fixture.detectChanges();
-
-    const painel = (fixture.nativeElement as HTMLElement).querySelector('app-painel-reserva')!;
-    const botao = Array.from(painel.querySelectorAll<HTMLButtonElement>('button.linha__botao'))
-      .find((item) => item.textContent?.includes('Solicitante'));
-    expect(botao).toBeTruthy();
-
-    botao?.click();
-    fixture.detectChanges();
-
-    // Em vez de um <select> com todos os usuários, o admin digita nome ou e-mail.
-    const campo = painel.querySelector<HTMLInputElement>('#resumo-solicitante');
-    expect(campo).toBeTruthy();
-    expect(campo?.placeholder).toContain('nome ou e-mail');
-
-    campo!.value = 'usuario';
-    campo!.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    const sugestoes = painel.querySelectorAll('[role="option"]');
-    expect(sugestoes.length).toBe(1);
-    expect(sugestoes[0].textContent).toContain('Usuario Teste Um');
+    expect((fixture.nativeElement as HTMLElement).querySelector('#resumo-solicitante')).toBeNull();
+    expect(httpMock.match(`${environment.apiUrl}/api/usuarios`)).toHaveLength(0);
   });
 
-  it('should confirm a reservation with several rooms and the chosen requester', async () => {
-    const fixture = iniciar([
-      { id: 1, nome: 'Administrador Principal', email: 'admin@teste.com', perfilUsuario: 'ADMIN' },
-      { id: 3, nome: 'Usuario Teste Um', email: 'usuario@teste.com', perfilUsuario: 'USER' },
-    ]);
+
+  it('confirma várias salas para o próprio usuário Microsoft', async () => {
+    const fixture = iniciar();
+
     responder([
       { id: 1, nome: 'Sala 01', capacidade: 4 },
       { id: 2, nome: 'Sala 02', capacidade: 5 },
@@ -452,9 +441,8 @@ describe('AgendamentoAdmin', () => {
     componente.alternarSala('Sala 02');
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button[aria-label="Remover sala Sala 02"]').click();
-    componente.selecionarSolicitante(3);
-
     await entrarComoAdmin(httpMock);
+
 
     const promessa = componente.confirmar();
 
@@ -466,7 +454,8 @@ describe('AgendamentoAdmin', () => {
       horaFim: '12:00',
       qntdPessoas: 1,
       titulo: 'Reunião - 2 salas integradas',
-      usuarioIdSolicitante: { id: 3 },
+      usuarioIdSolicitante: null,
+
     });
 
     chamada.flush({

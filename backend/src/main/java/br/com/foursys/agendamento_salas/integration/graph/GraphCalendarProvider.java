@@ -186,7 +186,8 @@ public class GraphCalendarProvider implements CalendarProvider {
     public Map<String, Object> consultarEvento(Authentication usuario, String eventoId) {
         String token = tokenDeAcesso(usuario);
         return chamar(() -> restClient.get()
-                .uri("/me/events/{id}?$select=id,subject,start,end,attendees,isCancelled", eventoId)
+                .uri("/me/events/{id}?$select=id,subject,start,end,attendees,isCancelled,transactionId", eventoId)
+
                 .headers(h -> {
                     h.setBearerAuth(token);
                     h.set("Prefer", "outlook.timezone=\"" + FUSO + "\"");
@@ -209,7 +210,8 @@ public class GraphCalendarProvider implements CalendarProvider {
                 .uri(uriBuilder -> uriBuilder.path("/me/calendarView")
                         .queryParam("startDateTime", inicio.format(ISO_LOCAL))
                         .queryParam("endDateTime", fim.format(ISO_LOCAL))
-                        .queryParam("$select", "id,subject,start,end,attendees,isCancelled,createdDateTime")
+                         .queryParam("$select", "id,subject,start,end,attendees,isCancelled,createdDateTime,transactionId")
+
                         .queryParam("$top", TAMANHO_PAGINA)
                         .queryParam("$orderby", "start/dateTime")
                         .build())

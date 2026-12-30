@@ -47,7 +47,8 @@ import java.util.UUID;
  * Cada reserva é UM evento na agenda de quem reservou, com as salas convidadas como recurso: a reserva
  * só vale quando a caixa da sala aceita o convite.
  *
- * <p>O {@link AgendamentoService} segue atendendo o login local; este serviço atende o login Microsoft.
+ * A identidade e a auditoria das operações vêm do usuário Microsoft autenticado.
+
  */
 @Service
 public class ReservaMicrosoftService {
@@ -146,7 +147,9 @@ public class ReservaMicrosoftService {
         StatusAgendamento status = aguardarRespostaDasSalas(autenticacao, evento.id(), caixas);
         salaService.invalidarCacheDeDisponibilidade();
 
-        log.info("Reserva criada no Exchange. salas={}, inicio={}, status={}", salaIds, inicio, status);
+        log.info("auditoria=CRIACAO usuario={} eventoId={} salas={} inicio={} status={}",
+                solicitante.chave(), evento.id(), salaIds, inicio, status);
+
         return confirmacao(evento.id(), salas, pedido, status, solicitante);
     }
 
@@ -194,7 +197,11 @@ public class ReservaMicrosoftService {
             evento.convidados().stream().filter(Convidado::recurso)
                     .forEach(c -> recursos.add(c.email().toLowerCase()));
             if (!evento.cancelado() && inicio.equals(evento.inicio()) && fim.equals(evento.fim())
-                    && recursos.equals(esperadas)) {
+                    && recursos.equals(esperadas)
+                    && recursos.stream().noneMatch(caixa -> evento.convidados().stream()
+                            .anyMatch(c -> c.email().equalsIgnoreCase(caixa)
+                                    && "declined".equalsIgnoreCase(c.resposta())))) {
+
                 return evento;
             }
         }
@@ -272,7 +279,8 @@ public class ReservaMicrosoftService {
      * (inclusive de outra pessoa) responde como inexistente.
      */
     public void cancelar(Authentication autenticacao, String eventoId) {
-        Solicitante.de(autenticacao);
+        Solicitante solicitante = Solicitante.de(autenticacao);
+
         if (eventoId == null || eventoId.isBlank()) {
             throw new AgendamentoInexistenteException();
         }
@@ -285,7 +293,9 @@ public class ReservaMicrosoftService {
                 throw new AgendamentoInexistenteException();
             }
             calendario.cancelarEvento(autenticacao, eventoId);
+            log.info("auditoria=CANCELAMENTO usuario={} eventoId={}", solicitante.chave(), eventoId);
         } catch (HttpClientErrorException.NotFound ex) {
+
             throw new AgendamentoInexistenteException();
         } catch (HttpClientErrorException.Forbidden ex) {
             throw new UsuarioSemPermissaoException();
@@ -325,7 +335,25 @@ public class ReservaMicrosoftService {
             if (evento.id() == null || evento.inicio() == null || evento.fim() == null) {
                 continue;
             }
+            // A resposta da sala pode chegar depois da criação. Reconciliar na consulta feita pelo usuário
+            // remove o convite recusado da agenda dele, sem tocar em eventos criados fora da aplicação.
+            if (evento.transactionId() != null && evento.transactionId().startsWith("agsalas-")
+                    && !evento.cancelado() && evento.convidados().stream().anyMatch(c -> c.recurso()
+                    && catalogoSalas.porEmail(c.email()).isPresent()
+                    && "declined".equalsIgnoreCase(c.resposta()))) {
+                try {
+                    calendario.cancelarEvento(autenticacao, evento.id());
+                    salaService.invalidarCacheDeDisponibilidade();
+                    log.info("auditoria=RECONCILIACAO_RECUSA usuario={} eventoId={}", solicitante.chave(), evento.id());
+                    continue;
+                } catch (RuntimeException falha) {
+                    log.warn("Não foi possível apagar o evento recusado {} da agenda de {}: {}",
+                            evento.id(), solicitante.chave(), falha.getMessage());
+                    // Mantém o evento visível: a próxima consulta poderá tentar de novo.
+                }
+            }
             for (Convidado convidado : evento.convidados()) {
+
                 if (!convidado.recurso()) {
                     continue;
                 }

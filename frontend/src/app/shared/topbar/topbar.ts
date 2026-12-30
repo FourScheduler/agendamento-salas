@@ -1,16 +1,15 @@
 import {
   Component,
   ElementRef,
-  Injector,
-  afterNextRender,
+
   computed,
   inject,
   signal,
-  viewChild,
+
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { mensagemDeErro } from '../../core/http/api-error';
+
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 
@@ -25,7 +24,7 @@ import { filter, map } from 'rxjs';
 })
 export class Topbar {
   private readonly auth = inject(AuthService);
-  private readonly injector = inject(Injector);
+
   private readonly router = inject(Router);
   private readonly hostElement = inject(ElementRef<HTMLElement>);
 
@@ -59,16 +58,8 @@ export class Topbar {
     },
   );
 
-  /** Modal de login compartilhado com a tela de login (que pode abri-lo sem sessão). */
-
-  readonly modalAberto = this.auth.loginAberto;
   readonly menuPerfilAberto = signal(false);
-  readonly emailDigitado = signal('');
-  readonly senhaDigitada = signal('');
-  readonly entrando = signal(false);
-  readonly erroLogin = signal<string | null>(null);
 
-  private readonly campoEmail = viewChild.required<ElementRef<HTMLInputElement>>('campoEmail');
 
   readonly iniciais = computed(() => {
     const nome = this.usuario();
@@ -86,26 +77,10 @@ export class Topbar {
       .toUpperCase();
   });
 
-  abrirModal(): void {
-    this.emailDigitado.set('');
-    this.senhaDigitada.set('');
-    this.erroLogin.set(null);
-    // Entrar sem destino: o usuário permanece na página após autenticar.
+  abrirLogin(): void {
     this.auth.abrirLogin();
-    afterNextRender(
-      () => {
-        const campo = this.campoEmail().nativeElement;
-        campo.focus();
-        campo.select();
-      },
-      { injector: this.injector },
-    );
   }
 
-  fecharModal(): void {
-    this.auth.fecharLogin();
-    this.erroLogin.set(null);
-  }
 
   alternarMenuPerfil(): void {
     this.menuPerfilAberto.update((aberto) => !aberto);
@@ -126,42 +101,7 @@ export class Topbar {
     }
   }
 
-  /** Login pelo backend com e-mail e senha; ambos os campos são obrigatórios. */
-  async entrar(): Promise<void> {
-    const email = this.emailDigitado().trim();
-    const senha = this.senhaDigitada();
-    if (this.entrando()) {
-      return;
-    }
 
-    if (!email || !senha) {
-      this.erroLogin.set('Informe o e-mail e a senha para entrar.');
-      return;
-    }
-
-    this.entrando.set(true);
-    this.erroLogin.set(null);
-
-    try {
-      await this.auth.entrar(email, senha);
-      // O login pela topbar permanece na página; segue adiante apenas quando o
-      // modal foi aberto pela tela de login.
-
-      const destino = this.auth.destinoLogin();
-      this.fecharModal();
-
-      if (destino === 'agendamento') {
-        await this.router.navigate([
-          this.auth.ehAdmin() ? '/agendamento-admin' : '/agendamento',
-        ]);
-      }
-    } catch (erro: unknown) {
-      // 401 vem do backend como "E-mail ou senha inválidos."; o resto usa a mensagem padrão.
-      this.erroLogin.set(mensagemDeErro(erro));
-    } finally {
-      this.entrando.set(false);
-    }
-  }
 
   sair(): void {
     this.fecharMenuPerfil();

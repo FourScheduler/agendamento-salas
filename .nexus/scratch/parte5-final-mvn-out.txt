@@ -1,0 +1,456 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< br.com.foursys:agendamento-salas >------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ agendamento-salas ---
+[INFO] Deleting C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend\target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ agendamento-salas ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ agendamento-salas ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 62 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ agendamento-salas ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ agendamento-salas ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 23 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/backend/src/test/java/br/com/foursys/agendamento_salas/service/SalaServiceMicrosoftTest.java: C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend\src\test\java\br\com\foursys\agendamento_salas\service\SalaServiceMicrosoftTest.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/backend/src/test/java/br/com/foursys/agendamento_salas/service/SalaServiceMicrosoftTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ agendamento-salas ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests
+11:26:56.786 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests]: AgendamentoSalasApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:26:58.329 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests
+11:26:58.825 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests]: AgendamentoSalasApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:26:58.833 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests
+11:26:59.304 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:01.522-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.AgendamentoSalasApplicationTests : Starting AgendamentoSalasApplicationTests using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:01.553-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.AgendamentoSalasApplicationTests : The following 1 profile is active: "test"
+2026-12-30T11:27:12.724-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:16.658-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.AgendamentoSalasApplicationTests : Started AgendamentoSalasApplicationTests in 17.409 seconds (process running for 26.552)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.31 s -- in br.com.foursys.agendamento_salas.AgendamentoSalasApplicationTests
+[INFO] Running br.com.foursys.agendamento_salas.config.CorsConfigTests
+2026-12-30T11:27:19.090-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.config.CorsConfigTests]: CorsConfigTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:19.254-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.config.CorsConfigTests
+2026-12-30T11:27:19.258-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.config.CorsConfigTests]: CorsConfigTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:19.266-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.config.CorsConfigTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.458 s -- in br.com.foursys.agendamento_salas.config.CorsConfigTests
+[INFO] Running br.com.foursys.agendamento_salas.config.CorsTests
+2026-12-30T11:27:19.556-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.config.CorsTests]: CorsTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:19.574-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.config.CorsTests
+2026-12-30T11:27:19.576-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.config.CorsTests]: CorsTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:19.581-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.config.CorsTests
+2026-12-30T11:27:19.595-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:19.743-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.config.CorsTests                 : Starting CorsTests using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:19.744-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.config.CorsTests                 : The following 1 profile is active: "test"
+2026-12-30T11:27:21.164-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:21.693-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-30T11:27:21.693-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-30T11:27:21.703-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 10 ms
+2026-12-30T11:27:21.775-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.config.CorsTests                 : Started CorsTests in 2.18 seconds (process running for 31.669)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.398 s -- in br.com.foursys.agendamento_salas.config.CorsTests
+[INFO] Running br.com.foursys.agendamento_salas.controller.AgendamentoControllerTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.644 s -- in br.com.foursys.agendamento_salas.controller.AgendamentoControllerTests
+[INFO] Running br.com.foursys.agendamento_salas.controller.AgendamentoConversaControllerTest
+2026-12-30T11:27:24.651-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.c.AgendamentoConversaController  : Recebida confirmacao pelo assistente. conversaId=1
+2026-12-30T11:27:24.677-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.c.AgendamentoConversaController  : Confirmacao pelo assistente concluida. conversaId=1, estado=null
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.053 s -- in br.com.foursys.agendamento_salas.controller.AgendamentoConversaControllerTest
+[INFO] Running br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests
+2026-12-30T11:27:24.716-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests]: MicrosoftSsoDesligadoTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:25.651-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests
+2026-12-30T11:27:25.657-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests]: MicrosoftSsoDesligadoTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:25.666-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests
+2026-12-30T11:27:25.683-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:25.859-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.c.MicrosoftSsoDesligadoTests     : Starting MicrosoftSsoDesligadoTests using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:25.860-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.c.MicrosoftSsoDesligadoTests     : The following 1 profile is active: "test"
+2026-12-30T11:27:28.496-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:29.229-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-30T11:27:29.230-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-30T11:27:29.243-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 12 ms
+2026-12-30T11:27:29.331-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.c.MicrosoftSsoDesligadoTests     : Started MicrosoftSsoDesligadoTests in 3.649 seconds (process running for 39.225)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.916 s -- in br.com.foursys.agendamento_salas.controller.MicrosoftSsoDesligadoTests
+[INFO] Running br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests
+2026-12-30T11:27:29.636-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests]: MicrosoftSsoTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:29.652-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests
+2026-12-30T11:27:29.654-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests]: MicrosoftSsoTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:29.659-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests
+2026-12-30T11:27:29.668-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:29.774-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.MicrosoftSsoTests     : Starting MicrosoftSsoTests using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:29.774-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.MicrosoftSsoTests     : The following 1 profile is active: "test"
+2026-12-30T11:27:30.922-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:31.409-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-30T11:27:31.409-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-30T11:27:31.413-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-30T11:27:31.445-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.MicrosoftSsoTests     : Started MicrosoftSsoTests in 1.777 seconds (process running for 41.339)
+2026-12-30T11:27:33.083-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=8681350960733446, estado=RECEBENDO_SOLICITACAO
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.587 s -- in br.com.foursys.agendamento_salas.controller.MicrosoftSsoTests
+[INFO] Running br.com.foursys.agendamento_salas.controller.OllamaControllerTest
+2026-12-30T11:27:33.228-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.OllamaControllerTest]: OllamaControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:33.261-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.OllamaControllerTest
+2026-12-30T11:27:33.264-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.OllamaControllerTest]: OllamaControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:33.284-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.OllamaControllerTest
+2026-12-30T11:27:33.296-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:33.389-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.OllamaControllerTest  : Starting OllamaControllerTest using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:33.390-03:00 DEBUG 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.OllamaControllerTest  : Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-30T11:27:33.390-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.OllamaControllerTest  : No active profile set, falling back to 1 default profile: "dev"
+2026-12-30T11:27:34.508-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-30T11:27:34.508-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-30T11:27:34.512-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-30T11:27:34.532-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.OllamaControllerTest  : Started OllamaControllerTest in 1.237 seconds (process running for 44.426)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.436 s -- in br.com.foursys.agendamento_salas.controller.OllamaControllerTest
+[INFO] Running br.com.foursys.agendamento_salas.controller.SalaControllerTests
+2026-12-30T11:27:34.667-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.SalaControllerTests]: SalaControllerTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:34.685-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.SalaControllerTests
+2026-12-30T11:27:34.686-03:00  INFO 18088 --- [agendamento-salas] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [br.com.foursys.agendamento_salas.controller.SalaControllerTests]: SalaControllerTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T11:27:34.705-03:00  INFO 18088 --- [agendamento-salas] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration br.com.foursys.agendamento_salas.AgendamentoSalasApplication for test class br.com.foursys.agendamento_salas.controller.SalaControllerTests
+2026-12-30T11:27:34.717-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-30T11:27:34.825-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.SalaControllerTests   : Starting SalaControllerTests using Java 21.0.11 with PID 18088 (started by amoliveira in C:\Users\AmandaBomfimDeOlivei\Desktop\agendamento\agendamento-salas\backend)
+2026-12-30T11:27:34.825-03:00 DEBUG 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.SalaControllerTests   : Running with Spring Boot v4.1.0, Spring v7.0.8
+2026-12-30T11:27:34.825-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.SalaControllerTests   : No active profile set, falling back to 1 default profile: "dev"
+2026-12-30T11:27:36.433-03:00 DEBUG 18088 --- [agendamento-salas] [           main] b.c.f.a.s.JwtAuthenticationFilter        : Filter 'jwtAuthenticationFilter' configured for use
+2026-12-30T11:27:36.434-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-30T11:27:36.434-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-30T11:27:36.437-03:00  INFO 18088 --- [agendamento-salas] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-30T11:27:36.456-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.controller.SalaControllerTests   : Started SalaControllerTests in 1.741 seconds (process running for 46.35)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.988 s -- in br.com.foursys.agendamento_salas.controller.SalaControllerTests
+[INFO] Running br.com.foursys.agendamento_salas.controller.UsuarioControllerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in br.com.foursys.agendamento_salas.controller.UsuarioControllerTest
+[INFO] Running br.com.foursys.agendamento_salas.exception.GlobalExceptionHandlerTest
+2026-12-30T11:27:36.683-03:00 ERROR 18088 --- [agendamento-salas] [           main] b.c.f.a.e.GlobalExceptionHandler         : Erro inesperado ao processar a requisição
+
+java.lang.IllegalStateException: detalhe interno
+	at br.com.foursys.agendamento_salas.exception.GlobalExceptionHandlerTest.deveRetornarMensagemGenericaParaErroInesperado(GlobalExceptionHandlerTest.java:92) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.6.jar:3.5.6]
+
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in br.com.foursys.agendamento_salas.exception.GlobalExceptionHandlerTest
+[INFO] Running br.com.foursys.agendamento_salas.integration.graph.ArquivoCifradoGraphTokenStoreTests
+2026-12-30T11:27:37.050-03:00  WARN 18088 --- [agendamento-salas] [           main] .c.f.a.i.g.ArquivoCifradoGraphTokenStore : Token do Graph ilegível; será necessário novo login (AEADBadTagException).
+2026-12-30T11:27:37.061-03:00  WARN 18088 --- [agendamento-salas] [           main] .c.f.a.i.g.ArquivoCifradoGraphTokenStore : Token do Graph ilegível; será necessário novo login (AEADBadTagException).
+2026-12-30T11:27:37.101-03:00  WARN 18088 --- [agendamento-salas] [           main] .c.f.a.i.g.ArquivoCifradoGraphTokenStore : Token do Graph ilegível; será necessário novo login (AEADBadTagException).
+2026-12-30T11:27:37.161-03:00  WARN 18088 --- [agendamento-salas] [           main] .c.f.a.i.g.ArquivoCifradoGraphTokenStore : Token do Graph ilegível; será necessário novo login (AEADBadTagException).
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.590 s -- in br.com.foursys.agendamento_salas.integration.graph.ArquivoCifradoGraphTokenStoreTests
+[INFO] Running br.com.foursys.agendamento_salas.integration.graph.GraphCalendarProviderTests
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.237 s -- in br.com.foursys.agendamento_salas.integration.graph.GraphCalendarProviderTests
+[INFO] Running br.com.foursys.agendamento_salas.security.JwtAuthenticationFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in br.com.foursys.agendamento_salas.security.JwtAuthenticationFilterTest
+[INFO] Running br.com.foursys.agendamento_salas.security.JwtServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in br.com.foursys.agendamento_salas.security.JwtServiceTest
+[INFO] Running br.com.foursys.agendamento_salas.security.SolicitanteTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in br.com.foursys.agendamento_salas.security.SolicitanteTest
+[INFO] Running br.com.foursys.agendamento_salas.service.CacheAgendasTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in br.com.foursys.agendamento_salas.service.CacheAgendasTests
+[INFO] Running br.com.foursys.agendamento_salas.service.CatalogoSalasTests
+2026-12-30T11:27:38.736-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:38.761-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:38.767-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 0 salas, 0 com caixa no Exchange.
+2026-12-30T11:27:38.813-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:38.833-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:38.880-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+2026-12-30T11:27:38.886-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 3 salas, 1 com caixa no Exchange.
+2026-12-30T11:27:38.888-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 1 (Sala 01) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:38.888-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 2 (Sala 02) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:38.932-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 16 salas, 16 com caixa no Exchange.
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.249 s -- in br.com.foursys.agendamento_salas.service.CatalogoSalasTests
+[INFO] Running br.com.foursys.agendamento_salas.service.ConversasEmMemoriaTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in br.com.foursys.agendamento_salas.service.ConversasEmMemoriaTest
+[INFO] Running br.com.foursys.agendamento_salas.service.OllamaServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.205 s -- in br.com.foursys.agendamento_salas.service.OllamaServiceTest
+[INFO] Running br.com.foursys.agendamento_salas.service.OrquestradorAgendamentoServiceTest
+2026-12-30T11:27:39.370-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=8931293662928918, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.372-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=8931293662928918
+2026-12-30T11:27:39.377-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa aguarda informacoes para buscar salas. conversaId=8931293662928918, estado=AGUARDANDO_INFORMACAO
+2026-12-30T11:27:39.384-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=8931293662928918
+2026-12-30T11:27:39.385-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa aguarda informacoes para buscar salas. conversaId=8931293662928918, estado=AGUARDANDO_INFORMACAO
+2026-12-30T11:27:39.397-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=1857078460818193, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.400-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=1857078460818193
+2026-12-30T11:27:39.402-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Nenhuma sala disponivel para a conversa. conversaId=1857078460818193
+2026-12-30T11:27:39.407-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=4796788255363087, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.411-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=4796788255363087
+2026-12-30T11:27:39.412-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Registrando sala escolhida na conversa. conversaId=4796788255363087, salaId=1
+2026-12-30T11:27:39.412-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Iniciando confirmacao da conversa. conversaId=4796788255363087
+2026-12-30T11:27:39.417-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=7976494605085029, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.420-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Registrando sala escolhida na conversa. conversaId=7976494605085029, salaId=99
+2026-12-30T11:27:39.427-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=4758477911433773, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.428-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=4758477911433773
+2026-12-30T11:27:39.435-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=3310759684984775, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.436-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Iniciando confirmacao da conversa. conversaId=3310759684984775
+2026-12-30T11:27:39.437-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Reserva criada pela conversa. conversaId=3310759684984775, reservaId=evento-1, salaId=1, status=AGUARDANDO_CONFIRMACAO
+2026-12-30T11:27:39.486-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=6137553106742803, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.514-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Registrando sala escolhida na conversa. conversaId=6137553106742803, salaId=1
+2026-12-30T11:27:39.520-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Sala escolhida; aguardando confirmacao. conversaId=6137553106742803, salaId=1
+2026-12-30T11:27:39.590-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=4246249446414497, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:39.624-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Iniciando confirmacao da conversa. conversaId=4246249446414497
+2026-12-30T11:27:39.701-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Reserva criada pela conversa. conversaId=4246249446414497, reservaId=evento-1, salaId=1, status=CONFIRMADO
+2026-12-30T11:27:39.956-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=6328144525927358, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.103-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=3844558931336073, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.133-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=3844558931336073
+2026-12-30T11:27:40.138-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Nenhuma sala disponivel para a conversa. conversaId=3844558931336073
+2026-12-30T11:27:40.165-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=8217126978229494, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.170-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Iniciando confirmacao da conversa. conversaId=8217126978229494
+2026-12-30T11:27:40.190-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=2471465031303650, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.195-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=2471465031303650
+2026-12-30T11:27:40.197-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa aguarda informacoes para buscar salas. conversaId=2471465031303650, estado=AGUARDANDO_INFORMACAO
+2026-12-30T11:27:40.235-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=924212863180367, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.236-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Iniciando confirmacao da conversa. conversaId=924212863180367
+2026-12-30T11:27:40.271-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Conversa de agendamento iniciada. conversaId=2779384871966755, estado=RECEBENDO_SOLICITACAO
+2026-12-30T11:27:40.305-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Processando mensagem de agendamento. conversaId=2779384871966755
+2026-12-30T11:27:40.321-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.s.OrquestradorAgendamentoService : Disponibilidade consultada. conversaId=2779384871966755, quantidadeSugestoes=1
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.098 s -- in br.com.foursys.agendamento_salas.service.OrquestradorAgendamentoServiceTest
+[INFO] Running br.com.foursys.agendamento_salas.service.ReservaMicrosoftServiceTest
+2026-12-30T11:27:40.394-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.396-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.426-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.427-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.434-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.435-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.461-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : Não foi possível ler a resposta das salas (evento mantido como pendente): fora do ar
+2026-12-30T11:27:40.464-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=AGUARDANDO_CONFIRMACAO
+2026-12-30T11:27:40.496-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.498-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.535-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=CONFIRMADO
+2026-12-30T11:27:40.544-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.544-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.557-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.558-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.568-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.569-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.572-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=CONFIRMADO
+2026-12-30T11:27:40.581-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.581-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.589-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.589-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.594-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=AGUARDANDO_CONFIRMACAO
+2026-12-30T11:27:40.599-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.599-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.601-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CANCELAMENTO usuario=tenant-1:objeto-1 eventoId=evt-1
+2026-12-30T11:27:40.612-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.613-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.616-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=CONFIRMADO
+2026-12-30T11:27:40.621-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.621-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.630-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.630-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.635-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-7 salas=[4, 1] inicio=2027-01-04T09:00 status=CONFIRMADO
+2026-12-30T11:27:40.647-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.647-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.660-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-2 salas=[10] inicio=2027-01-04T09:00 status=CONFIRMADO
+2026-12-30T11:27:40.671-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.678-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.686-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.686-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.690-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.692-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.699-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.699-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.704-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.704-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.717-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.718-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.728-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.729-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.734-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.734-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.756-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.756-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.767-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 4 salas, 3 com caixa no Exchange.
+2026-12-30T11:27:40.767-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.770-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.ReservaMicrosoftService  : auditoria=CRIACAO usuario=tenant-1:objeto-1 eventoId=evt-1 salas=[1] inicio=2027-01-04T09:00 status=CONFIRMADO
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.414 s -- in br.com.foursys.agendamento_salas.service.ReservaMicrosoftServiceTest
+[INFO] Running br.com.foursys.agendamento_salas.service.SalaServiceMicrosoftTest
+2026-12-30T11:27:40.777-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.777-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.794-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.794-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.805-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.805-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.814-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.814-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.822-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.822-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.829-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.829-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.835-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.835-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.847-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.847-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.861-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.861-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.873-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.873-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.880-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.881-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.884-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.884-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.892-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.893-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.901-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.901-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.905-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.906-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+2026-12-30T11:27:40.913-03:00  INFO 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Catálogo de salas carregado: 5 salas, 4 com caixa no Exchange.
+2026-12-30T11:27:40.914-03:00  WARN 18088 --- [agendamento-salas] [           main] b.c.f.a.service.CatalogoSalas            : Sala 20 (Sala Sem Caixa) sem e-mail no catálogo: indisponível para reserva.
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in br.com.foursys.agendamento_salas.service.SalaServiceMicrosoftTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 171, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:46 min
+[INFO] Finished at: 2026-12-30T11:27:45-03:00
+[INFO] ------------------------------------------------------------------------

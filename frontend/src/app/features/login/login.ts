@@ -4,9 +4,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 /**
- * Tela inicial: entrada com a conta Microsoft (Entra ID) ou, para teste, com
- * e-mail e senha pelo modal da topbar. Ela sempre abre, mesmo com uma sessão
- * salva no navegador.
+ * Tela inicial: entrada com a conta Microsoft (Entra ID).
+ * Ela sempre abre, mesmo com uma sessão salva no navegador.
+
  *
  * O botão Microsoft navega para o backend (`/oauth2/authorization/entra`, pelo
  * proxy da porta 4200). Depois do retorno, o backend devolve o navegador a
@@ -56,11 +56,7 @@ export class Login implements OnInit {
     }
   }
 
-  /** Abre o modal de e-mail e senha; ao autenticar, segue para a tela do perfil. */
-  entrarComEmail(): void {
-    this.aviso.set(null);
-    this.auth.abrirLogin('agendamento');
-  }
+
 
   private async concluirMicrosoft(): Promise<void> {
     this.conectandoMicrosoft.set(true);

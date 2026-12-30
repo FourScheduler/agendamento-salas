@@ -1,451 +1,359 @@
-
 package br.com.foursys.agendamento_salas.service;
 
-import br.com.foursys.agendamento_salas.domain.AgendamentoConversa;
-import br.com.foursys.agendamento_salas.domain.Sala;
-import br.com.foursys.agendamento_salas.domain.Usuario;
+import br.com.foursys.agendamento_salas.config.CatalogoSalasProperties.SalaCatalogo;
+import br.com.foursys.agendamento_salas.domain.ConversaAgendamento;
+
+import br.com.foursys.agendamento_salas.dto.request.CriarAgendamentoRequest;
 import br.com.foursys.agendamento_salas.dto.request.SelecionarSalaRequest;
 import br.com.foursys.agendamento_salas.dto.response.CampoInterpretado;
+
+import br.com.foursys.agendamento_salas.dto.response.ConfirmacaoReservaResponse;
 import br.com.foursys.agendamento_salas.dto.response.InterpretarAgendamentoResponse;
 import br.com.foursys.agendamento_salas.dto.response.OrquestradorAgendamentoResponse;
 import br.com.foursys.agendamento_salas.dto.response.SalaResponse;
+
 import br.com.foursys.agendamento_salas.enums.StatusAgendamento;
 import br.com.foursys.agendamento_salas.exception.ConversaNaoEncontradaException;
+import br.com.foursys.agendamento_salas.exception.SalaInexistenteException;
 import br.com.foursys.agendamento_salas.exception.UsuarioSemPermissaoException;
-import br.com.foursys.agendamento_salas.port.out.AgendamentoConversaRepositoryPort;
+import br.com.foursys.agendamento_salas.exception.ValidacaoBuscaException;
+
+import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+/** O assistente com a conversa na memória: dono, validade e identidade Microsoft. */
+
 class OrquestradorAgendamentoServiceTest {
 
-    @Mock
-    private AgendamentoConversaRepositoryPort agendamentoConversaRepositoryPort;
+    private static final LocalDate DATA = LocalDate.of(2026, 10, 10);
+    private static final LocalTime INICIO = LocalTime.of(14, 0);
+    private static final LocalTime FIM = LocalTime.of(15, 0);
 
-    @Mock
     private OllamaService ollamaService;
-
-    @Mock
     private SalaService salaService;
 
-    @Mock
-    private AgendamentoService agendamentoService;
+    private ReservaMicrosoftService reservaMicrosoftService;
+    private CatalogoSalas catalogoSalas;
+    private ConversasEmMemoria conversas;
+    private RelogioDeTeste relogio;
+    private OrquestradorAgendamentoService orquestrador;
 
-    @InjectMocks
-    private OrquestradorAgendamentoService orquestradorService;
+    private Authentication microsoft;
+    private Authentication outroMicrosoft;
 
-    private Usuario usuario;
-    private AgendamentoConversa conversa;
 
     @BeforeEach
     void setUp() {
-        usuario = Usuario.builder()
-                .id(1L)
-                .email("teste@email.com")
-                .build();
+        ollamaService = mock(OllamaService.class);
+        salaService = mock(SalaService.class);
 
-        conversa = AgendamentoConversa.builder()
-                .id(1L)
-                .usuarioId(usuario)
-                .status(StatusAgendamento.RECEBENDO_SOLICITACAO)
-                .build();
+        reservaMicrosoftService = mock(ReservaMicrosoftService.class);
+        catalogoSalas = mock(CatalogoSalas.class);
+        relogio = new RelogioDeTeste(Instant.parse("2026-10-09T12:00:00Z"));
+        conversas = new ConversasEmMemoria(Duration.ofMinutes(30), relogio);
+        orquestrador = new OrquestradorAgendamentoService(
+                conversas, ollamaService, salaService, reservaMicrosoftService, catalogoSalas);
+
+
+        microsoft = autenticacaoMicrosoft("tenant", "oid-1");
+        outroMicrosoft = autenticacaoMicrosoft("tenant", "oid-2");
+
+
     }
 
+    // ---------- início e dono da conversa ----------
+
     @Test
-    void deveIniciarConversaComSucesso() {
-        doAnswer(invocation -> {
-            AgendamentoConversa salva = invocation.getArgument(0);
-            salva.setId(1L);
-            return null;
-        }).when(agendamentoConversaRepositoryPort).salvar(any(AgendamentoConversa.class));
+    void iniciarConversaGuardaNaMemoriaEDevolveOId() {
+        var resposta = orquestrador.iniciarConversa(microsoft);
 
-        var resposta = orquestradorService.iniciarConversa(usuario);
-
-        assertEquals(1L, resposta.conversaId());
+        assertNotNull(resposta.conversaId());
         assertEquals(StatusAgendamento.RECEBENDO_SOLICITACAO, resposta.status());
-
-        verify(agendamentoConversaRepositoryPort).salvar(any(AgendamentoConversa.class));
+        assertEquals(1, conversas.quantidade());
     }
 
     @Test
-    void deveBuscarConversaExistente() {
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+    void conversaDeOutraPessoaNegaAcesso() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
 
-        AgendamentoConversa resultado = orquestradorService.buscarConversa(1L);
+        assertThrows(UsuarioSemPermissaoException.class,
+                () -> orquestrador.buscarConversaDoUsuario(id, outroMicrosoft));
+        assertThrows(UsuarioSemPermissaoException.class,
+                () -> orquestrador.processarMensagem(id, "oi", outroMicrosoft));
+        assertThrows(UsuarioSemPermissaoException.class,
+                () -> orquestrador.selecionarSala(id, new SelecionarSalaRequest(1L), outroMicrosoft));
+        assertThrows(UsuarioSemPermissaoException.class,
+                () -> orquestrador.confirmarAgendamento(id, outroMicrosoft));
+        verifyNoInteractions(ollamaService, reservaMicrosoftService);
 
-        assertNotNull(resultado);
-        assertEquals(1L, resultado.getId());
+    }
 
-        verify(agendamentoConversaRepositoryPort).buscarPorId(1L);
+
+    @Test
+    void conversaInexistenteLancaNaoEncontrada() {
+        assertThrows(ConversaNaoEncontradaException.class,
+                () -> orquestrador.buscarConversaDoUsuario(99L, microsoft));
     }
 
     @Test
-    void deveLancarExcecaoQuandoConversaNaoExistir() {
-        when(agendamentoConversaRepositoryPort.buscarPorId(99L))
-                .thenReturn(Optional.empty());
+    void conversaVencidaDeixaDeExistir() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
 
-        assertThrows(
-                ConversaNaoEncontradaException.class,
-                () -> orquestradorService.buscarConversa(99L)
-        );
+        relogio.avancar(Duration.ofMinutes(31));
 
-        verify(agendamentoConversaRepositoryPort).buscarPorId(99L);
+        assertThrows(ConversaNaoEncontradaException.class,
+                () -> orquestrador.processarMensagem(id, "oi", microsoft));
     }
 
+    // ---------- coleta de informações ----------
+
     @Test
-    void deveSolicitarDataQuandoInformacoesEstiveremVazias() {
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+    void pedeADataQuandoAindaNaoHaInformacao() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(ollamaService.interpretarAgendamento(eq("quero uma sala"), isNull(), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(interpretacao(null, null, null, null, null, null));
 
-        when(ollamaService.interpretarAgendamento(
-                eq("quero reservar uma sala"),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull()
-        )).thenReturn(new InterpretarAgendamentoResponse(
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null,false),
-                new CampoInterpretado<>(null, false)
-        ));
+        OrquestradorAgendamentoResponse resposta = orquestrador.processarMensagem(id, "quero uma sala", microsoft);
 
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        OrquestradorAgendamentoResponse resposta =
-                orquestradorService.processarMensagem(
-                        1L,
-                        "quero reservar uma sala",
-                        1L
-                );
-
-        assertEquals(
-                StatusAgendamento.AGUARDANDO_INFORMACAO,
-                resposta.estado()
-        );
-        assertEquals(
-                "Qual data você deseja realizar o agendamento?",
-                resposta.mensagem()
-        );
+        assertEquals(StatusAgendamento.AGUARDANDO_INFORMACAO, resposta.estado());
+        assertEquals("Qual data você deseja realizar o agendamento?", resposta.mensagem());
         assertTrue(resposta.sugestoes().isEmpty());
-
-        verify(ollamaService).interpretarAgendamento(
-                eq("quero reservar uma sala"),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull(),
-                isNull()
-        );
-
-        verify(agendamentoConversaRepositoryPort, atLeastOnce())
-                .salvar(any(AgendamentoConversa.class));
-
         verifyNoInteractions(salaService);
     }
 
     @Test
-    void deveInformarQuandoNaoExistiremSalasDisponiveis() {
-        conversa.setDataAgendamento(LocalDate.of(2026, 10, 10));
-        conversa.setHoraInicio(LocalTime.of(14, 0));
-        conversa.setHoraFim(LocalTime.of(15, 0));
-        conversa.setQntdPessoas(5);
+    void acumulaInformacoesEntreMensagens() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(ollamaService.interpretarAgendamento(eq("dia 10"), any(), any(), any(), any(), any()))
+                .thenReturn(interpretacao(DATA, null, null, null, null, null));
 
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+        orquestrador.processarMensagem(id, "dia 10", microsoft);
+        ConversaAgendamento conversa = orquestrador.buscarConversaDoUsuario(id, microsoft);
 
-        when(ollamaService.interpretarAgendamento(
-                eq("amanhã"),
-                eq(conversa.getDataAgendamento()),
-                eq(conversa.getHoraInicio()),
-                eq(conversa.getHoraFim()),
-                eq(5),
-                isNull()
-        )).thenReturn(new InterpretarAgendamentoResponse(
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>("tamboré", true),
-                new CampoInterpretado<>(null, false)
-        ));
+        assertEquals(DATA, conversa.getDataAgendamento());
 
-        when(salaService.buscarSalasDisponiveis(
-                any(LocalDate.class),
-                any(LocalTime.class),
-                any(LocalTime.class),
-                eq(5),
-                eq("tamboré"),
-                eq("teste@email.com")
-        )).thenReturn(List.of());
+        when(ollamaService.interpretarAgendamento(eq("das 14h"), eq(DATA), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(interpretacao(null, INICIO, null, null, null, null));
 
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        OrquestradorAgendamentoResponse resposta = orquestrador.processarMensagem(id, "das 14h", microsoft);
 
-        OrquestradorAgendamentoResponse resposta =
-                orquestradorService.processarMensagem(1L, "amanhã", 1L);
-
-        assertEquals(StatusAgendamento.ERRO, resposta.estado());
-        assertEquals(
-                "Não encontrei salas disponíveis para esse horário.",
-                resposta.mensagem()
-        );
-        assertTrue(resposta.sugestoes().isEmpty());
-
-        assertEquals("tamboré", conversa.getLocalizacao());
-
-        verify(salaService).buscarSalasDisponiveis(
-                conversa.getDataAgendamento(),
-                conversa.getHoraInicio(),
-                conversa.getHoraFim(),
-                5,
-                "tamboré",
-                "teste@email.com"
-        );
-    }
-
-
-    @Test
-    void deveRetornarSugestoesQuandoExistiremSalasDisponiveis() {
-        conversa.setDataAgendamento(LocalDate.of(2026, 10, 10));
-        conversa.setHoraInicio(LocalTime.of(14, 0));
-        conversa.setHoraFim(LocalTime.of(15, 0));
-        conversa.setQntdPessoas(5);
-
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
-
-
-        when(ollamaService.interpretarAgendamento(
-                eq("amanhã"),
-                eq(conversa.getDataAgendamento()),
-                eq(conversa.getHoraInicio()),
-                eq(conversa.getHoraFim()),
-                eq(5),
-                isNull()
-        )).thenReturn(new InterpretarAgendamentoResponse(
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>("Tamboré", true),
-                new CampoInterpretado<>(null, false)
-        ));
-
-
-        SalaResponse salaResponse =
-                new SalaResponse(10L, "Sala Focus", true,2, "Tamboré");
-
-        when(salaService.buscarSalasDisponiveis(
-                any(LocalDate.class),
-                any(LocalTime.class),
-                any(LocalTime.class),
-                eq(5),
-                eq("Tamboré"),
-                eq("teste@email.com")
-        )).thenReturn(List.of(salaResponse));
-
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        OrquestradorAgendamentoResponse resposta =
-                orquestradorService.processarMensagem(1L, "amanhã", 1L);
-
-        assertEquals(
-                StatusAgendamento.AGUARDANDO_ESCOLHA,
-                resposta.estado()
-        );
-        assertEquals(
-                "Encontrei algumas salas disponíveis. Qual você prefere?",
-                resposta.mensagem()
-        );
-        assertEquals(1, resposta.sugestoes().size());
-        assertEquals("Sala Focus", resposta.sugestoes().get(0).nome());
-
-        assertEquals(conversa.getId(), resposta.conversaId());
-        assertEquals(LocalDate.of(2026, 10, 10), resposta.data());
-        assertEquals(LocalTime.of(14, 0), resposta.horaInicio());
-        assertEquals(LocalTime.of(15, 0), resposta.horaFim());
-        assertEquals(5, resposta.qntdPessoas());
-
-        verify(salaService).buscarSalasDisponiveis(
-                any(LocalDate.class),
-                any(LocalTime.class),
-                any(LocalTime.class),
-                eq(5),
-                eq("Tamboré"),
-                eq("teste@email.com")
-        );
+        assertEquals("Até qual horário você deseja reservar a sala?", resposta.mensagem());
+        assertEquals(INICIO, conversa.getHoraInicio());
     }
 
     @Test
-    void deveCalcularHoraFimQuandoInformadaDuracao() {
-        conversa.setDataAgendamento(LocalDate.of(2026, 10, 10));
-        conversa.setQntdPessoas(6);
+    void duracaoVirraHorarioDeTermino() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(ollamaService.interpretarAgendamento(any(), any(), any(), any(), any(), any()))
+                .thenReturn(interpretacao(DATA, INICIO, null, 4, null, 90));
+        when(salaService.buscarSalasDisponiveisMicrosoft(any(), any(), any(), any(), any())).thenReturn(List.of());
 
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+        orquestrador.processarMensagem(id, "dia 10 as 14h por 1h30", microsoft);
 
-        when(ollamaService.interpretarAgendamento(
-                eq("sala para 6 amanhã às 14h por 1h"),
-                eq(LocalDate.of(2026, 10, 10)),
-                isNull(),
-                isNull(),
-                eq(6),
-                isNull()
-        )).thenReturn(new InterpretarAgendamentoResponse(
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(LocalTime.of(14, 0), true),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(6, true),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(60, true)
-        ));
+        assertEquals(LocalTime.of(15, 30), orquestrador.buscarConversaDoUsuario(id, microsoft).getHoraFim());
+    }
 
-        SalaResponse salaResponse =
-                new SalaResponse(10L, "Sala Focus", true, 8, "Tamboré");
+    // ---------- busca de salas ----------
 
-        when(salaService.buscarSalasDisponiveis(
-                any(LocalDate.class),
-                any(LocalTime.class),
-                any(LocalTime.class),
-                eq(6),
-                isNull(),
-                eq("teste@email.com")
-        )).thenReturn(List.of(salaResponse));
+    @Test
+    void microsoftBuscaPeloCalendarioEOfereceSugestoesSemSalasRestritas() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(ollamaService.interpretarAgendamento(any(), any(), any(), any(), any(), any()))
+                .thenReturn(interpretacao(DATA, INICIO, FIM, 5, null, null));
+        when(salaService.buscarSalasDisponiveisMicrosoft(microsoft, DATA, INICIO, FIM, 5)).thenReturn(List.of(
+                new SalaResponse(1L, "Sala 01", true, 8, "Tamboré", false),
+                new SalaResponse(2L, "Diretoria", true, 10, "Tamboré", true)));
 
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        OrquestradorAgendamentoResponse resposta =
-                orquestradorService.processarMensagem(
-                        1L,
-                        "sala para 6 amanhã às 14h por 1h",
-                        1L
-                );
+        OrquestradorAgendamentoResponse resposta = orquestrador.processarMensagem(id, "amanhã", microsoft);
 
         assertEquals(StatusAgendamento.AGUARDANDO_ESCOLHA, resposta.estado());
-        assertEquals(LocalTime.of(14, 0), resposta.horaInicio());
-        assertEquals(LocalTime.of(15, 0), resposta.horaFim());
         assertEquals(1, resposta.sugestoes().size());
+        assertEquals("Sala 01", resposta.sugestoes().get(0).nome());
+
     }
 
     @Test
-    void devePriorizarHorarioFinalExplicitoSobreDuracao() {
-        conversa.setDataAgendamento(LocalDate.of(2026, 10, 10));
-        conversa.setQntdPessoas(6);
+    void informaQuandoNaoHaSalasDisponiveis() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(ollamaService.interpretarAgendamento(any(), any(), any(), any(), any(), any()))
+                .thenReturn(interpretacao(DATA, INICIO, FIM, 5, null, null));
+        when(salaService.buscarSalasDisponiveisMicrosoft(any(), any(), any(), any(), any())).thenReturn(List.of());
 
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+        OrquestradorAgendamentoResponse resposta = orquestrador.processarMensagem(id, "amanhã", microsoft);
 
-        when(ollamaService.interpretarAgendamento(
-                eq("14h até 16h, mas deixa 1h"),
-                eq(LocalDate.of(2026, 10, 10)),
-                isNull(),
-                isNull(),
-                eq(6),
-                isNull()
-        )).thenReturn(new InterpretarAgendamentoResponse(
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(LocalTime.of(14, 0), true),
-                new CampoInterpretado<>(LocalTime.of(16, 0), true),
-                new CampoInterpretado<>(6, true),
-                new CampoInterpretado<>(null, false),
-                new CampoInterpretado<>(60, true)
-        ));
+        assertEquals(StatusAgendamento.ERRO, resposta.estado());
+        assertEquals("Não encontrei salas disponíveis para esse horário.", resposta.mensagem());
+    }
 
-        when(salaService.buscarSalasDisponiveis(
-                any(LocalDate.class),
-                any(LocalTime.class),
-                any(LocalTime.class),
-                eq(6),
-                isNull(),
-                eq("teste@email.com")
-        )).thenReturn(List.of());
 
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+    // ---------- escolha e confirmação ----------
+
+    @Test
+    void selecionarSalaMicrosoftUsaONomeDoCatalogo() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(catalogoSalas.porId(1L)).thenReturn(Optional.of(
+                new SalaCatalogo(1L, "Sala 01", "sala_01@foursys.com.br", 8, "Tamboré", false)));
 
         OrquestradorAgendamentoResponse resposta =
-                orquestradorService.processarMensagem(
-                        1L,
-                        "14h até 16h, mas deixa 1h",
-                        1L
-                );
+                orquestrador.selecionarSala(id, new SelecionarSalaRequest(1L), microsoft);
 
-        assertEquals(LocalTime.of(16, 0), resposta.horaFim());
+        assertEquals(StatusAgendamento.AGUARDANDO_CONFIRMACAO, resposta.estado());
+        assertEquals("Você escolheu a sala Sala 01. Deseja confirmar o agendamento?", resposta.mensagem());
     }
 
     @Test
-    void deveSelecionarSalaEEsperarConfirmacao() {
-        Sala sala = Sala.builder()
-                .id(10L)
-                .nome("Sala Focus")
-                .disponivel(true)
-                .capacidade(8)
-                .localizacao("Tamboré")
-                .build();
+    void selecionarSalaForaDoCatalogoFalha() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
+        when(catalogoSalas.porId(99L)).thenReturn(Optional.empty());
 
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+        assertThrows(SalaInexistenteException.class,
+                () -> orquestrador.selecionarSala(id, new SelecionarSalaRequest(99L), microsoft));
+    }
 
-        when(salaService.buscarPorId(10L)).thenReturn(sala);
 
-        when(agendamentoConversaRepositoryPort.salvar(any(AgendamentoConversa.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+    @Test
+    void confirmarSemDadosCompletosLancaValidacao() {
+        Long id = orquestrador.iniciarConversa(microsoft).conversaId();
 
-        OrquestradorAgendamentoResponse resposta =
-                orquestradorService.selecionarSala(
-                        1L,
-                        new SelecionarSalaRequest(10L),
-                        1L
-                );
-
-        assertEquals(
-                StatusAgendamento.AGUARDANDO_CONFIRMACAO,
-                resposta.estado()
-        );
-        assertEquals(
-                "Você escolheu a sala Sala Focus. Deseja confirmar o agendamento?",
-                resposta.mensagem()
-        );
-        assertEquals(10L, conversa.getSalaEscolhida().getId());
-
-        verify(salaService).buscarPorId(10L);
-        verify(agendamentoConversaRepositoryPort)
-                .salvar(any(AgendamentoConversa.class));
+        assertThrows(ValidacaoBuscaException.class, () -> orquestrador.confirmarAgendamento(id, microsoft));
+        verifyNoInteractions(reservaMicrosoftService);
     }
 
     @Test
-    void deveRejeitarAcessoAConversaDeOutroUsuario() {
-        when(agendamentoConversaRepositoryPort.buscarPorId(1L))
-                .thenReturn(Optional.of(conversa));
+    void confirmarMicrosoftCriaOEventoERemoveAConversa() {
+        Long id = conversaPronta(microsoft, 1L);
+        when(reservaMicrosoftService.criar(eq(microsoft), any())).thenReturn(reservaMicrosoft(StatusAgendamento.CONFIRMADO));
 
-        assertThrows(
-                br.com.foursys.agendamento_salas.exception.UsuarioSemPermissaoException.class,
-                () -> orquestradorService.processarMensagem(1L, "olá", 99L)
+        OrquestradorAgendamentoResponse resposta = orquestrador.confirmarAgendamento(id, microsoft);
+
+        assertEquals(StatusAgendamento.CONFIRMADO, resposta.estado());
+        assertEquals("Agendamento realizado com sucesso!", resposta.mensagem());
+
+        ArgumentCaptor<CriarAgendamentoRequest> pedido = ArgumentCaptor.forClass(CriarAgendamentoRequest.class);
+        verify(reservaMicrosoftService).criar(eq(microsoft), pedido.capture());
+        assertEquals(DATA, pedido.getValue().data());
+        assertEquals(INICIO, pedido.getValue().horaInicio());
+        assertEquals(FIM, pedido.getValue().horaFim());
+        assertEquals(1L, pedido.getValue().salaId().get(0).id());
+
+        assertEquals(0, conversas.quantidade());
+
+    }
+
+    @Test
+    void confirmarMicrosoftAguardandoSalaAvisaOUsuario() {
+        Long id = conversaPronta(microsoft, 1L);
+        when(reservaMicrosoftService.criar(eq(microsoft), any()))
+                .thenReturn(reservaMicrosoft(StatusAgendamento.AGUARDANDO_CONFIRMACAO));
+
+        OrquestradorAgendamentoResponse resposta = orquestrador.confirmarAgendamento(id, microsoft);
+
+        assertEquals(StatusAgendamento.AGUARDANDO_CONFIRMACAO, resposta.estado());
+        assertEquals("Reserva solicitada! Aguardando a confirmação da sala.", resposta.mensagem());
+    }
+
+
+    @Test
+    void falhaNaCriacaoMantemAConversaParaNovaTentativa() {
+        Long id = conversaPronta(microsoft, 1L);
+        when(reservaMicrosoftService.criar(eq(microsoft), any())).thenThrow(new IllegalStateException("sala ocupada"));
+
+        assertThrows(IllegalStateException.class, () -> orquestrador.confirmarAgendamento(id, microsoft));
+
+        ConversaAgendamento conversa = orquestrador.buscarConversaDoUsuario(id, microsoft);
+        assertEquals(StatusAgendamento.AGUARDANDO_CONFIRMACAO, conversa.getStatus());
+        assertEquals(1, conversas.quantidade());
+    }
+
+    // ---------- apoio ----------
+
+    /** Conversa com data, horários, pessoas e sala escolhida, pronta para confirmar. */
+    private Long conversaPronta(Authentication dono, long salaId) {
+        Long id = orquestrador.iniciarConversa(dono).conversaId();
+        ConversaAgendamento conversa = orquestrador.buscarConversaDoUsuario(id, dono);
+        conversa.setDataAgendamento(DATA);
+        conversa.setHoraInicio(INICIO);
+        conversa.setHoraFim(FIM);
+        conversa.setQntdPessoas(5);
+        conversa.setSalaEscolhidaId(salaId);
+        conversa.setStatus(StatusAgendamento.AGUARDANDO_CONFIRMACAO);
+        return id;
+    }
+
+    private static ConfirmacaoReservaResponse reservaMicrosoft(StatusAgendamento status) {
+        return new ConfirmacaoReservaResponse("evento-1", null, INICIO, FIM, status, null, List.of());
+    }
+
+    private static InterpretarAgendamentoResponse interpretacao(
+            LocalDate data, LocalTime inicio, LocalTime fim, Integer pessoas, String localizacao, Integer duracao
+    ) {
+        return new InterpretarAgendamentoResponse(
+                new CampoInterpretado<>(data, data != null),
+                new CampoInterpretado<>(inicio, inicio != null),
+                new CampoInterpretado<>(fim, fim != null),
+                new CampoInterpretado<>(pessoas, pessoas != null),
+                new CampoInterpretado<>(localizacao, localizacao != null),
+                new CampoInterpretado<>(duracao, duracao != null)
         );
+    }
 
-        verifyNoInteractions(ollamaService, salaService, agendamentoService);
-        verify(agendamentoConversaRepositoryPort, never())
-                .salvar(any(AgendamentoConversa.class));
+    private static Authentication autenticacaoMicrosoft(String tenant, String oid) {
+        MicrosoftPrincipal principal = new MicrosoftPrincipal(tenant, oid, oid + "@foursys.com.br", oid, false);
+        return new UsernamePasswordAuthenticationToken(principal, null, principal.authorities());
+    }
+
+    /** Relógio que só anda quando o teste manda. */
+    private static final class RelogioDeTeste extends Clock {
+        private Instant agora;
+
+        RelogioDeTeste(Instant inicial) {
+            this.agora = inicial;
+        }
+
+        void avancar(Duration tempo) {
+            agora = agora.plus(tempo);
+        }
+
+        @Override
+        public ZoneOffset getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(java.time.ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return agora;
+        }
     }
 }

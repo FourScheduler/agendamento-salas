@@ -1,8 +1,11 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, PerfilUsuario } from '../models/api.models';
+import { PerfilUsuario } from '../models/api.models';
+
 
 const CHAVE_USUARIO = 'fourscheduler.usuario';
 const CHAVE_TOKEN = 'fourscheduler.token';
@@ -13,15 +16,19 @@ const CHAVE_ORIGEM = 'fourscheduler.origem';
 
 
 /**
- * Sessão da aplicação. O login usa e-mail e senha (`POST /auth/login`); o nome
- * e o perfil vêm de /api/usuarios/me, que é a fonte de verdade — se o perfil
- * não puder ser carregado, o login segue com o e-mail digitado e sem perfil
- * de admin. O SSO Microsoft guarda a origem da sessão e carrega o perfil da API.
+ * Sessão Microsoft. O nome e o perfil vêm de /api/usuarios/me; se o perfil
+ * estiver indisponível, a sessão segue sem privilégios de administrador.
+
 
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private temporizadorVencimento: ReturnType<typeof setTimeout> | null = null;
+
 
   private readonly usuarioInterno = signal<string | null>(lerValor(CHAVE_USUARIO));
   private readonly tokenInterno = signal<string | null>(lerValor(CHAVE_TOKEN));
@@ -42,7 +49,45 @@ export class AuthService {
     () => this.autenticado() && this.perfil() === 'USER' && this.sessaoDoAvisoFechado() !== this.idSessao,
   );
 
+  constructor() {
+    this.agendarVencimento();
+    const verificarAoVoltar = () => this.agendarVencimento();
+    window.addEventListener('focus', verificarAoVoltar);
+    document.addEventListener('visibilitychange', verificarAoVoltar);
+    this.destroyRef.onDestroy(() => {
+      this.cancelarTemporizador();
+      window.removeEventListener('focus', verificarAoVoltar);
+      document.removeEventListener('visibilitychange', verificarAoVoltar);
+    });
+  }
+
+  /** O servidor continua sendo a autoridade: o relógio local só antecipa o aviso. */
+  private agendarVencimento(): void {
+    this.cancelarTemporizador();
+    const token = this.tokenInterno();
+    if (!token) return;
+    const expiraEm = vencimentoJwt(token);
+    if (expiraEm === null) return; // Tokens legados sem exp dependem do 401 da API.
+
+    const restante = expiraEm - Date.now();
+    if (restante <= 0) {
+      this.sair();
+      this.abrirLogin();
+      return;
+    }
+    // setTimeout não aceita intervalos maiores que 2^31-1 ms.
+    this.temporizadorVencimento = setTimeout(() => this.agendarVencimento(), Math.min(restante, 2_147_483_647));
+  }
+
+  private cancelarTemporizador(): void {
+    if (this.temporizadorVencimento !== null) {
+      clearTimeout(this.temporizadorVencimento);
+      this.temporizadorVencimento = null;
+    }
+  }
+
   fecharAvisoRegras(): void {
+
     this.registrarAvisoFechado(this.idSessao);
   }
 
@@ -51,49 +96,11 @@ export class AuthService {
     salvarValor(CHAVE_AVISO, sessao, 'sessionStorage');
   }
 
-  /** Modal de login aberto, seja pela topbar ou pelo portal sem sessão. */
-  readonly loginAberto = signal(false);
-  /**
-   * Destino pretendido quando o login foi aberto por um acesso do portal
-   * ('agendamento'); nulo quando o usuário clicou apenas em Entrar e deve
-   * permanecer na página após autenticar.
-   */
-  readonly destinoLogin = signal<'agendamento' | null>(null);
-
-  /** Abre o modal de login; um destino direciona a tela do perfil após entrar. */
-  abrirLogin(destino: 'agendamento' | null = null): void {
-    this.destinoLogin.set(destino);
-    this.loginAberto.set(true);
+  /** Devolve o usuário à entrada Microsoft após expiração ou 401 da API. */
+  abrirLogin(): void {
+    void this.router.navigate(['/login']);
   }
 
-  fecharLogin(): void {
-    this.loginAberto.set(false);
-    this.destinoLogin.set(null);
-  }
-
-  /** Entra com e-mail e senha; falha de credencial responde 401 do backend. */
-  async entrar(email: string, senha: string): Promise<void> {
-    const emailLimpo = email.trim();
-    if (!emailLimpo || !senha) {
-      return;
-    }
-
-    const credenciais: LoginRequest = { email: emailLimpo, password: senha };
-    const token = await firstValueFrom(
-      this.http.post(`${environment.apiUrl}/auth/login`, credenciais, {
-        responseType: 'text',
-      }),
-    );
-
-    // Sessão primeiro: o interceptor anexa o token à chamada do perfil.
-    this.idSessao = novaSessao();
-    this.registrarAvisoFechado(null);
-    this.origemMicrosoft.set(false);
-    salvarValor(CHAVE_ORIGEM, null);
-    this.guardarToken(token);
-    await this.carregarPerfil(emailLimpo);
-
-  }
 
   /**
    * Conclui o login com a Microsoft depois que o backend validou o retorno. A
@@ -117,8 +124,9 @@ export class AuthService {
   }
 
   sair(): void {
-
+    this.cancelarTemporizador();
     this.idSessao = null;
+
     this.registrarAvisoFechado(null);
     salvarValor(CHAVE_SESSAO, null);
     this.usuarioInterno.set(null);
@@ -135,7 +143,9 @@ export class AuthService {
   private guardarToken(token: string): void {
     this.tokenInterno.set(token);
     salvarValor(CHAVE_TOKEN, token);
+    this.agendarVencimento();
   }
+
 
   private async carregarPerfil(nomeAlternativo: string): Promise<void> {
     try {
@@ -150,7 +160,8 @@ export class AuthService {
       salvarValor(CHAVE_USUARIO, this.usuarioInterno());
       salvarValor(CHAVE_PERFIL, this.perfilInterno());
     } catch {
-      // Perfil indisponível: o login segue com o e-mail digitado, sem perfil de admin.
+      // Perfil indisponível: a sessão Microsoft segue sem perfil de admin.
+
       this.usuarioInterno.set(nomeAlternativo);
       this.perfilInterno.set(null);
       salvarValor(CHAVE_USUARIO, nomeAlternativo);
@@ -159,7 +170,22 @@ export class AuthService {
   }
 }
 
+/** Lê apenas o prazo do JWT; a validação da assinatura e autorização cabem ao backend. */
+function vencimentoJwt(token: string): number | null {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const dados: unknown = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    if (!dados || typeof dados !== 'object' || !('exp' in dados)) return null;
+    const exp = (dados as { exp: unknown }).exp;
+    return typeof exp === 'number' && Number.isFinite(exp) ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
 // Identifica o login no navegador sem gravar a credencial no aviso.
+
 function novaSessao(): string {
   const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
   salvarValor(CHAVE_SESSAO, id);

@@ -7,18 +7,14 @@ import br.com.foursys.agendamento_salas.dto.response.SalaResponse;
 import br.com.foursys.agendamento_salas.exception.SalaInexistenteException;
 import br.com.foursys.agendamento_salas.exception.ValidacaoBuscaException;
 import br.com.foursys.agendamento_salas.integration.graph.GraphIndisponivelException;
-import br.com.foursys.agendamento_salas.mapper.SalaMapper;
-import br.com.foursys.agendamento_salas.port.out.AgendamentoRepositoryPort;
+
 import br.com.foursys.agendamento_salas.port.out.CalendarProvider;
 import br.com.foursys.agendamento_salas.port.out.CalendarProvider.AgendaCaixa;
 import br.com.foursys.agendamento_salas.port.out.CalendarProvider.Compromisso;
 import br.com.foursys.agendamento_salas.port.out.CalendarProvider.Situacao;
-import br.com.foursys.agendamento_salas.port.out.SalaRepositoryPort;
-import br.com.foursys.agendamento_salas.port.out.UsuarioRepositoryPort;
-import br.com.foursys.agendamento_salas.security.CustomUserDetails;
+
 import br.com.foursys.agendamento_salas.security.MicrosoftPrincipal;
-import br.com.foursys.agendamento_salas.domain.Usuario;
-import br.com.foursys.agendamento_salas.enums.PerfilUsuario;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -64,9 +60,8 @@ class SalaServiceMicrosoftTest {
 
                 sala(10L, "Reunião Diretoria", "reuniao_sociosdiretoria@foursys.com.br", 4, true),
                 sala(11L, "Cabine 01", "cabinetambore_01@foursys.com.br", 1, false))));
-        service = new SalaService(
-                mock(SalaRepositoryPort.class), mock(SalaMapper.class), mock(UsuarioRepositoryPort.class),
-                mock(AgendamentoRepositoryPort.class), catalogo, calendario, new CacheAgendas(30));
+        service = new SalaService(catalogo, calendario, new CacheAgendas(30));
+
     }
 
     @Test
@@ -276,16 +271,6 @@ class SalaServiceMicrosoftTest {
         assertThatThrownBy(() -> service.buscarSalaDoCatalogo(99L)).isInstanceOf(SalaInexistenteException.class);
     }
 
-    @Test
-    void usuarioLocalTambemTemPerfilResolvidoSemConsultarBanco() {
-        Usuario local = Usuario.builder().id(7L).email("local@foursys.com.br").nome("Local")
-                .perfilUsuario(PerfilUsuario.ADMIN).build();
-        Authentication autenticacao = new UsernamePasswordAuthenticationToken(new CustomUserDetails(local), null, List.of());
-        responder(DATA.atTime(9, 0), DATA.atTime(12, 0), agenda("sala_01@foursys.com.br", Situacao.LIVRE));
-
-        assertThat(service.buscarSalasDisponiveisMicrosoft(
-                autenticacao, DATA, LocalTime.of(9, 0), LocalTime.of(12, 0), 1)).hasSize(1);
-    }
 
     private void responder(LocalDateTime inicio, LocalDateTime fim, AgendaCaixa... agendas) {
         when(calendario.consultarDisponibilidade(any(), anyList(), eq(inicio), eq(fim), anyInt()))

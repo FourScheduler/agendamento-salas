@@ -71,10 +71,7 @@ export interface ConfirmacaoAgendamento {
 }
 
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+
 
 export type StatusReserva =
   | 'RECEBENDO_SOLICITACAO'

@@ -1,82 +1,74 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { mensagemDeErro, paraApiError } from './api-error';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { Component } from '@angular/core';
 
-describe('api-error', () => {
-  it('should map the backend error payload', () => {
-    const httpErro = new HttpErrorResponse({
-      error: { status: 400, message: 'Informe o horário inicial da reserva.' },
-      status: 400,
-      statusText: 'Bad Request',
-    });
 
-    expect(paraApiError(httpErro)).toEqual({
-      status: 400,
-      message: 'Informe o horário inicial da reserva.',
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+import { apiErrorInterceptor } from './api-error';
+
+@Component({ template: '' })
+class RotaLoginTeste {}
+
+describe('apiErrorInterceptor', () => {
+
+  let http: HttpClient;
+  let httpMock: HttpTestingController;
+  let auth: AuthService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('fourscheduler.token', 'token-vencido');
+    localStorage.setItem('fourscheduler.usuario', 'Maria');
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'login', component: RotaLoginTeste }])
+, provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()],
+
     });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
   });
 
-  it('should fallback when the body has no error payload', () => {
-    const httpErro = new HttpErrorResponse({
-      status: 500,
-      statusText: 'Internal Server Error',
-    });
-
-    expect(paraApiError(httpErro)).toEqual({
-      status: 500,
-      message: 'Erro interno inesperado. Tente novamente.',
-    });
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
   });
 
-  it('should map a JSON error payload received as text', () => {
-    // Endpoints com responseType 'text' (ex.: /auth/login) trazem o corpo como string.
-    const httpErro = new HttpErrorResponse({
-      error: '{"status":401,"message":"E-mail ou senha inválidos."}',
-      status: 401,
-      statusText: 'Unauthorized',
-    });
+  it('encerra a sessão e abre o login quando a API recusa o token (401)', async () => {
+    const chamada = firstValueFrom(http.get('/api/salas/disponiveis'));
+    httpMock
+      .expectOne('/api/salas/disponiveis')
+      .flush({ status: 401, message: 'Token ausente ou inválido.' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(paraApiError(httpErro)).toEqual({
-      status: 401,
-      message: 'E-mail ou senha inválidos.',
-    });
+    await expect(chamada).rejects.toEqual({ status: 401, message: 'Token ausente ou inválido.' });
+    expect(auth.autenticado()).toBe(false);
+    expect(localStorage.getItem('fourscheduler.token')).toBeNull();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+
+
   });
 
-  it('should fallback when the text body is not valid JSON', () => {
-    const httpErro = new HttpErrorResponse({
-      error: 'não é json',
-      status: 502,
-      statusText: 'Bad Gateway',
-    });
+  it('não encerra a sessão quando o 401 vem da troca SSO', async () => {
+    const chamada = firstValueFrom(http.post('/api/auth/sso/sessao', {}));
+    httpMock
+      .expectOne('/api/auth/sso/sessao')
+      .flush({ status: 401, message: 'Troca SSO recusada.' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(paraApiError(httpErro)).toEqual({
-      status: 502,
-      message: 'Erro interno inesperado. Tente novamente.',
-    });
+    await expect(chamada).rejects.toEqual({ status: 401, message: 'Troca SSO recusada.' });
+    expect(auth.autenticado()).toBe(true);
   });
 
-  it('should describe a network failure', () => {
-    const httpErro = new HttpErrorResponse({ status: 0 });
 
-    expect(paraApiError(httpErro)).toEqual({
-      status: 0,
-      message: 'Não foi possível conectar ao servidor.',
-    });
-  });
+  it('mantém a sessão em erros que não são 401', async () => {
+    const chamada = firstValueFrom(http.get('/api/usuarios'));
+    httpMock
+      .expectOne('/api/usuarios')
+      .flush({ status: 403, message: 'Sem permissão.' }, { status: 403, statusText: 'Forbidden' });
 
-  it('should fallback for unknown errors', () => {
-    expect(paraApiError('algo inesperado')).toEqual({
-      status: 0,
-      message: 'Não foi possível conectar ao servidor.',
-    });
-  });
-
-  it('should read the message from a normalized error', () => {
-    expect(mensagemDeErro({ status: 404, message: 'Sala não encontrada.' })).toBe(
-      'Sala não encontrada.',
-    );
-  });
-
-  it('should fallback for messages without a message', () => {
-    expect(mensagemDeErro({ status: 500 })).toBe('Erro interno inesperado. Tente novamente.');
+    await expect(chamada).rejects.toEqual({ status: 403, message: 'Sem permissão.' });
+    expect(auth.autenticado()).toBe(true);
   });
 });

@@ -37,13 +37,8 @@ describe('Login', () => {
     window.localStorage.setItem('fourscheduler.perfil', perfil);
   }
 
-  function botao(raiz: HTMLElement, texto: string): HTMLButtonElement | undefined {
-    return Array.from(raiz.querySelectorAll<HTMLButtonElement>('button')).find((item) =>
-      item.textContent?.includes(texto),
-    );
-  }
+  it('mostra apenas a entrada Microsoft e o aviso corporativo', async () => {
 
-  it('should render the title, both buttons and the corporate note', async () => {
     const fixture = TestBed.createComponent(Login);
     await fixture.whenStable();
 
@@ -51,7 +46,9 @@ describe('Login', () => {
     expect(raiz.querySelector('h1')?.textContent).toContain('Agendamento de Salas');
     expect(microsoft(raiz)).toBeTruthy();
 
-    expect(botao(raiz, 'Entrar com e-mail e senha')).toBeTruthy();
+    expect(raiz.querySelector('.login__email')).toBeNull();
+    expect(raiz.querySelector('input[type="password"]')).toBeNull();
+
     expect(raiz.textContent).toContain('Acesso permitido apenas para contas corporativas');
   });
 
@@ -136,16 +133,7 @@ describe('Login', () => {
   });
 
 
-  it('should open the e-mail and password modal for the booking screen', async () => {
-    const fixture = TestBed.createComponent(Login);
-    await fixture.whenStable();
 
-    botao(fixture.nativeElement as HTMLElement, 'Entrar com e-mail e senha')?.click();
-
-    const auth = TestBed.inject(AuthService);
-    expect(auth.loginAberto()).toBe(true);
-    expect(auth.destinoLogin()).toBe('agendamento');
-  });
 
   it('should stay on the login screen even when a session is already saved', async () => {
     autenticarComo('USER');

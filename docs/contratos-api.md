@@ -1,6 +1,7 @@
 # Contratos de API e de integração
 
-Os endpoints indicados como implementados descrevem a API local. A seção `CalendarProvider` descreve o contrato planejado para a integração Microsoft.
+Esta API exige autenticação Microsoft; reservas e disponibilidade utilizam Exchange via Graph. `CalendarProvider` abstrai a integração com o calendário.
+
 
 ## Modelo de erro padrão
 
@@ -20,15 +21,14 @@ Toda resposta de erro da API usa o mesmo formato, definido por `dto/response/Err
 | 401 | Token ausente ou inválido (inclui tentativa de acesso sem sessão) |
 | 403 | Usuário autenticado sem permissão (perfil ou dono do recurso) |
 | 404 | Recurso ou rota inexistente |
-| 409 | Conflito de negócio (ex.: e-mail já cadastrado, horário ocupado) |
+| 409 | Conflito de negócio (ex.: horário ocupado ou acesso ao Graph expirado) |
+
 | 500 | Erro interno inesperado (mensagem genérica, sem detalhes técnicos) |
 | 503 | Serviço de interpretação de IA indisponível |
 
 ## Autenticação e perfil
 
-### POST /auth/login — implementado
 
-Body `{ "email": "...", "password": "..." }`. Resposta `200` com o token JWT como texto puro (`text/plain`); credenciais erradas respondem `401` com `"E-mail ou senha inválidos."`. É o login usado pelo modal da topbar (único caminho de autenticação) e o acesso dos administradores.
 
 ### Login Microsoft (Entra ID) — implementado, exige `ENTRA_ENABLED=true`
 
@@ -40,34 +40,12 @@ Fluxo authorization code + PKCE, tratado pelo Spring Security. O navegador deve 
 | `GET /api/auth/sso/retorno/microsoft` | Redirect URI (tipo Web). Valida `state`, código, PKCE e o `tid` do tenant; guarda `tid` e `oid` na sessão HTTP por 60 s e responde `303` para `/login?microsoft=<status>`. |
 | `POST /api/auth/sso/sessao` | Corpo JSON `{}`. Troca a identidade da sessão pelo JWT da aplicação (`text/plain`, `Cache-Control: no-store`), uma única vez. |
 
-Valores de `<status>`: `sucesso`, `cancelado`, `falha` e `indisponivel` (integração desligada). Na troca: `401` sem sessão pendente ou já usada/expirada; `403` quando `tid` e `oid` não estão vinculados a um usuário (o e-mail não substitui o vínculo). O JWT emitido é o mesmo de `POST /auth/login`, e o perfil continua vindo de `GET /api/usuarios/me`.
+Valores de `<status>`: `sucesso`, `cancelado`, `falha` e `indisponivel` (integração desligada). Na troca: `401` sem sessão pendente, já usada ou expirada. O JWT identifica `tid:oid`, sem cadastro local; a App Role `ADMIN` determina o perfil consultado em `GET /api/usuarios/me`.
 
-> **Atenção (divergência código × doc):** na implementação atual, `POST /api/auth/sso/sessao` emite o JWT a partir de `tid`/`oid` e do ID token (App Role `ADMIN`), **sem consultar o banco**; o vínculo com `Usuario` e o `403` descritos acima não são aplicados. Alinhar ao fechar a retirada do MySQL (#209).
 
 **Escopos pedidos ao Entra:** `openid profile Calendars.ReadWrite offline_access`. O token do Graph fica guardado no backend (por `tid:oid`) e não é exposto à API.
 
-### GET /api/graph/diagnostico/disponibilidade — temporário (spike)
 
-Qualquer usuário autenticado (`ADMIN` ou `USER`) e só com `GRAPH_DIAGNOSTICO_ENABLED=true`.
- Consulta `getSchedule` no Graph com o token do próprio usuário.
-
-| Parâmetro | Descrição |
-| --- | --- |
-| `salas` | E-mails (SMTP) das salas, separados por vírgula; máximo 20. |
-| `data`, `horaInicio`, `horaFim` | Janela consultada, no fuso de Brasília. |
-
-Respostas: `200` com uma agenda por sala pedida (`caixa`, `situacao` = `LIVRE`, `OCUPADA` ou `INDETERMINADA`, `disponibilidade`, `compromissos[]` com `inicio`, `fim` e `status`, e `erro` quando indeterminada); `409` quando o usuário não tem token do Graph (entrar de novo); `503` quando o Graph limita as chamadas (HTTP 429) mesmo após uma nova tentativa ou não responde a tempo; demais erros repassam o status do Graph.
-
-
-### Reserva de teste — temporário (spike)
-
-Mesmas regras de acesso do endpoint acima. Cria, lê e apaga um evento **real** na agenda de quem chama, com a sala convidada como `resource` (`POST /me/events`, `GET` e `DELETE /me/events/{id}`).
-
-| Endpoint | Função |
-| --- | --- |
-| `POST /api/graph/diagnostico/reserva?sala=&data=&horaInicio=&horaFim=&assunto=&transacao=` | Cria o evento. Duração de 30 a 120 min. `assunto` padrão: "TESTE Agendamento de Salas - pode apagar". `transacao` opcional (`transactionId`); repetir o mesmo valor não duplica o evento. Responde `201` com `id`. |
-| `GET /api/graph/diagnostico/reserva/{id}` | Devolve o evento com `attendees[].status.response` (`none`, `notResponded`, `accepted`, `declined`, `tentativelyAccepted`). |
-| `DELETE /api/graph/diagnostico/reserva/{id}` | Apaga o evento; a sala recebe o cancelamento. `204`. |
 
 
 
@@ -77,21 +55,12 @@ Mesmas regras de acesso do endpoint acima. Cria, lê e apaga um evento **real** 
 Exige `Authorization: Bearer <token>`. Devolve o perfil do próprio usuário autenticado (o dono vem do token, não do corpo):
 
 ```json
-{ "id": 3, "email": "usuario@teste.com", "nome": "Usuario Teste", "perfilUsuario": "USER" }
+{ "id": null, "email": "usuario@foursys.com.br", "nome": "Usuário Teste", "perfilUsuario": "USER" }
+
 ```
 
-Consumido pelo frontend logo após o login (e-mail e senha) para exibir o nome real e o perfil (`perfilUsuario`); em caso de falha o login segue com o e-mail digitado, sem perfil de admin.
+Consumido pelo frontend após o SSO. `id` é nulo porque não existe usuário local; nome, e-mail e perfil vêm da identidade Microsoft autenticada.
 
-### GET /api/usuarios — implementado
-
-Exige `Authorization: Bearer <token>` de um usuário com perfil `ADMIN` (sem sessão responde `401`; com perfil `USER` responde `403`). Lista os usuários cadastrados, ordenados por nome, para a tela de agendamento administrativo escolher o solicitante da reserva. A resposta não expõe senhas:
-
-```json
-[
-  { "id": 1, "email": "admin@teste.com", "nome": "Administrador Principal", "perfilUsuario": "ADMIN" },
-  { "id": 3, "email": "usuario@teste.com", "nome": "Usuario Teste Um", "perfilUsuario": "USER" }
-]
-```
 
 ## Endpoints
 
@@ -136,7 +105,8 @@ Salas com capacidade inferior a `pessoas` são filtradas; sala com `capacidade: 
 
  A resposta pode ser uma lista vazia.
 
-**Login Microsoft (Graph/Exchange):** a disponibilidade vem do calendário de cada sala (`getSchedule` com o token delegado do usuário), consultando as 16 caixas do catálogo (`salas.yaml`) em uma única chamada. Só entram salas **livres**; ocupada, provisória, fora do escritório, sem resposta ou `INDETERMINADA` nunca contam como livres. A resposta é guardada por 30 s por janela de datas (`app.salas.cache-segundos`) e descartada quando uma reserva é criada ou cancelada. Sem token do Graph o backend responde `409` (o usuário deve entrar de novo); com o Graph indisponível, `503`. O login e-mail+senha segue usando o banco até a Parte 5.
+**Graph/Exchange:** a disponibilidade vem do calendário das salas (`getSchedule` com o token delegado do usuário), consultando as caixas do catálogo (`salas.yaml`) em lote. Só entram salas livres; ocupada, provisória, fora do escritório, sem resposta ou `INDETERMINADA` nunca contam como livres. O cache dura 30 s por janela (`app.salas.cache-segundos`) e é invalidado ao criar ou cancelar. Sem token Graph: `409` (entrar novamente); Graph indisponível: `503`.
+
 
 ### GET /api/salas/ocupacoes — implementado
 
@@ -162,14 +132,16 @@ Entram apenas reservas com status `CONFIRMADO`, o mesmo critério da busca de sa
 
 ### GET /api/agendamento/busca/filtro — implementado
 
-Lista agendamentos com filtros opcionais na **query string** (navegadores não enviam corpo em GET). Exige header `Authorization: Bearer <token>` (obtido em `POST /auth/login`); sem token a resposta é `401`.
+Lista agendamentos com filtros opcionais na **query string** (navegadores não enviam corpo em GET). Exige `Authorization: Bearer <token>` obtido pelo SSO Microsoft; sem token responde `401`.
+
 
 | Parâmetro | Obrigatório | Observação |
 |---|---|---|
 | `dataInicio` | não | data ISO (`yyyy-MM-dd`); reserva com `dataAgendamento >= dataInicio` |
 | `dataFinal` | não | data ISO; reserva com `dataAgendamento <= dataFinal` |
 | `statusAgendamento` | não | um valor do enum, ex.: `CONFIRMADO` |
-| `todosUsuarios` | não (padrão `false`) | `false` lista **somente as reservas do usuário do token**; `true` lista de todos (somente `ADMIN`) |
+| `todosUsuarios` | não (padrão `false`) | Apenas `false` é suportado: lista as reservas do usuário autenticado. `true` retorna `403` para `USER` ou `400` para `ADMIN`. |
+
 
 Exemplo: `GET /api/agendamento/busca/filtro?todosUsuarios=false&dataInicio=2026-10-01`
 
@@ -182,14 +154,17 @@ Resposta `200` (lista pode ser vazia):
 ```json
 [
   {
+    "id": "evento-opaco-do-exchange",
     "salaId": { "id": 1, "nome": "Sala Focus", "capacidade": 2, "localizacao": "Tamboré", "disponivel": true },
+
     "dataAgendamento": "2026-10-20",
     "dataCriacao": "2026-10-14T10:15:00",
     "horaInicio": "09:00:00",
     "horaFim": "10:00:00",
-    "qntdPessoas": 2,
+    "qntdPessoas": null,
     "titulo": "Reunião de alinhamento",
-    "usuarioIdSolicitante": null,
+    "usuarioIdSolicitante": { "id": null, "email": "usuario@foursys.com.br", "nome": "Usuário Teste", "perfilUsuario": "USER" },
+
     "status": "CONFIRMADO"
   }
 ]
@@ -210,38 +185,26 @@ Exige autenticação. Request (`CriarAgendamentoRequest`, com Bean Validation no
 }
 ```
 
-O campo opcional `usuarioIdSolicitante` (`{"id": 3}`) cria a reserva em nome de outro usuário cadastrado; somente `ADMIN` pode informá-lo (um usuário comum recebe `403`). Quando ausente ou nulo, o solicitante é o próprio usuário autenticado. A reserva fica com o solicitante como **dono** (`usuarioId`), então ela aparece nos *Minhas reservas* do solicitante (`GET /api/agendamento/busca` filtra por esse dono) e não nos do administrador; o log de auditoria registra quem fez o registro. A tela de agendamento administrativo usa `GET /api/usuarios` para buscar o solicitante da reserva digitando nome ou e-mail.
+O solicitante é sempre o próprio usuário Microsoft autenticado. `usuarioIdSolicitante` não é suportado (`403` para `USER`, `400` para `ADMIN`); não há cadastro ou busca local de usuários. A reserva aparece em *Minhas reservas* do organizador.
+
 
 Salas com `restrito: true` (Reunião Diretoria) só podem
  ser reservadas por perfil `ADMIN`; um usuário comum recebe `403`. Salas sem capacidade (`capacidade: null`) não limitam a quantidade de pessoas.
 
-Cada sala gera uma reserva independente, vinculada ao mesmo usuário, horário e título. Para uma reunião integrada, a capacidade é a soma das capacidades das salas selecionadas (salas sem capacidade não participam da soma e não limitam as pessoas); a confirmação é atômica: se uma sala for inválida, indisponível ou tiver conflito, nenhuma reserva é criada. Salas repetidas e lista vazia são rejeitadas. A resposta conserva os campos da reserva principal por compatibilidade e inclui todos os registros criados:
+A API revalida a disponibilidade de todas as salas antes de criar um único evento Exchange, convidando as salas como recursos. Salas repetidas ou lista vazia são rejeitadas; a capacidade combinada deve ser suficiente. O identificador retornado é o ID opaco do evento, não um número. O backend registra identidade e referência do evento nos logs de criação.
 
-```json
-{
-  "id": 42,
-  "sala": { "id": 2, "nome": "Sala 02", "capacidade": 4, "localizacao": "Tamboré", "disponivel": true },
-  "inicio": "14:00",
-  "fim": "15:00",
-  "status": "CONFIRMADO",
-  "solicitante": null,
-  "agendamentos": [
-    { "id": 42, "sala": { "id": 2, "nome": "Sala 02", "capacidade": 4, "localizacao": "Tamboré", "disponivel": true } }
-  ]
-}
-```
-
-Validações: todas as salas existem e estão disponíveis, capacidade total suficiente, data não passada, quantidade de pessoas ≥ 1 e ausência de conflito em cada sala. A criação usa lock pessimista nas salas em ordem crescente de ID para evitar double booking e reduzir deadlocks; o solicitante vem do usuário autenticado. O log de auditoria é gravado individualmente para cada reserva criada.
 
 ### DELETE /api/agendamento/cancelar/{id} — implementado
 
-Exige autenticação. Cancela a reserva e responde `200` sem corpo. O dono vem do token, não do corpo: dono ou `ADMIN` cancela; usuário sem relação com a reserva responde `403` e id inexistente responde `404`. A reserva passa para `CANCELADO` com `dataCancelamento` preenchida e o cancelamento gera registro de log.
+Exige autenticação. Apaga o evento Exchange organizado pelo próprio usuário e responde `200` sem corpo; evento sem sala do catálogo retorna `404` e falta de permissão no calendário, `403`. O backend registra identidade e referência do evento no log de cancelamento.
+
 
 Consumido pelo botão **Cancelar reserva** de `/minhas-reservas`, que só aparece para reserva futura `CONFIRMADO` e pede confirmação em duas etapas antes de enviar o `DELETE`.
 
-### Reservas com login Microsoft (Parte 3) — implementado
+### Semântica das reservas Exchange
 
-Com a sessão Microsoft, `GET /api/agendamento/busca`, `GET /api/agendamento/busca/filtro`, `POST /api/agendamento` e `DELETE /api/agendamento/cancelar/{id}` usam o calendário do Exchange pelo Graph (com o token delegado do próprio usuário) e **não gravam nada no banco**. Os formatos de resposta são os mesmos dos fluxos acima, com estas diferenças:
+`GET /api/agendamento/busca`, `GET /api/agendamento/busca/filtro`, `POST /api/agendamento` e `DELETE /api/agendamento/cancelar/{id}` usam exclusivamente o calendário Exchange com token delegado do usuário, sem banco de dados:
+
 
 - `id` é um **texto opaco** (o id do evento no Exchange), nunca um número. O frontend não o exibe e o devolve como está em `DELETE /api/agendamento/cancelar/{id}`.
 - **Um evento por reserva**, mesmo com várias salas: cada sala entra como convidado do tipo recurso e todas as salas da reserva compartilham o mesmo `id`. Cancelar apaga o evento inteiro.
@@ -289,12 +252,14 @@ Contrato planejado para a porta de calendário do backend. A #17 propôs a abstr
 
  fica indisponível sem impedir a aplicação de subir.
 
-O backend verifica a identidade da sessão, o perfil e o acesso à caixa.
- A operação delegada do funcionário usa `Calendars.ReadWrite`. Cancelar pelo painel como terceiro requer autorização sobre a caixa do organizador validada pela TI. Documentar os DTOs e códigos HTTP da API em cada entrega, incluindo a diferença entre erro de acesso e falha temporária do provedor.
+O backend verifica a identidade da sessão, o perfil e o acesso à caixa. A operação delegada do funcionário usa `Calendars.ReadWrite` e permite cancelar apenas eventos do próprio organizador que incluam sala do catálogo.
+
 
 ## Assistente de IA — Ollama (integrado ao produto)
 
-O backend contém o cliente do Ollama (`integration`/`OllamaService`) e o orquestrador de conversa (`/api/agendamento/conversas/**`), e o assistente do agendamento os usa de verdade. Todos os endpoints exigem token JWT; conversas e ações são resolvidas pelo dono do token (tentar acessar conversa de outro usuário responde `403`).
+O backend contém `OllamaService` e o orquestrador (`/api/agendamento/conversas/**`). Todos os endpoints exigem JWT Microsoft; o dono da conversa é `tid:oid`. Acesso por outra pessoa responde `403`. Conversas permanecem somente em memória e vencem após 30 minutos sem uso (`ASSISTENTE_CONVERSA_MINUTOS`); inexistente, vencida ou perdida após reiniciar responde `404`. Após criar uma reserva, a conversa é removida. `/api/ollama/{id}/interpretar` verifica o mesmo dono.
+
+
 
 | Método | Propósito |
 |---|---|
@@ -320,7 +285,9 @@ O backend contém o cliente do Ollama (`integration`/`OllamaService`) e o orques
 }
 ```
 
-- `estado` percorre `RECEBENDO_SOLICITACAO` → `AGUARDANDO_INFORMACAO` (falta dado, ex.: horário de término) → `AGUARDANDO_ESCOLHA` (mostra `sugestoes`) → `AGUARDANDO_CONFIRMACAO` → `CONFIRMADO`.
+- `estado` percorre `RECEBENDO_SOLICITACAO` → `AGUARDANDO_INFORMACAO` → `AGUARDANDO_ESCOLHA` → `AGUARDANDO_CONFIRMACAO` → `CONFIRMADO` (ou permanece aguardando enquanto a caixa não responde). As sugestões consultam Exchange e a confirmação cria evento no calendário do funcionário. Se falhar, a conversa continua para nova tentativa.
+
+
 - `data`, `horaInicio`, `horaFim` e `qntdPessoas` podem vir `null` conforme o que já foi interpretado; o front os usa para sincronizar o painel de resumo com o chat.
 - Falha na interpretação (Ollama indisponível) responde `503` com mensagem amigável; timeout, retry controlado e tratamento de indisponibilidade são obrigatórios.
 - O modelo roda no Ollama local (`ollama.url`/`ollama.model` no `application.yaml`); credenciais e chaves ficam somente no backend, em variáveis de ambiente.

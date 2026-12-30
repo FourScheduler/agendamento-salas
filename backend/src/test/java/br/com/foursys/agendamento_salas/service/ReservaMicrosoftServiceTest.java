@@ -197,7 +197,21 @@ class ReservaMicrosoftServiceTest {
     }
 
     @Test
+    void naoReutilizaEventoRecusadoDoProprioUsuarioComoReservaConfirmada() {
+        when(calendario.consultarDisponibilidade(any(), anyList(), any(), any(), anyInt()))
+                .thenReturn(List.of(agenda(SALA_01, Situacao.OCUPADA)));
+        Map<String, Object> recusado = eventoJson("evt-1", false,
+                convidado(SALA_01, "resource", "declined"));
+        when(calendario.listarEventos(any(), any(), any())).thenReturn(List.of(Evento.de(recusado)));
+
+        assertThatThrownBy(() -> service.criar(usuario(false), pedido(List.of(1L), 3, 9, 10, "X")))
+                .isInstanceOf(SalaIndisponivelException.class);
+        verify(calendario, never()).criarEvento(any(), anyList(), anyList(), anyString(), any(), any(), anyString());
+    }
+
+    @Test
     void transactionIdIgualParaOMesmoPedidoEIndependenteDaOrdemDasSalas() {
+
         Solicitante ana = Solicitante.de(usuario(true));
         SalaCatalogo a = sala(1L, "A", SALA_01, 5, false);
         SalaCatalogo b = sala(4L, "B", SALA_FOCUS, 2, false);
@@ -388,7 +402,58 @@ class ReservaMicrosoftServiceTest {
     }
 
     @Test
+    void removeDaAgendaEventoDaAplicacaoRecusadoDepoisDaCriacao() {
+        Map<String, Object> recusado = eventoJson("evt-recusado", false,
+                convidado(SALA_01, "resource", "declined"));
+        recusado.put("transactionId", "agsalas-reserva-1");
+        Map<String, Object> confirmado = eventoJson("evt-confirmado", false,
+                convidado(SALA_FOCUS, "resource", "accepted"));
+        confirmado.put("transactionId", "agsalas-reserva-2");
+        when(calendario.listarEventos(any(), any(), any()))
+                .thenReturn(List.of(Evento.de(recusado), Evento.de(confirmado)));
+
+        List<ReservaResponse> reservas = service.listar(usuario(false), DATA, DATA, null, false);
+
+        assertThat(reservas).extracting(ReservaResponse::id).containsExactly("evt-confirmado");
+        verify(calendario).cancelarEvento(any(), eq("evt-recusado"));
+        verify(calendario, never()).cancelarEvento(any(), eq("evt-confirmado"));
+        verify(salaService).invalidarCacheDeDisponibilidade();
+    }
+
+    @Test
+    void naoRemoveEventoManualRecusadoNemEventoSemSalaRecusada() {
+        Map<String, Object> manual = eventoJson("evt-manual", false,
+                convidado(SALA_01, "resource", "declined"));
+        Map<String, Object> externo = eventoJson("evt-externo", false,
+                convidado("sala-externa@foursys.com.br", "resource", "declined"));
+        externo.put("transactionId", "agsalas-externo");
+        when(calendario.listarEventos(any(), any(), any()))
+                .thenReturn(List.of(Evento.de(manual), Evento.de(externo)));
+
+        List<ReservaResponse> reservas = service.listar(usuario(false), DATA, DATA, null, false);
+
+        assertThat(reservas).extracting(ReservaResponse::id).containsExactly("evt-manual");
+        verify(calendario, never()).cancelarEvento(any(), anyString());
+    }
+
+    @Test
+    void falhaAoApagarEventoRecusadoMantemReservaVisivelParaNovaTentativa() {
+        Map<String, Object> recusado = eventoJson("evt-recusado", false,
+                convidado(SALA_01, "resource", "declined"));
+        recusado.put("transactionId", "agsalas-reserva-1");
+        when(calendario.listarEventos(any(), any(), any())).thenReturn(List.of(Evento.de(recusado)));
+        org.mockito.Mockito.doThrow(new IllegalStateException("Graph indisponível"))
+                .when(calendario).cancelarEvento(any(), eq("evt-recusado"));
+
+        List<ReservaResponse> reservas = service.listar(usuario(false), DATA, DATA, null, false);
+
+        assertThat(reservas).extracting(ReservaResponse::id).containsExactly("evt-recusado");
+        assertThat(reservas.get(0).status()).isEqualTo(StatusAgendamento.CANCELADO);
+    }
+
+    @Test
     void filtraPorStatusEUsaAJanelaPedida() {
+
         when(calendario.listarEventos(any(), any(), any())).thenReturn(List.of(
                 Evento.de(eventoJson("evt-1", false, convidado(SALA_01, "resource", "accepted"))),
                 Evento.de(eventoJson("evt-3", false, convidado(SALA_01, "resource", "declined")))));

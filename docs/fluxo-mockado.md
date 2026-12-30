@@ -13,7 +13,8 @@
    sucesso dentro do resumo da reserva. Sem token ou com token inválido, um pop-up vermelho
    solicita novo login e nenhuma reserva é confirmada.
 
-Com o backend local, a reserva fica no MySQL. Para demonstrar apenas a busca no frontend, use o servidor Node descrito no [README](../README.md). Login e confirmação exigem o backend.
+Reservas reais são eventos no Exchange criados pelo backend com a sessão Microsoft. O servidor Node descrito no [README](../README.md) demonstra apenas a busca simulada no frontend; login e confirmação reais exigem o backend.
+
 
 ## Validação da integração planejada
 

@@ -5,10 +5,12 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.security.core.Authentication;
 
 /**
- * Quem está pedindo a operação, independente de existir um {@code Usuario} no banco.
+ * Quem está pedindo a operação, identificado pela conta Microsoft.
+
  * As regras de acesso (sala restrita, duração máxima) olham só o {@code admin}.
  *
- * @param chave identificador estável: {@code tid:oid} para o login Microsoft, {@code local:<id>} para o legado
+ * @param chave identificador estável: {@code tid:oid}
+
  * @param email e-mail do solicitante
  * @param nome  nome de exibição (pode ser nulo)
  * @param admin {@code true} para o perfil ADMIN
@@ -19,20 +21,14 @@ public record Solicitante(String chave, String email, String nome, boolean admin
         return new Solicitante(microsoft.username(), microsoft.email(), microsoft.nome(), microsoft.admin());
     }
 
-    public static Solicitante de(CustomUserDetails local) {
-        return new Solicitante("local:" + local.getId(), local.getUsername(), local.getNome(),
-                local.getPerfil() == PerfilUsuario.ADMIN);
-    }
+    /** Extrai o solicitante da autenticação Microsoft corrente. */
 
-    /** Extrai o solicitante da autenticação corrente (login Microsoft ou usuário local). */
     public static Solicitante de(Authentication authentication) {
         if (authentication != null && authentication.isAuthenticated()) {
             if (authentication.getPrincipal() instanceof MicrosoftPrincipal microsoft) {
                 return de(microsoft);
             }
-            if (authentication.getPrincipal() instanceof CustomUserDetails local) {
-                return de(local);
-            }
+
         }
         throw new AuthenticationCredentialsNotFoundException("Usuário autenticado não encontrado");
     }

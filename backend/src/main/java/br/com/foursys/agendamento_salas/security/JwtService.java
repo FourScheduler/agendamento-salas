@@ -5,7 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
+
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -21,21 +21,20 @@ public class JwtService {
         this.secret = secret;
     }
 
+    /** Duracao da sessao de usuario comum (padrao 1 h). */
     @Value("${app.jwt.expiration-seconds}")
     private long expirationSeconds;
 
-    public String generateToken(UserDetails userDetails) {
-        Date expiration = Date.from(Instant.now().plusSeconds(expirationSeconds));
+    /** Duracao da sessao de administrador (padrao 8 h). */
+    @Value("${app.jwt.admin-expiration-seconds:28800}")
+    private long adminExpirationSeconds = 28800;
 
-        return Jwts.builder()
-                .subject(userDetails.getUsername())
-                .issuedAt(new Date())
-                .expiration(expiration)
-                .signWith(getSigningKey())
-                .compact();
+    private long duracaoSegundos(boolean admin) {
+        return admin ? adminExpirationSeconds : expirationSeconds;
     }
 
-    /** Emite um token próprio do SSO; o login local continua sem claims de identidade Microsoft. */
+    /** Emite um token próprio do SSO com identidade Microsoft. */
+
     public String generateMicrosoftToken(MicrosoftPrincipal principal) {
         return Jwts.builder()
                 .subject(principal.username())
@@ -46,7 +45,8 @@ public class JwtService {
                 .claim("name", principal.nome())
                 .claim("admin", principal.admin())
                 .issuedAt(new Date())
-                .expiration(Date.from(Instant.now().plusSeconds(expirationSeconds)))
+                .expiration(Date.from(Instant.now().plusSeconds(duracaoSegundos(principal.admin()))))
+
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -97,21 +97,5 @@ public class JwtService {
         return claimsResolver.apply(claims);
 
     }
-    public boolean isTokenValid(
-            String token,
-            UserDetails userDetails
-    ) {
-        String username = extractUsername(token);
 
-        return username.equals(userDetails.getUsername())
-                && !isTokenExpired(token);
-    }
-
-    private boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
-    }
-
-    private Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
-    }
 }

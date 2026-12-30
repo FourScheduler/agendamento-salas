@@ -1,0 +1,140 @@
+
+> agendamento-salas-frontend@0.0.0 test
+> ng test --watch=false
+
+[33m❯[39m Building...
+[32m✔[39m Building...
+[1mInitial chunk files[22m                                     [2m | [22m[1mNames[22m                                                [2m | [22m [1mRaw size[22m
+[32mchunk-IJBJXQZO.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m79.72 kB[39m[2m | [22m
+[32mchunk-4OWBNHZE.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m64.21 kB[39m[2m | [22m
+[32mchunk-RI4JOQGG.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m53.56 kB[39m[2m | [22m
+[32mchunk-RZAQWKDZ.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m52.68 kB[39m[2m | [22m
+[32mchunk-5OB6IKYX.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m41.80 kB[39m[2m | [22m
+[32mspec-app-features-agendamento-agendamento.js[39m            [2m | [22m[2mspec-app-features-agendamento-agendamento[22m            [2m | [22m [36m31.48 kB[39m[2m | [22m
+[32mchunk-KM5E5QMF.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m24.93 kB[39m[2m | [22m
+[32mstyles.css[39m                                              [2m | [22m[2mstyles[22m                                               [2m | [22m [36m23.98 kB[39m[2m | [22m
+[32mspec-app-features-reservas-minhas-reservas.js[39m           [2m | [22m[2mspec-app-features-reservas-minhas-reservas[22m           [2m | [22m [36m23.37 kB[39m[2m | [22m
+[32mchunk-O4RN4UGE.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m21.72 kB[39m[2m | [22m
+[32mspec-app-features-agendamento-painel-reserva.js[39m         [2m | [22m[2mspec-app-features-agendamento-painel-reserva[22m         [2m | [22m [36m20.44 kB[39m[2m | [22m
+[32mspec-app-features-agendamento-admin-agendamento-admin.js[39m[2m | [22m[2mspec-app-features-agendamento-admin-agendamento-admin[22m[2m | [22m [36m19.87 kB[39m[2m | [22m
+[32mspec-app-app.js[39m                                         [2m | [22m[2mspec-app-app[22m                                         [2m | [22m [36m17.74 kB[39m[2m | [22m
+[32mchunk-74CJ77TN.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m17.62 kB[39m[2m | [22m
+[32mspec-app-features-agendamento-mapa-salas.js[39m             [2m | [22m[2mspec-app-features-agendamento-mapa-salas[22m             [2m | [22m [36m17.49 kB[39m[2m | [22m
+[32mchunk-I6SMUFHP.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m15.41 kB[39m[2m | [22m
+[32mchunk-LIIO5Z22.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m14.37 kB[39m[2m | [22m
+[32mspec-app-shared-assistente-ia-assistente-ia.js[39m          [2m | [22m[2mspec-app-shared-assistente-ia-assistente-ia[22m          [2m | [22m [36m11.43 kB[39m[2m | [22m
+[32mspec-app-core-services-auth.service.js[39m                  [2m | [22m[2mspec-app-core-services-auth.service[22m                  [2m | [22m [36m11.41 kB[39m[2m | [22m
+[32mchunk-FNVF2OHG.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m [36m10.30 kB[39m[2m | [22m
+[32mchunk-6AFENOUV.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m7.52 kB[39m[2m | [22m
+[32mspec-app-shared-topbar-topbar.js[39m                        [2m | [22m[2mspec-app-shared-topbar-topbar[22m                        [2m | [22m  [36m6.11 kB[39m[2m | [22m
+[32mspec-app-features-login-login.js[39m                        [2m | [22m[2mspec-app-features-login-login[22m                        [2m | [22m  [36m6.02 kB[39m[2m | [22m
+[32mchunk-JBWBLPNK.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m5.19 kB[39m[2m | [22m
+[32mspec-app-core-services-reservas.service.js[39m              [2m | [22m[2mspec-app-core-services-reservas.service[22m              [2m | [22m  [36m4.07 kB[39m[2m | [22m
+[32mspec-app-core-http-api-error.js[39m                         [2m | [22m[2mspec-app-core-http-api-error[22m                         [2m | [22m  [36m3.67 kB[39m[2m | [22m
+[32mspec-app-shared-calendario-data-calendario-data.js[39m      [2m | [22m[2mspec-app-shared-calendario-data-calendario-data[22m      [2m | [22m  [36m3.63 kB[39m[2m | [22m
+[32mspec-app-core-services-conversas.service.js[39m             [2m | [22m[2mspec-app-core-services-conversas.service[22m             [2m | [22m  [36m3.59 kB[39m[2m | [22m
+[32mspec-app-features-agendamento-lista-salas.js[39m            [2m | [22m[2mspec-app-features-agendamento-lista-salas[22m            [2m | [22m  [36m3.49 kB[39m[2m | [22m
+[32mchunk-ZJXIV6TS.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m3.42 kB[39m[2m | [22m
+[32mspec-app-core-services-salas.service.js[39m                 [2m | [22m[2mspec-app-core-services-salas.service[22m                 [2m | [22m  [36m3.08 kB[39m[2m | [22m
+[32mchunk-J4M3WICW.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m2.59 kB[39m[2m | [22m
+[32mspec-app-core-guards-admin-guard.js[39m                     [2m | [22m[2mspec-app-core-guards-admin-guard[22m                     [2m | [22m  [36m2.18 kB[39m[2m | [22m
+[32mchunk-BCQRC2NG.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m1.99 kB[39m[2m | [22m
+[32mchunk-MN63CQFY.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m1.96 kB[39m[2m | [22m
+[32mspec-app-core-http-auth-interceptor.js[39m                  [2m | [22m[2mspec-app-core-http-auth-interceptor[22m                  [2m | [22m  [36m1.72 kB[39m[2m | [22m
+[32mchunk-PUI6S4UH.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m1.70 kB[39m[2m | [22m
+[32mspec-app-core-guards-auth-guard.js[39m                      [2m | [22m[2mspec-app-core-guards-auth-guard[22m                      [2m | [22m  [36m1.64 kB[39m[2m | [22m
+[32mchunk-MQNKEOQO.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m1.43 kB[39m[2m | [22m
+[32mchunk-4MI72I5Z.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m  [36m1.40 kB[39m[2m | [22m
+[32minit-testbed.js[39m                                         [2m | [22m[2minit-testbed[22m                                         [2m | [22m  [36m1.21 kB[39m[2m | [22m
+[32mvitest-mock-patch.js[39m                                    [2m | [22m[2mvitest-mock-patch[22m                                    [2m | [22m[36m974 bytes[39m[2m | [22m
+[32mchunk-E2LF3N3N.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m[36m561 bytes[39m[2m | [22m
+[32mchunk-UPNVNFNC.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m[36m491 bytes[39m[2m | [22m
+[32mchunk-TA7TTMML.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m[36m408 bytes[39m[2m | [22m
+[32mchunk-4Y2NXRSP.js[39m                                       [2m | [22m[2m-[22m                                                    [2m | [22m[36m162 bytes[39m[2m | [22m
+
+[1m [22m                                                       [2m | [22m[1mInitial total[22m                                        [2m | [22m[1m643.74 kB[22m
+
+Application bundle generation complete. [13.609 seconds] - 2026-12-30T14:32:24.163Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90mC:/Users/AmandaBomfimDeOlivei/Desktop/agendamento/agendamento-salas/frontend[39m
+
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/services/auth.service.spec.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 808[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/login/login.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1726[2mms[22m[39m
+     [33m[2m✓[22m[39m mostra apenas a entrada Microsoft e o aviso corporativo [33m 822[2mms[22m[39m
+     [33m[2m✓[22m[39m should open '/agendamento-admin' after Microsoft login with profile 'ADMIN' [33m 324[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/shared/topbar/topbar.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 852[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/services/reservas.service.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/shared/assistente-ia/assistente-ia.spec.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 6261[2mms[22m[39m
+     [33m[2m✓[22m[39m arrasta sem abrir o chat e encerra em pointerup [33m 1460[2mms[22m[39m
+     [33m[2m✓[22m[39m arrasta sem abrir o chat e encerra em pointercancel [33m 427[2mms[22m[39m
+     [33m[2m✓[22m[39m arrasta sem abrir o chat e encerra em lostpointercapture [33m 407[2mms[22m[39m
+     [33m[2m✓[22m[39m preserva a posição inicial e não interpreta pequenos movimentos como arraste [33m 317[2mms[22m[39m
+     [33m[2m✓[22m[39m usa data e horário dinâmicos ao abrir a ajuda em 2026-11-20T12:00:00 e copia o exemplo [33m 387[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/lista-salas.spec.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1335[2mms[22m[39m
+     [33m[2m✓[22m[39m should create the component [33m 332[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/painel-reserva.spec.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 6694[2mms[22m[39m
+     [33m[2m✓[22m[39m should create the component [33m 761[2mms[22m[39m
+     [33m[2m✓[22m[39m mantém o resumo visível, mas bloqueia a confirmação enquanto o Graph não está integrado [33m 324[2mms[22m[39m
+     [33m[2m✓[22m[39m should select 45 minutes and show the final time in USER mode [33m 312[2mms[22m[39m
+     [33m[2m✓[22m[39m should select 105 minutes and show the final time in USER mode [33m 380[2mms[22m[39m
+     [33m[2m✓[22m[39m should apply the 45 minute quick duration in ADMIN mode [33m 320[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/services/salas.service.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/services/conversas.service.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/guards/admin-guard.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/http/api-error.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/guards/auth-guard.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/core/http/auth-interceptor.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/shared/calendario-data/calendario-data.spec.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1267[2mms[22m[39m
+     [33m[2m✓[22m[39m bloqueia datas anteriores ao mínimo e permite selecionar datas futuras sem limite máximo [33m 1266[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/reservas/minhas-reservas.spec.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 8334[2mms[22m[39m
+     [33m[2m✓[22m[39m lista e cancela reservas do calendário na sessão Microsoft, com id em texto e sem pessoas [33m 1618[2mms[22m[39m
+     [33m[2m✓[22m[39m should create [33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m should search only the authenticated user reservations on init [33m 351[2mms[22m[39m
+     [33m[2m✓[22m[39m should use the shared calendar for both custom date filters [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m should show time, people and location in a single meta line [33m 304[2mms[22m[39m
+     [33m[2m✓[22m[39m should not number past reservations [33m 310[2mms[22m[39m
+     [33m[2m✓[22m[39m should show an error toast and keep the list when the cancel fails [32m 300[2mms[22m[39m
+     [33m[2m✓[22m[39m should clear one custom date filter without clearing the other [33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m should keep the cancel button for future reservations inside a custom period [33m 359[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/app.spec.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1273[2mms[22m[39m
+     [33m[2m✓[22m[39m should create the app [33m 460[2mms[22m[39m
+     [33m[2m✓[22m[39m should send a visitor without a session to the login screen, without the top bar [33m 319[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/mapa-salas.spec.ts [2m([22m[2m30 tests[22m[2m)[22m[33m 9606[2mms[22m[39m
+     [33m[2m✓[22m[39m should create the component [33m 731[2mms[22m[39m
+     [33m[2m✓[22m[39m should render every bookable room of the new plan and the legend [33m 981[2mms[22m[39m
+     [33m[2m✓[22m[39m agrupa as quatro componíveis sem duplicar salas e preserva a seleção [33m 456[2mms[22m[39m
+     [33m[2m✓[22m[39m should mark occupied rooms as not bookable [33m 434[2mms[22m[39m
+     [33m[2m✓[22m[39m should emit the selected room [33m 390[2mms[22m[39m
+     [33m[2m✓[22m[39m should display capacity five and allow selecting Sala 01 for five participants [33m 756[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the floor plan areas of the new drawing [33m 485[2mms[22m[39m
+     [33m[2m✓[22m[39m should keep Presidência non-bookable in admin mode false [33m 465[2mms[22m[39m
+     [33m[2m✓[22m[39m should keep Presidência non-bookable in admin mode true [33m 359[2mms[22m[39m
+     [33m[2m✓[22m[39m should show Reunião Diretoria as restricted for regular users [33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m should show when an occupied room becomes free [33m 487[2mms[22m[39m
+     [33m[2m✓[22m[39m should show the free room as available [33m 370[2mms[22m[39m
+     [33m[2m✓[22m[39m should not select an occupied room when clicked [33m 332[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento-admin/agendamento-admin.spec.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 9857[2mms[22m[39m
+     [33m[2m✓[22m[39m cria a tela sem carregar usuários na sessão Microsoft [33m 1599[2mms[22m[39m
+     [33m[2m✓[22m[39m abre a tela administrativa sem o aviso de regras de Facilities [33m 558[2mms[22m[39m
+     [33m[2m✓[22m[39m should initialize availability opened at 2026-11-21T10:15:00 for 2026-11-23 at 08:00 [33m 343[2mms[22m[39m
+     [33m[2m✓[22m[39m should initialize availability opened at 2026-11-22T23:45:00 for 2026-11-23 at 08:00 [33m 642[2mms[22m[39m
+     [33m[2m✓[22m[39m should toggle multiple rooms in the summary [33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m remove somente a sala escolhida no resumo e sincroniza o mapa [33m 869[2mms[22m[39m
+     [33m[2m✓[22m[39m limpa todas as salas pelo resumo sem alterar os dados da reserva [33m 579[2mms[22m[39m
+     [33m[2m✓[22m[39m should mark every chosen room on the map [33m 544[2mms[22m[39m
+     [33m[2m✓[22m[39m remove pelo cartão, sincroniza a planta e ajusta a capacidade após retirar cada sala [33m 756[2mms[22m[39m
+ [32m✓[39m [30m[42m agendamento-salas-frontend [49m[39m src/app/features/agendamento/agendamento.spec.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 12285[2mms[22m[39m
+     [33m[2m✓[22m[39m should create the component [33m 1644[2mms[22m[39m
+     [33m[2m✓[22m[39m reserva pelo calendário no login Microsoft e avisa quando a sala ainda não respondeu [33m 1476[2mms[22m[39m
+     [33m[2m✓[22m[39m mostra o resumo e o assistente no login Microsoft [33m 1043[2mms[22m[39m
+     [33m[2m✓[22m[39m permite ao USER retirar a sala pelo X e mantém os filtros para a próxima escolha [33m 912[2mms[22m[39m
+     [33m[2m✓[22m[39m desmarca a sala ao clicar novamente no mapa e preserva os filtros [33m 747[2mms[22m[39m
+     [33m[2m✓[22m[39m descarta a confirmação pendente no assistente quando o USER remove a sala [33m 629[2mms[22m[39m
+     [33m[2m✓[22m[39m mantém as oito regras fechadas quando o USER retorna ao agendamento na mesma aba [33m 1204[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m      Tests [22m [1m[32m254 passed[39m[22m[90m (254)[39m
+[2m   Start at [22m 11:32:25
+[2m   Duration [22m 37.04s[2m (transform 6.45s, setup 34.14s, import 12.53s, tests 60.93s, environment 272.18s)[22m
+
